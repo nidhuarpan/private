@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handset Adjustment</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4f46e5">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SRN">
+<style>
+:root{--ink:#111827;--mute:#6b7280;--line:#eceef3;--bg:#f6f7fb;--acc:#4f46e5;--acc2:#6366f1}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:92px}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+#app,#loginv{max-width:480px;margin:0 auto;position:relative}
+.row{display:flex;align-items:center;justify-content:space-between}.g8{gap:8px}
+/* header / home */
+.hd{padding:22px 18px 70px;background:linear-gradient(160deg,#312e81,#4f46e5 60%,#6366f1);color:#fff;border-radius:0 0 28px 28px}
+.hd small{opacity:.75;font-size:12px;letter-spacing:.3px}.hd h1{font-size:22px;margin-top:14px;font-weight:700}
+.av2{width:40px;height:40px;border-radius:50%;background:#eef0f6;color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:700;cursor:pointer;flex:none}
+.hd .av2{background:rgba(255,255,255,.2);color:#fff}
+.ic2{width:36px;height:36px;border-radius:50%;border:0;background:#eef0f6;font-size:17px;cursor:pointer;flex:none}
+.hd .ic2{background:rgba(255,255,255,.2);color:#fff}
+.wrap{padding:0 16px;margin-top:-48px}.wrap2{padding:12px 0 0}
+.stats{display:flex;gap:8px}.st{flex:1;background:#fff;border-radius:16px;padding:12px 4px;text-align:center;box-shadow:0 6px 18px rgba(49,46,129,.12);cursor:pointer}
+.st b{font-size:22px;display:block}.st span{font-size:11px;color:var(--mute)}
+.sec{font-size:13px;font-weight:700;color:var(--mute);margin:22px 20px 8px;letter-spacing:.4px;text-transform:uppercase}
+.wrap .sec{margin-left:4px;margin-right:4px}
+.qa{display:flex;gap:10px}.qa div{flex:1;background:#fff;border-radius:18px;padding:14px 6px;text-align:center;font-size:12px;font-weight:700;box-shadow:0 2px 10px rgba(17,24,39,.06);cursor:pointer}.qa i{display:block;font-style:normal;font-size:26px;margin-bottom:4px}
+.tile{background:#fff;border-radius:20px;padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:center;box-shadow:0 2px 10px rgba(17,24,39,.06);cursor:pointer}
+.tile .ic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.tile b{font-size:15px;display:block}.tile .m{font-size:13px;color:var(--mute)}.arr{margin-left:auto;color:#c4c7d0;font-size:26px}
+/* top bars / chips */
+.top2{padding:16px 16px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top2 h2{font-size:20px}.back{cursor:pointer;padding:0 8px 0 0;color:var(--acc)}
+.chips{display:flex;gap:8px;margin:12px 16px 0}.chip{flex:1;text-align:center;padding:9px 0;border-radius:20px;background:#fff;border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--mute);cursor:pointer}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.search{display:block;width:calc(100% - 32px);margin:12px 16px 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:14px}
+.fnote{margin:8px 18px 0;font-size:12px;color:var(--mute)}.fnote b{color:var(--acc);cursor:pointer}
+/* cards */
+.card{background:#fff;border-radius:20px;margin:12px 16px 0;padding:14px 14px 12px;box-shadow:0 2px 10px rgba(17,24,39,.06);overflow:hidden}
+.card .n{font-weight:700;font-size:16px}.card .a{font-weight:800;font-size:17px}
+.sub{font-size:12px;color:var(--mute)}.late{color:#dc2626;font-weight:700}
+.th{margin:-14px -14px 12px;padding:8px 14px;font-size:12px;font-weight:800;letter-spacing:.5px;display:flex;justify-content:space-between;align-items:center}
+.t-c{background:#dcfce7;color:#166534}.t-a{background:#dbeafe;color:#1e40af}.t-x{background:#fef3c7;color:#92400e}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:2px 10px;margin-top:6px}
+.am{background:#fef3c7;color:#92400e}.gr{background:#dcfce7;color:#166534}.bl{background:#e0e7ff;color:#3730a3}.rd{background:#fee2e2;color:#991b1b}
+.route{display:flex;align-items:center;gap:8px;margin:10px 0 12px;font-size:14px;flex-wrap:wrap}.route span{background:#f3f4f8;border-radius:10px;padding:5px 10px;font-weight:600}.route i{color:#9ca3af;font-style:normal}
+.steps{display:flex;align-items:center}.steps .d{width:20px;height:20px;border-radius:50%;background:#e5e7eb;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none}
+.steps .d.ok{background:#22c55e}.steps .d.now{background:var(--acc);box-shadow:0 0 0 4px #e0e7ff}.steps .l{flex:1;height:3px;background:#e5e7eb}.steps .l.ok{background:#22c55e}
+.lab{display:flex;justify-content:space-between;font-size:10px;color:var(--mute);margin-top:5px}
+.van{background:#eef2ff;border-radius:14px;padding:9px 12px;margin:10px 0 0;font-size:13px}.van b{font-size:14px}
+.rj{background:#fee2e2;color:#991b1b;border-radius:14px;padding:9px 12px;margin:10px 0 0;font-size:13px;font-weight:600}
+.btn{margin-top:12px;display:flex;gap:8px}
+.bt{flex:1;border:0;text-align:center;padding:11px 6px;border-radius:13px;font-weight:700;font-size:14px;background:#eef0f6;cursor:pointer}
+.bt.p{background:var(--acc);color:#fff}.bt.w{background:#16a34a;color:#fff}.bt:disabled{opacity:.5}
+a.wa,a.wa:visited{display:block;text-align:center;text-decoration:none;background:#16a34a;color:#fff;border-radius:13px;padding:11px;margin:8px 0 0;font-weight:700}
+button.wa{display:block;width:100%;border:0;background:#16a34a;color:#fff;border-radius:13px;padding:11px;margin:8px 0 0;font-weight:700;cursor:pointer}
+.cb{width:22px;height:22px;border-radius:7px;border:2px solid #cbd5e1;background:#fff;display:inline-block;text-align:center;font-size:14px;line-height:18px;color:#fff;cursor:pointer}.cb.on{background:var(--acc);border-color:var(--acc)}
+.bulk{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:456px;bottom:82px;background:#111827;color:#fff;border-radius:18px;padding:10px 12px 10px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:700;z-index:8}
+.bulk button{background:#22c55e;color:#fff;border:0;padding:10px 16px;border-radius:12px;font-weight:800;cursor:pointer}
+.bulksel{margin:12px 18px 0;font-size:13px;font-weight:700;color:var(--acc);cursor:pointer}
+/* forms */
+.fl{display:block;font-size:12px;font-weight:700;color:var(--mute);margin:14px 0 6px}
+input.in,select.in,.inbox{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px}
+input.in:focus{outline:0;border-color:var(--acc)}input.bad{border-color:#dc2626}
+.inbox{display:flex;align-items:center;gap:8px;padding:0 12px 0 0}.inbox input{flex:1;border:0;background:none;padding:12px 14px;min-width:0;outline:0}
+.scan{font-weight:700;color:var(--acc);font-size:13px;cursor:pointer;white-space:nowrap}
+.hint{font-size:12px;margin:5px 4px 0;min-height:0}.hint.ok{color:#16a34a;font-weight:700}.hint.bd{color:#dc2626;font-weight:700}.hint.wn{color:#b45309;font-weight:700}
+.ac{position:relative}.dd{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(17,24,39,.2);z-index:9;overflow:hidden}
+.dd div{padding:12px 14px;font-size:14px;border-bottom:1px solid #f0f1f5;cursor:pointer}.dd small{color:var(--mute)}
+.big{display:block;width:100%;background:var(--acc);color:#fff;border:0;text-align:center;border-radius:16px;padding:15px;font-weight:800;font-size:16px;margin-top:20px;cursor:pointer}
+.big:disabled{opacity:.5}.flat{padding:0 16px}
+.sm{display:flex;gap:8px;flex-wrap:wrap}.sm span{padding:8px 14px;border-radius:18px;background:#f3f4f8;font-size:13px;font-weight:700;cursor:pointer}.sm .on{background:var(--acc);color:#fff}
+/* detail/timeline */
+.tl>div{position:relative;padding:0 0 14px 22px;border-left:2px solid #d1d5db;font-size:13px;margin-left:6px}.tl>div:last-child{border-left-color:transparent;padding-bottom:0}
+.tl>div:before{content:'';position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;background:#22c55e}.tl .now:before{background:var(--acc)}.tl .bad:before{background:#dc2626}
+.tl small{display:block;color:var(--mute);font-size:12px}
+.leg{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px}.leg:first-child{border-top:0;margin-top:0}
+.leg input,.leg select,.cardform input,.cardform select{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;margin:5px 0}
+.leg input[type=file]{border:0;padding:6px 0}
+.leg .bt{width:100%;margin-top:6px}
+.mute{color:var(--mute);font-size:13px}
+/* hisaab / report / activity */
+.led{background:#fff;border-radius:18px;padding:14px;margin:10px 16px 0;box-shadow:0 2px 10px rgba(17,24,39,.06);cursor:pointer}
+.cnt{display:flex;gap:6px;margin-top:10px}.cnt span{flex:1;text-align:center;background:#f3f4f8;border-radius:10px;padding:6px 0;font-size:12px;font-weight:700}
+.bar{height:10px;border-radius:5px;background:#e5e7eb;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.ex{display:flex;gap:8px;margin:12px 16px 0}.ex div{flex:1;text-align:center;background:#fff;border-radius:14px;padding:12px 4px;font-size:13px;font-weight:700;box-shadow:0 2px 10px rgba(17,24,39,.06);cursor:pointer}
+.stats2{display:flex;gap:8px;margin:12px 16px 0}.stats2 .st{cursor:default}
+.dh{margin:16px 18px 6px;font-size:12px;font-weight:800;color:var(--mute);letter-spacing:.5px}
+.ev{display:flex;gap:10px;background:#fff;margin:0 16px 8px;border-radius:16px;padding:11px 12px;box-shadow:0 2px 10px rgba(17,24,39,.06);align-items:flex-start}
+.ev i{font-style:normal;font-size:20px;width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.ev b{font-size:14px}.ev small{display:block;color:var(--mute);font-size:12px;margin-top:2px}.ev em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap}
+.fs{display:flex;gap:8px;margin:12px 16px 0;overflow-x:auto;padding-bottom:4px}.fs span{white-space:nowrap;padding:7px 13px;border-radius:18px;background:#f3f4f8;font-size:12px;font-weight:700;cursor:pointer}.fs .on{background:#111827;color:#fff}
+/* profile */
+.pcard{text-align:center;cursor:default}.pav{width:64px;height:64px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;margin:0 auto}
+.menu{display:flex;align-items:center;gap:12px;font-weight:700}.menu i{font-style:normal;font-size:22px}
+/* nav / fab / toast / overlay */
+#nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid var(--line);display:flex;padding:8px 6px 12px;z-index:10}
+#nav div{flex:1;text-align:center;font-size:11px;color:var(--mute);cursor:pointer}#nav div i{display:block;font-style:normal;font-size:22px}#nav .on{color:var(--acc);font-weight:700}
+#fab{position:fixed;bottom:88px;right:max(16px,calc(50% - 224px));width:54px;height:54px;border-radius:50%;background:var(--acc);color:#fff;border:0;font-size:30px;line-height:1;box-shadow:0 8px 20px rgba(79,70,229,.5);z-index:9;cursor:pointer}
+#msg,#toast{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:456px;z-index:30;border-radius:14px;padding:11px 14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+#msg{background:#fee2e2;color:#991b1b}#toast{background:#dcfce7;color:#166534}
+#overlay{position:fixed;inset:0;background:rgba(17,24,39,.55);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+#ovbody{background:#fff;width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:18px 18px 26px}
+#ovbody img{max-width:100%;border-radius:12px;margin-top:8px}#ovbody textarea{width:100%;height:160px;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px}
+/* login */
+.lg{padding:56px 22px 20px;text-align:center}.logo{width:76px;height:76px;border-radius:24px;background:linear-gradient(135deg,#3730a3,#6366f1);color:#fff;font-size:38px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 10px 24px rgba(79,70,229,.35)}
+.lg h1{font-size:22px}.lg small{color:var(--mute)}.lg .fl{text-align:left}.lg form input.in{text-align:left;font-size:16px}
+.pinwrap{position:relative}.pins{display:flex;gap:8px}.pins div{flex:1;height:52px;border-radius:12px;background:#fff;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px}
+.pins div.cur{border-color:var(--acc)}.pins.err div{border-color:#dc2626}
+#pin{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;font-size:16px}
+.msgb{border-radius:14px;padding:12px 14px;font-size:13px;text-align:left;margin-top:14px}.m-r{background:#fee2e2;color:#991b1b}.m-a{background:#fef3c7;color:#92400e}
+.foot{margin-top:26px;font-size:12px;color:#9ca3af}
+@media print{#nav,#fab,.top2 .ic2,.ex,#toast,#msg{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<div id="msg" hidden></div>
+<div id="toast" hidden></div>
+
+<div id="loginv">
+  <div class="lg">
+    <div class="logo">📦</div><h1>Shree Siddhi SRN</h1><small>Apna naam aur PIN daalein</small>
+    <form id="login" autocomplete="on">
+      <label class="fl" for="lname">Aapka naam</label>
+      <input class="in" id="lname" name="username" autocomplete="username" autocapitalize="words" required>
+      <label class="fl">6 ank ka PIN</label>
+      <div class="pinwrap"><div class="pins" id="pins"></div><input id="pin" name="password" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>
+      <div id="lmsg" class="msgb" hidden></div>
+      <button class="big" id="lbtn">Login</button>
+    </form>
+    <div class="foot">PIN bhool gaye? Admin se PIN reset karwayein</div>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <div id="screen"></div>
+  <div id="nav"></div>
+  <button id="fab" aria-label="Nayi entry" hidden>+</button>
+</div>
+<div id="overlay" hidden><div id="ovbody"></div></div>
+
+<script src="config.js"></script>
+<script>
+// google.script.run ki jagah Apps Script web app ko fetch() se bulata hai
+(function () {
+  function mk(ok, fail) {
+    return new Proxy({}, { get: function (t, fn) {
+      if (fn === 'withSuccessHandler') return function (f) { return mk(f, fail); };
+      if (fn === 'withFailureHandler') return function (f) { return mk(ok, f); };
+      return function () {
+        var args = Array.prototype.slice.call(arguments);
+        fetch(window.SRN_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) })
+          .then(function (r) { return r.json(); })
+          .then(function (j) { if (j.ok) { if (ok) ok(j.res); } else if (fail) fail({ message: j.err }); })
+          .catch(function () { if (fail) fail({ message: 'Internet ya server se connect nahi ho paya. Dobara koshish karein.' }); });
+      };
+    } });
+  }
+  window.google = { script: { run: mk() } };
+})();
+</script>
+<script>
+var CONTACT = '7000793937';   // retailer ko sampark ke liye number
+var LATE = 3;                 // itne din se purani pending entry laal dikhegi
+var token = '', data = null, view = 'home', backTo = 'srn', cur = '', tab = 'open', ttab = 'open', q = '';
+var filt = {d: 'all', p: '', m: ''}, sel = {}, rep = 'week', formType = 'cash';
+var actv = {r: 'today', u: '', res: null, n: 200};
+var MODE = {courier: 'Courier', transport: 'Transport', bus: 'Bus parcel', hand: 'Haath se'};
+var TYPEHI = {cash: 'कैश', account: 'अकाउंट'}, TYPEEN = {cash: 'Cash', account: 'Account', exchange: 'Colour Exchange'};
+var TM = {cash: ['t-c', '💵 CASH SRN'], account: ['t-a', '🧾 ACCOUNT SRN'], exchange: ['t-x', '🔄 COLOUR EXCHANGE']};
+var $ = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+var toastT = 0;
+function toast(t) { $('toast').innerHTML = t; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { $('toast').hidden = true; }, 5000); }
+function say(t) {
+  if (!token) { var m = $('lmsg'); m.textContent = t || ''; m.hidden = !t; m.className = 'msgb ' + (/bahut galat/.test(t || '') ? 'm-a' : 'm-r'); return; }
+  $('msg').textContent = t || ''; $('msg').hidden = !t;
+  if (t) { clearTimeout(say.t); say.t = setTimeout(function () { $('msg').hidden = true; }, 7000); }
+}
+function busy(b) { document.querySelectorAll('button').forEach(function (x) { x.disabled = b; }); }
+function call(fn, args, ok) {
+  busy(true); say('');
+  var r = google.script.run
+    .withSuccessHandler(function (res) { busy(false); ok(res); })
+    .withFailureHandler(function (err) {
+      busy(false);
+      if (/LOGIN$/.test(err.message)) { out(); say('Dobara login karein.'); }
+      else say(err.message.replace(/^Error: /, ''));
+    });
+  r[fn].apply(r, args);
+}
+function rnd() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+function dev() {
+  try { var d = localStorage.getItem('srn_dev'); if (!d) { d = rnd(); localStorage.setItem('srn_dev', d); } return d; }
+  catch (e) { return window.__d || (window.__d = rnd()); }
+}
+function uaShort() {
+  var s = navigator.userAgent, os = /Android/.test(s) ? 'Android' : /iPhone|iPad/.test(s) ? 'iPhone' : /Windows/.test(s) ? 'Windows' : /Mac/.test(s) ? 'Mac' : /Linux/.test(s) ? 'Linux' : 'Phone';
+  var b = /Edg/.test(s) ? 'Edge' : /SamsungBrowser/.test(s) ? 'Samsung Browser' : /Firefox/.test(s) ? 'Firefox' : /Chrome/.test(s) ? 'Chrome' : /Safari/.test(s) ? 'Safari' : 'Browser';
+  return os + ' ' + b;
+}
+function isBack() { return data && (data.user.role === 'backend' || data.user.role === 'admin'); }
+function out() {
+  try { localStorage.removeItem('srn_tok'); } catch (e) {}
+  token = ''; data = null; sel = {}; view = 'home'; $('toast').hidden = true; $('msg').hidden = true; $('app').hidden = true; $('loginv').hidden = false; $('overlay').hidden = true;
+  $('pin').value = ''; pinDraw(); $('lbtn').disabled = false;
+}
+
+/* ---------- entry helpers ---------- */
+function pending(e) { return e.status === 'new' || e.status === 'open'; }
+function legs(e) { return e.type === 'exchange' ? [1, 2] : [1]; }
+function tf(e, leg, f) { return e[leg === 2 ? f + '2' : f]; }
+function tsl(e, leg) { return tf(e, leg, 'transit') || 'with_user'; }
+function allDel(e) { return legs(e).every(function (l) { return tsl(e, l) === 'delivered'; }); }
+function anyDisp(e) { return legs(e).some(function (l) { return tsl(e, l) === 'dispatched'; }); }
+function days(e) { return Math.max(0, Math.floor((Date.now() - new Date(e.date)) / 864e5)); }
+function find(srn) { return data.entries.filter(function (x) { return x.srn === srn; })[0]; }
+function label(e) {
+  if (e.status === 'closed') return 'Closed';
+  if (e.status === 'rejected') return 'Rejected';
+  if (e.status === 'new') return Number(e.resub) > 0 ? 'Dobara bheja · approval baaki' : 'Approval baaki';
+  if (e.type === 'account') return 'CN / Invoice baaki';
+  if (e.type === 'exchange') return 'DMS mein exchange baaki';
+  return e.receipt ? 'Receipt aa gayi · close baaki' : 'Receipt baaki';
+}
+function pillCls(e) { return {new: 'am', open: 'bl', closed: 'gr', rejected: 'rd'}[e.status]; }
+function money(e) { return '₹' + Number(e.amount).toLocaleString('en-IN'); }
+function fmtT(iso) {
+  var d = new Date(iso); if (isNaN(d)) return '';
+  return d.toLocaleDateString('en-IN', {day: 'numeric', month: 'short'}) + ' · ' + d.toLocaleTimeString('en-IN', {hour: 'numeric', minute: '2-digit'});
+}
+function stepN(e) { return e.status === 'closed' ? 4 : e.status === 'new' ? 1 : e.status === 'open' ? (allDel(e) ? 3 : 2) : -1; }
+function stepper(n) {
+  if (n < 0) return '';
+  var s = '';
+  for (var i = 0; i < 4; i++) {
+    s += '<div class="d ' + (i < n ? 'ok' : i === n ? 'now' : '') + '">' + (i < n ? '✓' : '') + '</div>' + (i < 3 ? '<div class="l ' + (i < n ? 'ok' : '') + '"></div>' : '');
+  }
+  return '<div class="steps">' + s + '</div><div class="lab"><span>Entry</span><span>Approve</span><span>Transit</span><span>Close</span></div>';
+}
+function transitStrip(e) {
+  if (e.status === 'rejected') return '';
+  return legs(e).map(function (l) {
+    var s = tsl(e, l), p = e.type === 'exchange' ? 'H' + l + ': ' : '';
+    if (s === 'dispatched') return '<div class="van">🚚 <b>' + p + 'Raste mein · ' + esc(tf(e, l, 'tCarrier')) + '</b>' + (tf(e, l, 'tDocket') ? ' · ' + esc(tf(e, l, 'tDocket')) : '') +
+      '<div class="sub">Bheja: ' + esc(tf(e, l, 'tBy')) + ' · ' + ago(tf(e, l, 'tAt')) + ' · ' + esc(MODE[tf(e, l, 'tMode')]) + '</div></div>';
+    if (s === 'delivered') return '<div class="van" style="background:#ecfdf5">✅ <b>' + p + 'Pahunch gaya</b> · ' + esc(tf(e, l, 'tRecvBy')) + '</div>';
+    return '<div class="van" style="background:#f3f4f8">📦 ' + p + 'Handset abhi ' + esc(e.by) + ' ke paas</div>';
+  }).join('');
+}
+function ago(iso) { var d = Math.floor((Date.now() - new Date(iso)) / 864e5); return d <= 0 ? 'aaj' : d + ' din pehle'; }
+function typeStrip(e, extra) { return '<div class="th ' + TM[e.type][0] + '"><span>' + TM[e.type][1] + '</span>' + (extra || '') + '</div>'; }
+function routeHtml(e) { var ex = e.type === 'exchange'; return '<div class="route"><span>' + esc(e.from) + '</span><i>' + (ex ? '⇄' : '→') + '</i><span>' + esc(e.to) + '</span></div>'; }
+
+/* ---------- WhatsApp: sirf backend / admin, card ke saath ---------- */
+function det(e) { return 'मॉडल: ' + e.model + '\nIMEI: ' + e.imei + '\nअमाउंट: ' + money(e); }
+function recips(e) {
+  if (e.status === 'open') return [{n: e.from, w: 'A', tag: e.type === 'exchange' ? 'exchange ki jaankari' : 'return ki jaankari'}, {n: e.to, w: 'B', tag: e.type === 'exchange' ? 'exchange ki jaankari' : 'mobile ki jaankari'}];
+  if (e.status === 'closed') {
+    if (e.type === 'cash') return [{n: e.from, w: 'A', tag: 'NOC'}];
+    if (e.type === 'account') return [{n: e.from, w: 'A', tag: 'Credit Note'}, {n: e.to, w: 'B', tag: 'Invoice'}];
+    return [{n: e.from, w: 'A', tag: 'exchange poora'}, {n: e.to, w: 'B', tag: 'exchange poora'}];
+  }
+  return [];
+}
+function pendLine(e) {
+  var n = data.entries.filter(function (x) { return x.srn !== e.srn && x.from === e.from && x.type !== 'exchange' && pending(x); }).length, d = new Date().toLocaleDateString('en-IN');
+  return n ? 'आज दिनांक ' + d + ' तक आप के ' + n + ' सेल्स रिटर्न के एडजस्टमेंट पेंडिंग हैं, जिनकी जानकारी अलग से दी जाएगी।' : 'आज दिनांक ' + d + ' तक आप का कोई भी सेल्स रिटर्न का एडजस्टमेंट पेंडिंग नहीं है।';
+}
+function waText(e, name, w) {
+  var u = e.by, hi = 'आदरणीय ' + name + ',\n', call_ = 'अगर इस संबंध में आप को कोई भी संकोच हो तो तुरंत ' + CONTACT + ' पर कॉल करें।\n';
+  if (e.type === 'exchange') {
+    var gv = w === 'A' ? [e.colour, e.imei] : [e.colour2, e.imei2], gt = w === 'A' ? [e.colour2, e.imei2] : [e.colour, e.imei];
+    if (e.status === 'open') return hi + 'आप के यहां से ' + u + ' जी ने एक मोबाइल लिया है:\nमॉडल: ' + e.model + '\nकलर: ' + gv[0] + '\nIMEI: ' + gv[1] + '\n\nइसके बदले आप को यही मॉडल, कलर ' + gt[0] + ' (IMEI ' + gt[1] + ') का मोबाइल दिया जा रहा है।\nयह केवल कलर एक्सचेंज है, इसमें कोई कैश या क्रेडिट नोट का लेन-देन नहीं होगा।\n' + (w === 'B' ? 'ट्रांसपोर्ट की डिटेल्स ' + u + ' जी आप को शेयर करेंगे।\n' : '') + 'सादर धन्यवाद।';
+    if (e.status === 'closed') return hi + 'आप के यहां से ' + u + ' जी द्वारा लिया गया मोबाइल (' + e.model + ', कलर ' + gv[0] + ', IMEI ' + gv[1] + ') और आप को दिया गया मोबाइल (कलर ' + gt[0] + ', IMEI ' + gt[1] + ') — आप का कलर एक्सचेंज पूरा हो गया है और हमारे रिकॉर्ड में दर्ज है। इसके बाद श्री सिद्धि एंटरप्राइजेज की कोई जवाबदारी नहीं रहेगी।\n' + call_ + 'सादर धन्यवाद।';
+    return '';
+  }
+  var cash = e.type === 'cash';
+  if (e.status === 'open' && w === 'A') return hi + 'आप के यहां से ' + u + ' जी ने एक मोबाइल रिटर्न लिया है, जिसकी डिटेल्स हैं:\n' + det(e) + '\n\nइसका एडजस्टमेंट ' + TYPEHI[e.type] + ' में होगा।\n' +
+    (cash ? 'आप से निवेदन है कि यह अमाउंट आप आज ही कलेक्ट कर लें, और इस अमाउंट में श्री सिद्धि एंटरप्राइज़ की कोई जवाबदारी नहीं होगी।\nआप के सहयोग के लिए सादर धन्यवाद।' : 'जैसे ही इसका क्रेडिट नोट जनरेट होगा, आप को उसकी सॉफ्ट कॉपी भेज दी जावेगी।\nआप के सहयोग के लिए धन्यवाद।');
+  if (e.status === 'open' && w === 'B') return hi + 'आप के लिए ' + u + ' जी ने एक मोबाइल\n' + det(e) + '\nमार्केट से अरेंज किया है और इसकी ट्रांसपोर्ट डिटेल्स भी ' + u + ' जी आप को शेयर करेंगे।\nइसका एडजस्टमेंट ' + TYPEHI[e.type] + ' में होगा।\n' +
+    (cash ? 'कृपया आप इसका अमाउंट सामने वाली पार्टी को ट्रांसफर कर के डिटेल्स ' + u + ' जी को सेंड कर देवें।\nसादर धन्यवाद।' : 'इसका इनवॉयस हमारे द्वारा जल्द ही जनरेट कर दिया जाएगा और सॉफ्ट कॉपी आप को सेंड कर दी जाएगी।\nसादर धन्यवाद।');
+  if (e.status === 'closed' && cash) return hi + 'आप के यहां से एक मोबाइल\n' + det(e) + '\nजो कि ' + u + ' जी के द्वारा लिया गया था, उसका अमाउंट आप को रिसीव हो गया है और उसकी NOC साथ में अटैच्ड है। इसके बाद श्री सिद्धि एंटरप्राइजेज की कोई जवाबदारी नहीं रहेगी। ' + call_ + 'सादर धन्यवाद।';
+  if (e.status === 'closed' && w === 'A') return hi + 'आप के यहां से एक मोबाइल\n' + det(e) + '\nजो कि ' + u + ' जी द्वारा लिया गया था, उसका क्रेडिट नोट आज डाल दिया गया है, जिसका CN नंबर ' + e.cn + ' है।\n' + pendLine(e) + '\nसादर धन्यवाद।';
+  if (e.status === 'closed' && w === 'B') return hi + 'एक मोबाइल\n' + det(e) + '\nआप को किसी और आउटलेट से रिटर्न ले कर भेजा गया था, उसका इनवॉयस आज बन गया है और उसका इनवॉयस नंबर ' + e.invoice + ' है।\nसादर धन्यवाद।';
+  return '';
+}
+function waLink(name, e, w) {
+  var o = data.outlets.filter(function (x) { return x.n === name; })[0], p = o ? o.p : '';
+  if (p.length === 10) p = '91' + p;
+  var base = p.length >= 11 ? 'https://wa.me/' + p : 'https://wa.me/';
+  return '<a class="wa" data-srn="' + esc(e.srn) + '" data-o="' + esc(name) + '" target="_blank" rel="noopener" href="' + base + '?text=' + encodeURIComponent(waText(e, name, w)) + '">WhatsApp kholein · ' + esc(name) + '</a>';
+}
+function waButtons(e) {
+  if (!isBack()) return '';
+  return recips(e).map(function (r) {
+    return '<button class="wa" data-a="sharecard" data-srn="' + esc(e.srn) + '" data-o="' + esc(r.n) + '" data-w="' + r.w + '" data-tag="' + esc(r.tag) + '">📤 ' + esc(r.n) + ' · ' + r.tag + '</button>';
+  }).join('');
+}
+function noteWa(srn, detail) { try { google.script.run.withFailureHandler(function () {}).logWa(token, srn, detail); } catch (x) {} }
+
+/* ---------- Card image ---------- */
+function rr(c, x, y, w, h, r, f) { c.fillStyle = f; c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.fill(); }
+function drawCard(e, rimg) {
+  var W = 720, st = {new: ['Approval baaki', '#92400e', '#fef3c7'], open: ['Process mein', '#1e40af', '#dbeafe'], closed: ['Closed', '#166534', '#dcfce7'], rejected: ['Rejected', '#991b1b', '#fee2e2']}[e.status];
+  var ex = e.type === 'exchange';
+  var lines = [['SRN', e.srn], ['Handset', e.model]];
+  if (ex) lines.push(['Handset 1', e.colour + ' · ' + e.imei], ['Handset 2', e.colour2 + ' · ' + e.imei2]);
+  else lines.push(['IMEI', e.imei]);
+  lines.push(['Liya (team)', e.by]);
+  if (!ex) lines.push(['Amount', money(e)]);
+  lines.push(['Adjustment', TYPEEN[e.type]], ['Date', new Date(e.date).toLocaleDateString('en-IN')]);
+  if (e.cn) lines.push(['Credit Note', e.cn], ['Invoice', e.invoice]);
+  var rh = 0, rw = 0;
+  if (rimg) { rw = Math.min(640, rimg.width); rh = Math.round(rimg.height * rw / rimg.width); if (rh > 900) { rw = Math.round(rw * 900 / rh); rh = 900; } }
+  var cl = e.status === 'closed', H = 200 + lines.length * 46 + 40 + (rimg ? rh + 80 : 0) + 50 + (cl ? 200 : 0);
+  var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var c = cv.getContext('2d');
+  c.fillStyle = '#f3f4f8'; c.fillRect(0, 0, W, H);
+  var g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#312e81'); g.addColorStop(1, '#4f46e5'); c.fillStyle = g; c.fillRect(0, 0, W, 120);
+  c.fillStyle = '#fff'; c.font = 'bold 34px sans-serif'; c.fillText('Shree Siddhi Enterprises', 36, 56);
+  c.font = '24px sans-serif'; c.fillText('Handset Adjustment', 36, 94);
+  rr(c, 24, 140, W - 48, lines.length * 46 + 130, 18, '#fff');
+  rr(c, 44, 160, 230, 44, 22, st[2]); c.fillStyle = st[1]; c.font = 'bold 24px sans-serif'; c.fillText(st[0], 64, 191);
+  var y = 250;
+  lines.forEach(function (l) { c.fillStyle = '#6b7280'; c.font = '24px sans-serif'; c.fillText(l[0], 44, y); c.fillStyle = '#14213d'; c.font = 'bold 26px sans-serif'; c.fillText(String(l[1]).slice(0, 34), 230, y); y += 46; });
+  y = 140 + lines.length * 46 + 130 + 40;
+  if (rimg) { c.fillStyle = '#14213d'; c.font = 'bold 26px sans-serif'; c.fillText('Payment Receipt', 40, y + 10); c.drawImage(rimg, (W - rw) / 2, y + 30, rw, rh); }
+  if (cl) {
+    var ft = e.type === 'cash' ? ['आप का अमाउंट रिसीव हो गया है। इसके बाद श्री सिद्धि एंटरप्राइजेज की कोई जवाबदारी नहीं रहेगी।', 'कोई भी संकोच हो तो तुरंत संपर्क करें: ' + CONTACT]
+      : ['हमारे रिकॉर्ड के अनुसार यह ट्रांज़ैक्शन सेटल हो गया है।', 'यदि आपको इसमें कोई संदेह हो तो कृपया तुरंत संपर्क करें: ' + CONTACT];
+    var fy = H - 210;
+    rr(c, 24, fy, W - 48, 180, 18, '#dcfce7'); c.fillStyle = '#166534'; c.font = 'bold 25px sans-serif';
+    var yy = fy + 44;
+    ft.forEach(function (t) {
+      var words = t.split(' '), ln = '';
+      words.forEach(function (w) { if (c.measureText(ln + w).width > W - 110) { c.fillText(ln, 44, yy); yy += 36; ln = ''; } ln += w + ' '; });
+      c.fillText(ln, 44, yy); yy += 44; c.font = '24px sans-serif';
+    });
+  }
+  return cv;
+}
+function overlay(html) { $('ovbody').innerHTML = html; $('overlay').hidden = false; }
+function showCard(cv, e, name, w) {
+  var url = cv.toDataURL('image/png');
+  overlay('<div class="row"><b>Card taiyar hai</b><button class="ic2" data-a="closeov">✕</button></div>' +
+    '<div class="mute" style="margin:6px 0 10px"><b>3 kadam:</b><br>1️⃣ Niche "Card save karein" dabayein (ya card ko dabakar rakhein → Image save).<br>2️⃣ "WhatsApp kholein" dabayein — message likha hua aayega.<br>3️⃣ 📎 dabakar gallery se card chunein aur bhej dein.</div>' +
+    '<a class="wa" style="background:#4f46e5" href="' + url + '" download="' + esc(e.srn) + '.png">📥 Card save karein</a>' + waLink(name, e, w) +
+    '<img src="' + url + '" alt="Card">');
+}
+function shareCard(btn) {
+  var srn = btn.getAttribute('data-srn'), name = btn.getAttribute('data-o'), w = btn.getAttribute('data-w');
+  var e = find(srn), text = waText(e, name, w);
+  noteWa(srn, name + ' (' + (btn.getAttribute('data-tag') || '') + ')');
+  var finish = function (rimg) {
+    var cv = drawCard(e, rimg);
+    cv.toBlob(function (b) {
+      var f = new File([b], srn + '.png', {type: 'image/png'});
+      if (navigator.canShare && navigator.canShare({files: [f]})) {
+        navigator.share({files: [f], text: text}).catch(function (er) { if (er && er.name !== 'AbortError') showCard(cv, e, name, w); });
+      } else showCard(cv, e, name, w);
+    }, 'image/png');
+  };
+  if (!e.receipt || e.type !== 'cash') return finish(null);
+  call('getReceipt', [token, srn, 'receipt'], function (r) {
+    if (r.mime === 'application/pdf') return finish(null);
+    var im = new Image(); im.onload = function () { finish(im); }; im.onerror = function () { finish(null); };
+    im.src = 'data:' + r.mime + ';base64,' + r.data;
+  });
+}
+
+/* ---------- Outlet autocomplete / IMEI ---------- */
+function recentOutlets() {
+  var seen = {}, out = [];
+  data.entries.filter(function (e) { return e.by === data.user.name; }).forEach(function (e) {
+    [e.from, e.to].forEach(function (n) { if (n && !seen[n]) { seen[n] = 1; out.push(n); } });
+  });
+  return out.slice(0, 5);
+}
+function outletInput(k, val, ph) {
+  return '<div class="ac"><input class="in" data-f="' + k + '" data-ac="1" autocomplete="off" value="' + esc(val || '') + '" placeholder="' + ph + '"><div class="dd" hidden></div></div>';
+}
+function showDD(inp) {
+  var dd = inp.parentNode.querySelector('.dd'), v = inp.value.trim().toLowerCase(), h = '';
+  if (!v) h = recentOutlets().map(function (n) { return '<div data-pick="' + esc(n) + '">🕘 ' + esc(n) + ' <small>· haal hi mein</small></div>'; }).join('');
+  else h = data.outlets.filter(function (o) { return o.n.toLowerCase().indexOf(v) > -1; }).slice(0, 6).map(function (o) { return '<div data-pick="' + esc(o.n) + '">' + esc(o.n) + '</div>'; }).join('');
+  dd.innerHTML = h; dd.hidden = !h;
+  inp.classList.remove('bad');
+}
+function luhn(s) { var sum = 0, alt = false; for (var i = s.length - 1; i >= 0; i--) { var n = +s[i]; if (alt) { n *= 2; if (n > 9) n -= 9; } sum += n; alt = !alt; } return sum % 10 === 0; }
+function imeiHint(inp) {
+  var h = inp.closest('.fld').querySelector('.hint'), v = inp.value.replace(/\D/g, '');
+  if (v !== inp.value) inp.value = v;
+  if (!v) { h.textContent = ''; h.className = 'hint'; }
+  else if (v.length < 15) { h.textContent = v.length + '/15 ank — ' + (15 - v.length) + ' ank kam hai'; h.className = 'hint bd'; }
+  else if (luhn(v)) { h.textContent = '✓ IMEI sahi lag raha hai'; h.className = 'hint ok'; }
+  else { h.textContent = '⚠️ IMEI ka check nahi mila, ek baar dobara dekh lein'; h.className = 'hint wn'; }
+}
+function imeiField(k, ph) {
+  return '<div class="fld"><div class="inbox"><input data-f="' + k + '" data-imei="1" inputmode="numeric" maxlength="15" placeholder="' + ph + '"><label class="scan">📷 Scan<input type="file" accept="image/*" capture="environment" data-scan="1" hidden></label></div><div class="hint"></div></div>';
+}
+function scanInto(file, inp) {
+  if (!('BarcodeDetector' in window)) return say('Is phone mein scan nahi chalta. IMEI haath se likhein.');
+  createImageBitmap(file).then(function (bmp) { return new BarcodeDetector().detect(bmp); }).then(function (r) {
+    var v = r.map(function (x) { return String(x.rawValue).replace(/\D/g, ''); }).filter(function (x) { return x.length === 15; })[0];
+    if (v) { inp.value = v; imeiHint(inp); } else say('Photo mein IMEI barcode nahi mila. Doosri photo lein ya haath se likhein.');
+  }).catch(function () { say('Scan nahi hua. IMEI haath se likhein.'); });
+}
+function gather(box) { var d = {}; box.querySelectorAll('[data-f]').forEach(function (i) { d[i.getAttribute('data-f')] = i.value; }); return d; }
+function checkEntry(d) {
+  var names = data.outlets.map(function (o) { return o.n; });
+  if (!String(d.model).trim()) return 'Model likhein.';
+  if (!/^\d{15}$/.test(String(d.imei).trim())) return 'IMEI 15 ank ka hona chahiye.';
+  if (names.indexOf(String(d.from).trim()) < 0 || names.indexOf(String(d.to).trim()) < 0) return 'Outlet list mein se hi chunein.';
+  if (String(d.from).trim() === String(d.to).trim()) return 'Dono outlet alag hone chahiye.';
+  if (d.type === 'exchange') {
+    if (!/^\d{15}$/.test(String(d.imei2).trim())) return 'Dusre handset ka IMEI 15 ank ka hona chahiye.';
+    if (!String(d.colour).trim() || !String(d.colour2).trim()) return 'Dono handset ka colour likhein.';
+  } else if (!(Number(d.amount) > 0)) return 'Sahi amount likhein.';
+  return '';
+}
+
+/* ---------- Screens ---------- */
+function topbar(title, right) {
+  return '<div class="top2"><div class="row"><h2>' + title + '</h2><div class="row g8">' + (right || '') + '<button class="ic2" data-a="refresh">↻</button><div class="av2" data-go="profile">' + esc(data.user.name.charAt(0).toUpperCase()) + '</div></div></div></div>';
+}
+function backbar(title, right) { return '<div class="top2"><div class="row"><h2><span class="back" data-go="back">‹</span>' + title + '</h2><div class="row g8">' + (right || '') + '</div></div></div>'; }
+function srnCount(list) { return {open: list.filter(pending).length, closed: list.filter(function (e) { return e.status === 'closed'; }).length, rejected: list.filter(function (e) { return e.status === 'rejected'; }).length}; }
+
+function homeHtml() {
+  var u = data.user, es = data.entries, p = es.filter(pending), rej = es.filter(function (e) { return e.status === 'rejected'; }), td = new Date().toDateString();
+  var ct = es.filter(function (e) { return e.status === 'closed' && e.closedAt && new Date(e.closedAt).toDateString() === td; }).length;
+  var tr = es.reduce(function (n, e) { return n + (e.status === 'rejected' ? 0 : legs(e).filter(function (l) { return tsl(e, l) === 'dispatched'; }).length); }, 0);
+  var back = isBack(), nNew = p.filter(function (e) { return e.status === 'new'; }).length, nOpen = p.length - nNew;
+  var qa = back ? [['✔', 'Approval baaki ' + nNew, 'srn', 'open'], ['🧾', 'Close baaki ' + nOpen, 'srn', 'open'], ['🚚', 'Transit', 'transit', '']]
+    : [['➕', 'Nayi entry', 'form', ''], ['📎', 'Receipt lagayein', 'srn', 'open'], ['🚚', 'Dispatch darj', 'transit', '']];
+  var h = '<div class="hd"><div class="row"><small>SHREE SIDDHI ENTERPRISES</small><div class="row g8"><button class="ic2" data-a="refresh">↻</button><div class="av2" data-go="profile">' + esc(u.name.charAt(0).toUpperCase()) + '</div></div></div><h1>Namaste, ' + esc(u.name) + ' 👋</h1><small>' + new Date().toLocaleDateString('en-IN', {weekday: 'long', day: 'numeric', month: 'long'}) + '</small></div>';
+  h += '<div class="wrap"><div class="stats">' +
+    [['Pending', p.length, '', 'srn', 'open'], ['Raste mein', tr, '#4f46e5', 'transit', ''], ['Reject', rej.length, '#dc2626', 'srn', 'rejected'], ['Aaj close', ct, '#16a34a', 'srn', 'closed']].map(function (s) {
+      return '<div class="st" data-go="' + s[3] + '" data-state="' + s[4] + '"><b' + (s[2] ? ' style="color:' + s[2] + '"' : '') + '>' + s[1] + '</b><span>' + s[0] + '</span></div>';
+    }).join('') + '</div>';
+  h += '<div class="sec">Jaldi karein</div><div class="qa">' + qa.map(function (a) { return '<div data-go="' + a[2] + '" data-state="' + a[3] + '"><i>' + a[0] + '</i>' + a[1] + '</div>'; }).join('') + '</div>';
+  var items = '';
+  if (rej.length && !back) items += '<div class="tile" style="border-left:5px solid #dc2626" data-go="srn" data-state="rejected"><div class="ic" style="background:#fee2e2">⚠️</div><div><b>' + rej.length + ' entry reject hui</b><div class="m">Theek karke dobara bhejein</div></div><div class="arr">›</div></div>';
+  p.slice().sort(function (a, b) { return new Date(a.date) - new Date(b.date); }).slice(0, 6).forEach(function (e) {
+    var d = days(e), red = d >= LATE;
+    items += '<div class="tile" style="border-left:5px solid ' + (red ? '#dc2626' : '#f59e0b') + '" data-open="' + esc(e.srn) + '"><div class="ic" style="background:' + (red ? '#fee2e2' : '#fef3c7') + '">' + (red ? '🔴' : '🟡') + '</div><div><b>' + esc(e.srn) + ' · ' + (d ? d + ' din se pending' : 'Aaj ki entry') + '</b><div class="m">' + esc(e.from) + ' · ' + esc(label(e)) + '</div></div><div class="arr">›</div></div>';
+  });
+  h += '<div class="sec">Aaj nipatana hai</div>' + (items || '<div class="tile"><div class="ic" style="background:#dcfce7">🎉</div><div><b>Sab nipat gaya</b><div class="m">Koi pending kaam nahi.</div></div></div>');
+  var tt = es.filter(function (e) { return e.status !== 'rejected' && anyDisp(e); }).slice(0, 3);
+  if (tt.length) h += '<div class="sec">Raste mein (' + tr + ')</div>' + tt.map(function (e) {
+    return '<div class="tile" style="display:block" data-open="' + esc(e.srn) + '"><div class="row"><div><b>' + esc(e.model) + '</b><div class="m">' + esc(e.srn) + ' · ' + esc(e.from) + (e.type === 'exchange' ? ' ⇄ ' : ' → ') + esc(e.to) + '</div></div><span class="pill bl">Raste mein</span></div>' + transitStrip(e) + '</div>';
+  }).join('');
+  return h + '</div>';
+}
+
+function dateOK(e, d) {
+  if (d === 'all') return true;
+  var t = new Date(e.date), now = new Date();
+  if (d === 'today') return t.toDateString() === now.toDateString();
+  return (now - t) / 864e5 <= (d === 'week' ? 7 : 30);
+}
+function filtered() {
+  return data.entries.filter(function (e) {
+    return dateOK(e, filt.d) && (!filt.p || e.by === filt.p) && (!filt.m || e.model === filt.m);
+  });
+}
+function hit(e, s) {
+  return [e.srn, e.imei, e.imei2, e.from, e.to, e.by, e.model, e.colour, e.colour2, e.tDocket, e.tCarrier, e.tDocket2, e.tCarrier2].join(' ').toLowerCase().indexOf(s) > -1;
+}
+function filtActive() { return filt.d !== 'all' || filt.p || filt.m; }
+function filtText() {
+  return [filt.d !== 'all' ? {today: 'Aaj', week: 'Is hafte', month: 'Mahina'}[filt.d] : '', filt.p, filt.m].filter(String).join(' · ');
+}
+function srnHtml() {
+  var c = srnCount(filtered());
+  var h = topbar('SRN', '<button class="ic2" data-go="hisaab" title="Outlet hisaab">📒</button><button class="ic2" data-go="filter">⚙️</button>');
+  h += '<div class="chips">' + [['open', 'Open'], ['closed', 'Closed'], ['rejected', 'Rejected']].map(function (t) { return '<div class="chip ' + (tab === t[0] ? 'on' : '') + '" data-tab="' + t[0] + '">' + t[1] + ' ' + c[t[0]] + '</div>'; }).join('') + '</div>';
+  h += '<input class="search" id="search" placeholder="🔍  Outlet, IMEI, SRN, docket" value="' + esc(q) + '">';
+  if (filtActive()) h += '<div class="fnote">Filter: ' + esc(filtText()) + ' · <b data-a="fclear">Hatayein</b></div>';
+  h += '<div id="srnlist"></div><div id="bulkbar"></div>';
+  return h;
+}
+function cardBtns(e, mode) {
+  var back = isBack(), role = data.user.role, mine = role !== 'market' || e.by === data.user.name, o = [];
+  var see = '<button class="bt">Dekhein ›</button>';
+  if (mode === 'transit') {
+    if (!allDel(e) && mine) o.push('<button class="bt p">' + (anyDisp(e) ? '✅ Pahunch gaya' : '🚚 Dispatch darj karein') + '</button>'); else o.push(see);
+  } else if (e.status === 'rejected') {
+    o.push(role === 'admin' || (role === 'market' && e.by === data.user.name) ? '<button class="bt p">✏️ Edit karke bhejein</button>' : see);
+  } else if (e.status === 'new') {
+    if (back) o.push('<button class="bt">❌ Reject</button><button class="bt w" data-a="qapprove" data-srn="' + esc(e.srn) + '">✔ Approve</button>'); else o.push(see);
+  } else if (e.status === 'open') {
+    if (e.type === 'cash') o.push(!e.receipt && role !== 'backend' ? '<button class="bt p">📎 Receipt lagayein</button>' : back && e.receipt ? '<button class="bt p">✔ Close karein</button>' : see);
+    else o.push(back ? '<button class="bt p">✔ Close karein</button>' : see);
+    if (back && recips(e).length) o.push('<button class="bt w">📤 WhatsApp</button>');
+  } else o.push(back && recips(e).length ? '<button class="bt w">📤 WhatsApp</button>' : see);
+  return '<div class="btn">' + o.join('') + '</div>';
+}
+function cardHtml(e, mode) {
+  var ex = e.type === 'exchange', d = days(e), late = pending(e) && d >= LATE;
+  var chk = mode === 'srn' && isBack() && e.status === 'new' ? '<span class="cb ' + (sel[e.srn] ? 'on' : '') + '" data-sel="' + esc(e.srn) + '">' + (sel[e.srn] ? '✓' : '') + '</span>' : '';
+  var bd = mode === 'transit' ? (allDel(e) ? ['gr', 'Pahunch gaya'] : anyDisp(e) ? ['bl', 'Raste mein'] : ['am', 'Bhejna baaki']) : [pillCls(e), label(e)];
+  return '<div class="card" data-open="' + esc(e.srn) + '">' + typeStrip(e, chk) +
+    '<div class="row" style="align-items:flex-start"><div><div class="n">' + esc(e.model) + (ex ? ' · ' + esc(e.colour) + ' ⇄ ' + esc(e.colour2) : '') + '</div><div class="sub">' + esc(e.srn) + ' · ' + (late ? '<span class="late">' + d + ' din se pending</span>' : d ? d + ' din pehle' : 'Aaj') + '</div></div>' +
+    '<div style="text-align:right">' + (ex ? '' : '<div class="a">' + money(e) + '</div>') + '<span class="pill ' + bd[0] + '">' + esc(bd[1]) + '</span></div></div>' +
+    routeHtml(e) + (mode === 'srn' ? stepper(stepN(e)) : '') + (mode === 'transit' || e.status === 'open' ? transitStrip(e) : '') +
+    (e.status === 'rejected' ? '<div class="rj">Reject kaaran: ' + esc(e.reason) + '</div>' : '') + cardBtns(e, mode) + '</div>';
+}
+function fillList() {
+  var s = q.toLowerCase(), list = filtered().filter(function (e) { return e.status === tab || (tab === 'open' && pending(e)); }).filter(function (e) { return hit(e, s); });
+  var needSel = isBack() && tab === 'open' && list.some(function (e) { return e.status === 'new'; });
+  var nNew = list.filter(function (e) { return e.status === 'new'; }).length;
+  $('srnlist').innerHTML = (needSel ? '<div class="bulksel" data-a="selall">☑ Sab chunein (Approval baaki: ' + nNew + ')</div>' : '') +
+    (list.slice(0, 100).map(function (e) { return cardHtml(e, 'srn'); }).join('') || '<div class="card mute">Koi entry nahi.</div>');
+  var n = Object.keys(sel).length;
+  $('bulkbar').innerHTML = n ? '<div class="bulk"><span>' + n + ' chune gaye</span><button data-a="bulkapprove">✔ Approve karein</button></div>' : '';
+}
+function transitHtml() {
+  var s = q.toLowerCase(), live = data.entries.filter(function (e) { return e.status !== 'rejected'; });
+  var open = live.filter(function (e) { return !allDel(e); }), done = live.filter(allDel);
+  var list = (ttab === 'open' ? open : done).filter(function (e) { return hit(e, s); });
+  return topbar('Transit') + '<div class="chips"><div class="chip ' + (ttab === 'open' ? 'on' : '') + '" data-ttab="open">Baaki ' + open.length + '</div><div class="chip ' + (ttab === 'closed' ? 'on' : '') + '" data-ttab="closed">Pahunch gaya ' + done.length + '</div></div>' +
+    '<input class="search" id="tsearch" placeholder="🔍  Outlet, IMEI, SRN, docket" value="' + esc(q) + '"><div id="tlist">' + tlistHtml(list) + '</div>';
+}
+function tlistHtml(list) { return list.slice(0, 100).map(function (e) { return cardHtml(e, 'transit'); }).join('') || '<div class="card mute">Koi entry nahi.</div>'; }
+
+/* detail */
+function legTitle(e, leg) {
+  if (e.type !== 'exchange') return '';
+  return '<b>Handset ' + leg + ' · ' + esc(leg === 1 ? e.colour : e.colour2) + '</b> <span class="mute">IMEI ' + esc(leg === 1 ? e.imei : e.imei2) + ' · ' + esc(leg === 1 ? e.from : e.to) + ' → ' + esc(leg === 1 ? e.to : e.from) + '</span>';
+}
+function legBlock(e, leg) {
+  var s = tsl(e, leg), mine = data.user.role !== 'market' || e.by === data.user.name, h = legTitle(e, leg);
+  var L = function (f) { return tf(e, leg, f); };
+  if (s === 'delivered') h += '<div class="mute">✅ ' + esc(MODE[L('tMode')]) + ' · ' + esc(L('tCarrier')) + (L('tDocket') ? ' · ' + esc(L('tDocket')) : '') + '<br>Receive: ' + esc(L('tRecvBy')) + '</div>' + (L('tLr') ? '<button class="bt" data-a="viewlr">📦 LR / parcel photo</button>' : '');
+  else if (!mine) h += '<div class="mute">Ye entry ' + esc(e.by) + ' ki hai.</div>';
+  else if (s === 'with_user') h += '<div class="mute">Handset abhi ' + esc(e.by) + ' ke paas hai. Bhejne par darj karein:</div>' +
+    '<select data-f="mode"><option value="courier">Courier</option><option value="transport">Transport</option><option value="bus">Bus parcel</option><option value="hand">Haath se (aadmi ke saath)</option></select>' +
+    '<input data-f="carrier" placeholder="Courier / transport ka naam, ya le jaane wale ka naam">' +
+    '<input data-f="docket" placeholder="Docket / LR number (haath se ho to khali)">' +
+    '<button class="bt p" data-a="dispatch">🚚 Handset bhej diya</button>';
+  else {
+    h += '<div class="mute">🚚 ' + esc(MODE[L('tMode')]) + ' · ' + esc(L('tCarrier')) + (L('tDocket') ? ' · ' + esc(L('tDocket')) : '') + '<br>Bheja: ' + esc(L('tBy')) + ', ' + new Date(L('tAt')).toLocaleDateString('en-IN') + '</div>';
+    h += L('tLr') ? '<button class="bt" data-a="viewlr">📦 LR / parcel photo</button>' : '<div class="mute">📎 LR / parcel ki photo (zaroori nahi)</div><input type="file" accept="image/*,application/pdf" data-a="filelr">';
+    h += '<input data-f="receivedBy" placeholder="Samne wale ne kisne receive kiya (naam)"><button class="bt p" data-a="deliver">✅ Pahunch gaya</button>';
+  }
+  return '<div class="leg" data-leg="' + leg + '">' + h + '</div>';
+}
+function editForm(e) {
+  var ex = e.type === 'exchange', f = function (k, v, ph, extra) { return '<input class="in" data-f="' + k + '" value="' + esc(v) + '" placeholder="' + ph + '" ' + (extra || '') + '>'; };
+  return '<div class="mute">Theek karke dobara bhejein:</div><div class="cardform">' + f('model', e.model, 'Model') + f('imei', e.imei, ex ? 'Handset 1 IMEI' : 'IMEI (15 ank)', 'inputmode="numeric" maxlength="15"') +
+    (ex ? f('colour', e.colour, 'Handset 1 colour') + f('imei2', e.imei2, 'Handset 2 IMEI', 'inputmode="numeric" maxlength="15"') + f('colour2', e.colour2, 'Handset 2 colour') : '') +
+    outletInput('from', e.from, 'Kis outlet se liya (A)') + outletInput('to', e.to, 'Kis outlet ko diya (B)') +
+    (ex ? '<input data-f="type" type="hidden" value="exchange">' : f('amount', e.amount, 'Amount ₹', 'type="number"') + '<select data-f="type"><option value="cash"' + (e.type === 'cash' ? ' selected' : '') + '>Cash adjustment</option><option value="account"' + (e.type === 'account' ? ' selected' : '') + '>Account adjustment</option></select>') +
+    '</div><button class="bt p" data-a="resubmit" style="width:100%;margin-top:8px">Theek karke dobara approval ke liye bhejein</button>';
+}
+function statusActions(e) {
+  var role = data.user.role, back = isBack(), h = '';
+  if (e.status === 'rejected') {
+    h += '<div class="rj">Reject kaaran: ' + esc(e.reason) + '</div>';
+    if (role === 'admin' || (role === 'market' && e.by === data.user.name)) h += editForm(e);
+    return h;
+  }
+  if (e.receipt) h += '<button class="bt" data-a="view" style="width:100%">🧾 Receipt dekhein</button>';
+  if (back && e.status === 'new') h += '<input class="in" data-f="reason" placeholder="Reject ka kaaran (reject ke liye)" style="margin:8px 0"><div class="btn"><button class="bt w" data-a="approve">✔ Approve</button><button class="bt" data-a="reject">❌ Reject</button></div>';
+  if (e.status === 'open') {
+    if (e.type === 'account') {
+      if (back) h += '<div class="cardform"><input data-f="cn" placeholder="Credit Note no. (' + esc(e.from) + ')"><input data-f="invoice" placeholder="Invoice no. (' + esc(e.to) + ')"></div><button class="bt p" data-a="close" style="width:100%">DMS ho gaya · Close</button>';
+    } else if (e.type === 'exchange') {
+      if (back) h += '<button class="bt p" data-a="close" style="width:100%">DMS mein exchange ho gaya · Close</button>';
+    } else {
+      if (role !== 'backend') h += '<div class="mute" style="margin-top:8px">📎 Payment receipt (photo / PDF)</div><div class="leg"><input type="file" accept="image/*,application/pdf" data-a="file"></div>';
+      if (back && e.receipt) h += '<button class="bt p" data-a="close" style="width:100%;margin-top:8px">Receipt sahi hai · Close</button>';
+    }
+  }
+  return h;
+}
+function timeline(e) {
+  var ev = [{t: e.date, c: '', x: 'Entry — ' + esc(e.by), s: Number(e.resub) > 0 ? 'Dobara bheji gayi ' + e.resub + ' baar' : ''}];
+  if (e.approvedAt) ev.push({t: e.approvedAt, c: '', x: 'Approve — ' + esc(e.approvedBy), s: ''});
+  legs(e).forEach(function (l) {
+    var p = e.type === 'exchange' ? 'H' + l + ' ' : '';
+    if (tf(e, l, 'tAt')) ev.push({t: tf(e, l, 'tAt'), c: '', x: p + 'Dispatch — ' + esc(tf(e, l, 'tCarrier')) + (tf(e, l, 'tDocket') ? ' ' + esc(tf(e, l, 'tDocket')) : ''), s: 'Bheja: ' + esc(tf(e, l, 'tBy'))});
+    if (tf(e, l, 'tDelAt')) ev.push({t: tf(e, l, 'tDelAt'), c: '', x: p + 'Pahunch gaya — ' + esc(tf(e, l, 'tRecvBy')), s: ''});
+  });
+  if (e.status === 'rejected' && e.closedAt) ev.push({t: e.closedAt, c: 'bad', x: 'Reject — ' + esc(e.closedBy), s: esc(e.reason)});
+  if (e.status === 'closed' && e.closedAt) ev.push({t: e.closedAt, c: '', x: 'Close — ' + esc(e.closedBy), s: ''});
+  ev.sort(function (a, b) { return new Date(a.t) - new Date(b.t); });
+  var h = ev.map(function (v) { return '<div class="' + v.c + '">' + v.x + '<small>' + fmtT(v.t) + (v.s ? ' · ' + v.s : '') + '</small></div>'; }).join('');
+  if (e.status === 'new' || e.status === 'open') h += '<div class="now"><b>' + (anyDisp(e) && !allDel(e) ? 'Pahunchne ka intezaar' : esc(label(e))) + '</b><small>' + days(e) + ' din se chal rahi hai</small></div>';
+  return '<div class="tl">' + h + '</div>';
+}
+function detailHtml() {
+  var e = find(cur);
+  if (!e) { view = 'srn'; return srnHtml(); }
+  var ex = e.type === 'exchange', wb = waButtons(e), sa = statusActions(e);
+  var h = backbar(esc(e.srn), '<span class="pill ' + pillCls(e) + '" style="margin:0">' + esc(label(e)) + '</span>');
+  h += '<div data-srn="' + esc(e.srn) + '"><div class="card">' + typeStrip(e) + '<div class="n">' + esc(e.model) + '</div>' +
+    '<div class="sub">' + (ex ? 'H1: ' + esc(e.colour) + ' · ' + esc(e.imei) + '<br>H2: ' + esc(e.colour2) + ' · ' + esc(e.imei2) : 'IMEI ' + esc(e.imei)) + (ex ? '' : ' · ' + money(e)) + '</div>' +
+    routeHtml(e) + '<div class="sub">Liya (team): ' + esc(e.by) + ' · ' + fmtT(e.date) + (e.cn ? '<br>CN ' + esc(e.cn) + ' · Invoice ' + esc(e.invoice) : '') + '</div><div style="margin-top:12px">' + stepper(stepN(e)) + '</div></div>';
+  if (e.status !== 'rejected') h += '<div class="card"><b>🚚 Transit</b><div style="margin-top:8px">' + legs(e).map(function (l) { return legBlock(e, l); }).join('') + '</div></div>';
+  if (sa) h += '<div class="card"><b>Kaam</b><div class="leg">' + sa + '</div></div>';
+  if (wb) h += '<div class="card"><b>WhatsApp (card ke saath)</b>' + wb + '</div>';
+  h += '<div class="card"><b>Poora itihaas</b><div style="margin-top:10px">' + timeline(e) + '</div></div></div>';
+  return h;
+}
+
+/* form */
+function formHtml() {
+  var ex = formType === 'exchange', models = {};
+  data.entries.forEach(function (e) { models[e.model] = 1; });
+  return backbar('Nayi entry') + '<div class="flat" id="addf"><div class="chips" style="margin:12px 0 0">' +
+    [['cash', '💵 Cash'], ['account', '🧾 A/c'], ['exchange', '🔄 Colour']].map(function (t) { return '<div class="chip ' + (formType === t[0] ? 'on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</div>'; }).join('') +
+    '</div><input type="hidden" data-f="type" value="' + formType + '">' +
+    '<label class="fl">Kahan se liya (A)</label>' + outletInput('from', '', 'Outlet ka naam likhein') +
+    '<label class="fl">Kisko diya (B)</label>' + outletInput('to', '', 'Outlet ka naam likhein') +
+    '<label class="fl" id="l_imei">' + (ex ? 'Handset 1 IMEI (A se B ko jaane wala)' : 'IMEI') + '</label>' + imeiField('imei', '15 ank ka IMEI') +
+    '<div id="exf"' + (ex ? '' : ' hidden') + '><label class="fl">Handset 1 ka colour</label><input class="in" data-f="colour" placeholder="Jaise Black">' +
+    '<label class="fl">Handset 2 IMEI (B se A ko aane wala)</label>' + imeiField('imei2', '15 ank ka IMEI') +
+    '<label class="fl">Handset 2 ka colour</label><input class="in" data-f="colour2" placeholder="Jaise Blue"></div>' +
+    '<label class="fl">Model</label><input class="in" data-f="model" list="models" placeholder="Jaise Vivo Y28 8/128"><datalist id="models">' + Object.keys(models).map(function (m) { return '<option value="' + esc(m) + '">'; }).join('') + '</datalist>' +
+    '<div id="amtf"' + (ex ? ' hidden' : '') + '><label class="fl">Amount</label><input class="in" data-f="amount" type="number" min="1" inputmode="numeric" placeholder="₹"></div>' +
+    '<button class="big" data-a="submitadd">Approval ke liye bhejein</button></div>';
+}
+
+/* hisaab */
+function hisaabHtml() {
+  return backbar('Outlet Hisaab') + '<input class="search" id="hsearch" placeholder="🔍  Outlet ka naam"><div id="hlist"></div>';
+}
+function fillH() {
+  var s = ($('hsearch').value || '').toLowerCase(), m = {};
+  data.entries.filter(pending).forEach(function (e) {
+    [e.from, e.to].forEach(function (n) {
+      var o = m[n] = m[n] || {n: n, cash: 0, account: 0, exchange: 0, old: 0};
+      o[e.type]++; o.old = Math.max(o.old, days(e));
+    });
+  });
+  var l = Object.keys(m).map(function (k) { return m[k]; }).filter(function (o) { return o.n.toLowerCase().indexOf(s) > -1; }).sort(function (a, b) { return b.old - a.old; });
+  $('hlist').innerHTML = (l.length ? '<div class="sec">Sabse zyada pending</div>' : '') + (l.map(function (o) {
+    return '<div class="led" data-hq="' + esc(o.n) + '"><div class="row"><b style="font-size:16px">' + esc(o.n) + '</b><span class="pill ' + (o.old >= LATE ? 'rd' : 'am') + '" style="margin:0">Sabse purana: ' + o.old + ' din</span></div><div class="cnt"><span>💵 Cash ' + o.cash + '</span><span>🧾 A/c ' + o.account + '</span><span>🔄 Colour ' + o.exchange + '</span></div></div>';
+  }).join('') || '<div class="card mute">Koi pending nahi.</div>') + (l.length ? '<div class="sec">Dabakar us outlet ke saare SRN dekhein</div>' : '');
+}
+
+/* report */
+function winFrom() { var n = new Date(); if (rep === 'today') return new Date(n.getFullYear(), n.getMonth(), n.getDate()); return new Date(Date.now() - (rep === 'week' ? 7 : 30) * 864e5); }
+function inWin(iso) { return iso && new Date(iso) >= winFrom(); }
+function reportData() {
+  var es = data.entries, en = es.filter(function (e) { return inWin(e.date); }), cl = es.filter(function (e) { return e.status === 'closed' && inWin(e.closedAt); });
+  var rj = es.filter(function (e) { return e.status === 'rejected' && inWin(e.closedAt); });
+  var avg = cl.length ? cl.reduce(function (s, e) { return s + (new Date(e.closedAt) - new Date(e.date)); }, 0) / cl.length / 864e5 : 0;
+  var by = {}; en.forEach(function (e) { by[e.by] = (by[e.by] || 0) + 1; });
+  return {en: en, cl: cl, rj: rj, avg: avg, by: by};
+}
+function reportHtml() {
+  var r = reportData(), names = Object.keys(r.by).sort(function (a, b) { return r.by[b] - r.by[a]; }), mx = Math.max.apply(null, [1].concat(names.map(function (n) { return r.by[n]; })));
+  return backbar('Report') + '<div class="chips">' + [['today', 'Aaj'], ['week', 'Is hafte'], ['month', 'Mahina']].map(function (t) { return '<div class="chip ' + (rep === t[0] ? 'on' : '') + '" data-rep="' + t[0] + '">' + t[1] + '</div>'; }).join('') + '</div>' +
+    '<div class="stats2"><div class="st"><b>' + r.en.length + '</b><span>Entry</span></div><div class="st"><b style="color:#16a34a">' + r.cl.length + '</b><span>Close</span></div><div class="st"><b style="color:#dc2626">' + r.rj.length + '</b><span>Reject</span></div><div class="st"><b style="color:#4f46e5">' + r.avg.toFixed(1) + 'd</b><span>Avg time</span></div></div>' +
+    '<div class="sec">Team ke hisaab se entry</div><div class="led" style="cursor:default">' + (names.map(function (n) { return '<div style="margin-bottom:10px;font-size:13px"><div class="row"><b>' + esc(n) + '</b><span>' + r.by[n] + '</span></div><div class="bar"><i style="width:' + Math.round(r.by[n] * 100 / mx) + '%"></i></div></div>'; }).join('') || '<span class="mute">Is samay mein koi entry nahi.</span>') + '</div>' +
+    '<div class="ex"><div data-a="csv">⬇️ Excel</div><div data-a="pdf">📄 PDF</div><div data-a="repwa">📤 WhatsApp</div></div>';
+}
+function csvCell(v) {
+  v = String(v == null ? '' : v);
+  if (/^\d{9,}$/.test(v)) return '="' + v + '"';
+  if (/^[=+\-@]/.test(v)) v = "'" + v;
+  return '"' + v.replace(/"/g, '""') + '"';
+}
+function exportCsv() {
+  var r = reportData(), d = function (i) { return i ? new Date(i).toLocaleDateString('en-IN') : ''; };
+  var rows = [['SRN', 'Date', 'Type', 'Status', 'Entry By', 'Model', 'IMEI', 'IMEI 2', 'From', 'To', 'Amount', 'Colour 1', 'Colour 2', 'Credit Note', 'Invoice', 'Approved By', 'Closed By', 'Closed At', 'Reject Reason']];
+  r.en.forEach(function (e) { rows.push([e.srn, d(e.date), TYPEEN[e.type], e.status, e.by, e.model, e.imei, e.imei2, e.from, e.to, e.amount, e.colour, e.colour2, e.cn, e.invoice, e.approvedBy, e.closedBy, d(e.closedAt), e.reason]); });
+  var csv = '﻿' + rows.map(function (x) { return x.map(csvCell).join(','); }).join('\r\n'), name = 'SRN-report-' + rep + '.csv';
+  try {
+    var f = new File([csv], name, {type: 'text/csv'});
+    if (navigator.canShare && navigator.canShare({files: [f]})) return navigator.share({files: [f]}).catch(function () {});
+  } catch (x) {}
+  var url = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
+  overlay('<div class="row"><b>Excel file</b><button class="ic2" data-a="closeov">✕</button></div><a class="wa" href="' + url + '" download="' + name + '">⬇️ ' + name + ' download karein</a><div class="mute" style="margin-top:10px">Download na chale to neeche ka text copy karke Excel / Sheet mein paste karein:</div><textarea readonly>' + esc(csv) + '</textarea>');
+}
+function repText() {
+  var r = reportData(), nm = {today: 'Aaj', week: 'Is hafte', month: 'Is mahine'}[rep];
+  return 'SRN Report (' + nm + ')\nEntry: ' + r.en.length + '\nClose: ' + r.cl.length + '\nReject: ' + r.rj.length + '\nClose hone ka average samay: ' + r.avg.toFixed(1) + ' din\n\n' +
+    Object.keys(r.by).map(function (n) { return n + ': ' + r.by[n]; }).join('\n');
+}
+
+/* activity */
+function ds(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function actRange() {
+  var n = new Date(), y = new Date(Date.now() - 864e5), w = new Date(Date.now() - 6 * 864e5);
+  return actv.r === 'today' ? [ds(n), ds(n)] : actv.r === 'yday' ? [ds(y), ds(y)] : [ds(w), ds(n)];
+}
+function loadAct(more) {
+  var r = actRange(); if (!more) actv.n = 200;
+  call('getActivity', [token, r[0], r[1], actv.u, 0, actv.n], function (res) { actv.res = res; render(); });
+}
+var AI = {'Login': ['🔑', '#e0e7ff'], 'Galat PIN': ['❌', '#fee2e2'], 'Nayi entry': ['➕', '#fef3c7'], 'Dobara bheja': ['♻️', '#fef3c7'], 'Approve': ['✔', '#dcfce7'], 'Reject': ['⛔', '#fee2e2'], 'Close': ['✅', '#dcfce7'],
+  'Dispatch': ['🚚', '#dbeafe'], 'Pahunch gaya': ['📦', '#dcfce7'], 'Receipt upload': ['📎', '#e0e7ff'], 'LR photo upload': ['📷', '#e0e7ff'], 'WhatsApp button': ['📤', '#dcfce7'], 'PIN badla': ['🔐', '#e0e7ff']};
+function t12(t) { var h = +t.slice(11, 13), m = t.slice(14, 16); return (h % 12 || 12) + ':' + m + (h >= 12 ? ' pm' : ' am'); }
+function dayLbl(t) { return new Date(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10)).toLocaleDateString('en-IN', {weekday: 'long', day: 'numeric', month: 'short'}).toUpperCase(); }
+function activityHtml() {
+  var res = actv.res, h = backbar('Activity') + '<div class="chips">' + [['today', 'Aaj'], ['yday', 'Kal'], ['week', 'Is hafte']].map(function (t) { return '<div class="chip ' + (actv.r === t[0] ? 'on' : '') + '" data-ar="' + t[0] + '">' + t[1] + '</div>'; }).join('') + '</div>';
+  if (!res) return h + '<div class="card mute">Load ho raha hai…</div>';
+  h += '<div class="fs"><span class="' + (actv.u ? '' : 'on') + '" data-au="">Sab log</span>' + res.users.map(function (n) { return '<span class="' + (actv.u === n ? 'on' : '') + '" data-au="' + esc(n) + '">' + esc(n) + '</span>'; }).join('') + '</div>';
+  var last = '';
+  res.rows.forEach(function (r) {
+    var d = r.t.slice(0, 10); if (d !== last) { h += '<div class="dh">' + dayLbl(r.t) + '</div>'; last = d; }
+    var alert = /^ALERT/.test(r.a), ic = alert ? ['🚨', '#fee2e2'] : AI[r.a] || ['•', '#f3f4f8'];
+    h += '<div class="ev"><i style="background:' + ic[1] + '">' + ic[0] + '</i><div><b>' + esc(r.u) + ' · ' + esc(r.a) + '</b><small>' + [r.srn, r.d, r.ua].filter(String).map(esc).join(' · ') + '</small></div><em>' + t12(r.t) + '</em></div>';
+  });
+  if (!res.rows.length) h += '<div class="card mute">Is samay mein koi activity nahi.</div>';
+  if (res.total > res.rows.length) h += '<div class="flat"><button class="big" data-a="actmore">Aur dikhayein (' + (res.total - res.rows.length) + ' baaki)</button></div>';
+  return h + '<div class="fnote" style="text-align:center;margin-top:14px">Sirf pichhle ' + res.days + ' din ka record rehta hai.</div>';
+}
+
+/* profile */
+function profileHtml() {
+  var u = data.user, back = isBack(), role = {market: 'Market team', backend: 'Backend (DMS)', admin: 'Admin'}[u.role];
+  var m = function (i, t, go) { return '<div class="led" data-go="' + go + '"><div class="menu"><i>' + i + '</i>' + t + '<span class="arr" style="margin-left:auto;color:#c4c7d0;font-size:24px">›</span></div></div>'; };
+  return topbar('Profile') + '<div class="led pcard"><div class="pav">' + esc(u.name.charAt(0).toUpperCase()) + '</div><b style="font-size:18px;display:block;margin-top:8px">' + esc(u.name) + '</b><span class="pill bl">' + role + '</span></div>' +
+    m('📒', 'Outlet Hisaab', 'hisaab') + (back ? m('📊', 'Report', 'report') : '') + (u.role === 'admin' ? m('🕘', 'Activity (kisne kya kiya)', 'activity') : '') +
+    '<details class="led"><summary class="menu"><i>🔑</i>Apna PIN badlein</summary><form id="pinform" style="margin-top:10px">' +
+    '<input class="in" id="op" type="password" inputmode="numeric" maxlength="6" placeholder="Purana PIN" required style="margin:5px 0">' +
+    '<input class="in" id="np" type="password" inputmode="numeric" maxlength="6" placeholder="Naya PIN (6 ank)" required style="margin:5px 0">' +
+    '<input class="in" id="np2" type="password" inputmode="numeric" maxlength="6" placeholder="Naya PIN dobara" required style="margin:5px 0">' +
+    '<button class="big" style="margin-top:8px">PIN badlein</button></form></details>' +
+    '<div class="led" data-a="logout" style="text-align:center;color:#dc2626;font-weight:800">Logout</div>';
+}
+
+/* filter sheet */
+function filterSheet() {
+  var models = {}, people = {};
+  data.entries.forEach(function (e) { models[e.model] = (models[e.model] || 0) + 1; people[e.by] = 1; });
+  var ml = Object.keys(models).sort(function (a, b) { return models[b] - models[a]; }).slice(0, 8), pl = Object.keys(people);
+  var chip = function (attr, val, cur, txt) { return '<span class="' + (cur === val ? 'on' : '') + '" ' + attr + '="' + esc(val) + '">' + esc(txt) + '</span>'; };
+  overlay('<div class="row"><b style="font-size:18px">Filter</b><button class="ic2" data-a="closeov">✕</button></div>' +
+    '<label class="fl">Tarikh</label><div class="sm">' + [['all', 'Sab'], ['today', 'Aaj'], ['week', 'Is hafte'], ['month', 'Mahina']].map(function (t) { return chip('data-fd', t[0], filt.d, t[1]); }).join('') + '</div>' +
+    (data.user.role === 'market' ? '' : '<label class="fl">Kis ne entry ki</label><div class="sm">' + chip('data-fp', '', filt.p, 'Sab log') + pl.map(function (n) { return chip('data-fp', n, filt.p, n); }).join('') + '</div>') +
+    '<label class="fl">Model</label><div class="sm">' + chip('data-fm', '', filt.m, 'Sab') + ml.map(function (n) { return chip('data-fm', n, filt.m, n); }).join('') + '</div>' +
+    '<button class="big" data-a="fapply">Dikhayein</button>');
+}
+
+/* ---------- render / navigation ---------- */
+function render() {
+  if (!data) return;
+  var h = {home: homeHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, transit: transitHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
+  $('screen').innerHTML = h;
+  if (view === 'srn') fillList();
+  if (view === 'hisaab') fillH();
+  var nv = {home: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'srn', transit: 'transit', profile: 'profile', report: 'profile', activity: 'profile'}[view];
+  $('nav').innerHTML = [['home', '🏠', 'Home'], ['srn', '📦', 'SRN'], ['transit', '🚚', 'Transit'], ['profile', '👤', 'Profile']].map(function (n) { return '<div class="' + (n[0] === nv ? 'on' : '') + '" data-go="' + n[0] + '" data-nav="1"><i>' + n[1] + '</i>' + n[2] + '</div>'; }).join('');
+  $('fab').hidden = !(view === 'srn' && data.user.role !== 'backend');
+}
+function go(v, el) {
+  if (v === 'filter') return filterSheet();
+  if (v === 'back') v = backTo || 'srn';
+  var st = el && el.getAttribute('data-state'), nav = el && el.getAttribute('data-nav');
+  if (v === 'srn') { if (st) tab = st; if (nav) q = ''; }
+  if (v === 'transit' && nav) q = '';
+  if (['form', 'hisaab', 'report', 'activity'].indexOf(v) > -1 && ['home', 'srn', 'transit', 'profile'].indexOf(view) > -1) backTo = view;
+  view = v; sel = {}; say('');
+  if (v === 'form') formType = 'cash';
+  if (v === 'activity') { actv.res = null; render(); loadAct(); }
+  else render();
+  window.scrollTo(0, 0);
+}
+function openDetail(srn) { cur = srn; backTo = view === 'detail' ? backTo : view; view = 'detail'; sel = {}; render(); window.scrollTo(0, 0); }
+function load(srn, text, goDetail) {
+  call('getData', [token], function (d) {
+    data = d; sel = {}; $('loginv').hidden = true; $('app').hidden = false;
+    if (text) toast(text);
+    if (goDetail && srn) { cur = srn; if (view !== 'detail') backTo = view; view = 'detail'; }
+    render();
+  });
+}
+
+/* ---------- Events ---------- */
+function pinDraw() {
+  var v = $('pin').value, h = '';
+  for (var i = 0; i < 6; i++) h += '<div class="' + (i === v.length ? 'cur' : '') + '">' + (i < v.length ? '●' : '') + '</div>';
+  $('pins').innerHTML = h; $('pins').className = 'pins';
+}
+$('pin').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 6); pinDraw(); };
+$('pin').onfocus = pinDraw;
+$('login').onsubmit = function (ev) {
+  ev.preventDefault();
+  if ($('pin').value.length !== 6) { $('pins').className = 'pins err'; return say('PIN 6 ank ka hota hai.'); }
+  busy(true); say('');
+  google.script.run
+    .withSuccessHandler(function (r) { busy(false); token = r.token; try { localStorage.setItem('srn_tok', token); } catch (e) {} $('pin').value = ''; pinDraw(); view = 'home'; tab = 'open'; q = ''; filt = {d: 'all', p: '', m: ''}; load(); })
+    .withFailureHandler(function (er) { busy(false); $('pin').value = ''; pinDraw(); $('pins').className = 'pins err'; say(er.message.replace(/^Error: /, '')); })
+    .login($('lname').value, $('pin').value, dev(), uaShort());
+};
+$('nav').onclick = function (ev) { var el = ev.target.closest('[data-go]'); if (el) go(el.getAttribute('data-go'), el); };
+$('fab').onclick = function () { go('form'); };
+$('overlay').onclick = function (ev) { if (ev.target === $('overlay')) $('overlay').hidden = true; };
+document.addEventListener('click', function (ev) { if (!ev.target.closest('.ac')) document.querySelectorAll('.dd').forEach(function (d) { d.hidden = true; }); });
+
+function setFormType(t) {
+  formType = t; var ex = t === 'exchange';
+  document.querySelectorAll('[data-t]').forEach(function (c) { c.className = 'chip' + (c.getAttribute('data-t') === t ? ' on' : ''); });
+  document.querySelector('#addf [data-f=type]').value = t;
+  $('exf').hidden = !ex; $('amtf').hidden = ex;
+  $('l_imei').textContent = ex ? 'Handset 1 IMEI (A se B ko jaane wala)' : 'IMEI';
+}
+function doClick(ev) {
+  var t = ev.target, el;
+  var pick = t.closest('[data-pick]');
+  if (pick) { var inp = pick.closest('.ac').querySelector('input'); inp.value = pick.getAttribute('data-pick'); inp.classList.remove('bad'); pick.parentNode.hidden = true; return; }
+  if ((el = t.closest('[data-sel]'))) {
+    var s = el.getAttribute('data-sel'); if (sel[s]) delete sel[s]; else sel[s] = 1; fillList(); return;
+  }
+  el = t.closest('[data-a]');
+  if (el && el.tagName !== 'INPUT') return doAct(el);
+  if (t.closest('input,select,textarea,label')) return;
+  if ((el = t.closest('[data-tab]'))) { tab = el.getAttribute('data-tab'); sel = {}; return render(); }
+  if ((el = t.closest('[data-ttab]'))) { ttab = el.getAttribute('data-ttab'); return render(); }
+  if ((el = t.closest('[data-t]'))) return setFormType(el.getAttribute('data-t'));
+  if ((el = t.closest('[data-rep]'))) { rep = el.getAttribute('data-rep'); return render(); }
+  if ((el = t.closest('[data-ar]'))) { actv.r = el.getAttribute('data-ar'); return loadAct(); }
+  if (t.closest('[data-au]')) { actv.u = t.closest('[data-au]').getAttribute('data-au'); return loadAct(); }
+  if ((el = t.closest('[data-hq]'))) { q = el.getAttribute('data-hq'); tab = 'open'; filt = {d: 'all', p: '', m: ''}; view = 'srn'; backTo = 'srn'; render(); return window.scrollTo(0, 0); }
+  if ((el = t.closest('[data-go]'))) return go(el.getAttribute('data-go'), el);
+  if ((el = t.closest('[data-open]'))) return openDetail(el.getAttribute('data-open'));
+}
+$('screen').onclick = doClick;
+$('overlay').addEventListener('click', function (ev) {
+  var t = ev.target, el;
+  if ((el = t.closest('[data-fd]'))) { filt.d = el.getAttribute('data-fd'); return filterSheet(); }
+  if ((el = t.closest('[data-fp]'))) { filt.p = el.getAttribute('data-fp'); return filterSheet(); }
+  if ((el = t.closest('[data-fm]'))) { filt.m = el.getAttribute('data-fm'); return filterSheet(); }
+  if (t.closest('a.wa') && t.closest('a.wa').getAttribute('data-srn')) noteWa(t.closest('a.wa').getAttribute('data-srn'), t.closest('a.wa').getAttribute('data-o') + ' (link)');
+  el = t.closest('[data-a]'); if (el) doAct(el);
+});
+$('screen').addEventListener('input', function (ev) {
+  var t = ev.target;
+  if (t.id === 'search') { q = t.value; return fillList(); }
+  if (t.id === 'tsearch') { q = t.value; var s = q.toLowerCase(), live = data.entries.filter(function (e) { return e.status !== 'rejected'; }); return ($('tlist').innerHTML = tlistHtml(live.filter(function (e) { return (ttab === 'open' ? !allDel(e) : allDel(e)) && hit(e, s); }))); }
+  if (t.id === 'hsearch') return fillH();
+  if (t.hasAttribute('data-ac')) return showDD(t);
+  if (t.hasAttribute('data-imei')) return imeiHint(t);
+});
+$('screen').addEventListener('focusin', function (ev) { if (ev.target.hasAttribute && ev.target.hasAttribute('data-ac')) showDD(ev.target); });
+$('screen').addEventListener('focusout', function (ev) {
+  var t = ev.target;
+  if (t.hasAttribute && t.hasAttribute('data-ac') && t.value.trim() && !data.outlets.some(function (o) { return o.n === t.value.trim(); })) setTimeout(function () { t.classList.add('bad'); }, 200);
+});
+$('screen').onchange = function (ev) {
+  var t = ev.target, kind = t.getAttribute('data-a');
+  if (t.hasAttribute('data-scan') && t.files[0]) { scanInto(t.files[0], t.closest('.fld').querySelector('input[data-imei]')); t.value = ''; return; }
+  if ((kind !== 'file' && kind !== 'filelr') || !t.files[0]) return;
+  var file = t.files[0], srn = t.closest('[data-srn]').getAttribute('data-srn'), lb = t.closest('[data-leg]'), leg = lb ? Number(lb.getAttribute('data-leg')) : 1;
+  var send = function (url, mime) {
+    var args = [token, srn, mime, url.split(',')[1]];
+    if (kind === 'filelr') args.push(leg);
+    call(kind === 'file' ? 'uploadReceipt' : 'uploadLR', args, function () { load(srn, kind === 'file' ? 'Receipt lag gayi.' : 'LR photo lag gayi.'); });
+  };
+  var reader = new FileReader();
+  reader.onload = function () {
+    if (file.type === 'application/pdf') return send(reader.result, file.type);
+    var img = new Image();
+    img.onload = function () {
+      var k = Math.min(1, 1200 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = img.width * k; c.height = img.height * k;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      send(c.toDataURL('image/jpeg', 0.7), 'image/jpeg');
+    };
+    img.onerror = function () { say('Ye photo nahi khuli.'); };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+};
+$('screen').onsubmit = function (ev) {
+  ev.preventDefault();
+  if (ev.target.id !== 'pinform') return;
+  if ($('np').value !== $('np2').value) return say('Dono naye PIN ek jaise nahi hain.');
+  call('changePin', [token, $('op').value, $('np').value], function () { ev.target.reset(); ev.target.parentNode.open = false; toast('<b>✅ PIN badal gaya.</b> Agli baar naye PIN se login karein.'); });
+};
+
+function doAct(btn) {
+  var a = btn.getAttribute('data-a');
+  if (a === 'file' || a === 'filelr') return;
+  if (a === 'closeov') { $('overlay').hidden = true; return; }
+  if (a === 'refresh') return load();
+  if (a === 'logout') { out(); return say(''); }
+  if (a === 'sharecard') return shareCard(btn);
+  if (a === 'fclear') { filt = {d: 'all', p: '', m: ''}; return render(); }
+  if (a === 'fapply') { $('overlay').hidden = true; return render(); }
+  if (a === 'selall') {
+    var s = q.toLowerCase();
+    filtered().filter(function (e) { return e.status === 'new' && hit(e, s); }).forEach(function (e) { sel[e.srn] = 1; });
+    return fillList();
+  }
+  if (a === 'bulkapprove') {
+    var l = Object.keys(sel);
+    return call('actMany', [token, l, 'approve'], function (r) {
+      var t = r.ok.length + ' SRN approve ho gayi.' + (r.fail.length ? ' ' + r.fail.length + ' pehle hi badal chuki thi.' : '');
+      load(null, t);
+    });
+  }
+  if (a === 'qapprove') { var sq = btn.getAttribute('data-srn'); return call('act', [token, sq, 'approve', {}], function () { load(sq, sq + ' approve ho gayi. Ab retailer ko message bhejein.', true); }); }
+  if (a === 'csv') return exportCsv();
+  if (a === 'pdf') { try { window.print(); } catch (x) { say('Print is phone mein nahi khula. Excel button use karein.'); } return; }
+  if (a === 'repwa') { noteWa('', 'report'); window.open('https://wa.me/?text=' + encodeURIComponent(repText()), '_blank'); return; }
+  if (a === 'actmore') { actv.n += 200; return loadAct(true); }
+  if (a === 'submitadd') {
+    var d = gather($('addf')), er = checkEntry(d);
+    if (er) return say(er);
+    return call('addEntry', [token, d], function (srn) { tab = 'open'; q = ''; view = 'srn'; load(srn, '<b>✅ ' + srn + ' bhej di gayi.</b> Approval ka intezaar.'); });
+  }
+  var box = btn.closest('[data-srn]'); if (!box) return;
+  var srn = box.getAttribute('data-srn'), legBox = btn.closest('[data-leg]');
+  if (a === 'view' || a === 'viewlr') {
+    var kind = a === 'view' ? 'receipt' : (legBox && legBox.getAttribute('data-leg') === '2' ? 'lr2' : 'lr');
+    return call('getReceipt', [token, srn, kind], function (r) {
+      var src = 'data:' + r.mime + ';base64,' + r.data;
+      overlay('<div class="row"><b>' + (a === 'view' ? 'Receipt' : 'LR / parcel photo') + '</b><button class="ic2" data-a="closeov">✕</button></div>' +
+        (r.mime === 'application/pdf' ? '<a class="wa" href="' + src + '" download="' + esc(srn) + '.pdf">PDF download karein</a>' : '<img src="' + src + '" alt="Photo">'));
+    });
+  }
+  var g = gather(a === 'dispatch' || a === 'deliver' ? legBox : box);
+  if (a === 'resubmit') {
+    var er2 = checkEntry(g); if (er2) return say(er2);
+    return call('resubmit', [token, srn, g], function () { tab = 'open'; load(srn, '<b>✅ ' + srn + ' dobara approval ke liye bhej di gayi.</b>'); });
+  }
+  if (a === 'dispatch' || a === 'deliver') { g.leg = legBox.getAttribute('data-leg'); return call(a, [token, srn, g], function () { load(srn, a === 'dispatch' ? 'Dispatch darj ho gaya.' : 'Pahunchna darj ho gaya.'); }); }
+  if (a === 'approve' || a === 'reject' || a === 'close') {
+    return call('act', [token, srn, a, g], function () { load(srn, a === 'close' ? srn + ' close ho gayi. Ab retailer ko message bhejein.' : a === 'approve' ? srn + ' approve ho gayi. Ab retailer ko message bhejein.' : srn + ' reject ho gayi.'); });
+  }
+}
+pinDraw();
+// Refresh / dobara kholne par login bana rahe (session 6 ghante chalta hai)
+function restore() {
+  var t = ''; try { t = localStorage.getItem('srn_tok') || ''; } catch (e) {}
+  if (!t) return;
+  token = t; $('lbtn').disabled = true;
+  google.script.run
+    .withSuccessHandler(function (d) { $('lbtn').disabled = false; data = d; view = 'home'; $('loginv').hidden = true; $('app').hidden = false; render(); })
+    .withFailureHandler(function () { $('lbtn').disabled = false; out(); })
+    .getData(t);
+}
+restore();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
+</script>
+</body>
+</html>
