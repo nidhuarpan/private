@@ -131,6 +131,21 @@ details.opt{margin:8px 0;font-size:13px;color:var(--mute)}details.opt summary{cu
 #pin{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;font-size:16px}
 .msgb{border-radius:14px;padding:12px 14px;font-size:13px;text-align:left;margin-top:14px}.m-r{background:#fee2e2;color:#991b1b}.m-a{background:#fef3c7;color:#92400e}
 .foot{margin-top:26px;font-size:12px;color:#9ca3af}
+/* Report: card images + group summaries */
+.rc{width:360px;background:#fff;color:#14233b;font:14px/1.5 "Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",system-ui,sans-serif;border:1px solid #d8e2f0}
+.rc .rch{background:#1856b8;color:#fff;padding:13px 16px;border-bottom:4px solid #f28a1f}.rc .rch p{margin:0;font-size:12px;opacity:.9}.rc .rch h2{margin:4px 0 2px;font-size:19px;line-height:1.3;font-weight:800}
+.rc .rcd{background:#fff1e3;padding:12px 16px;border-bottom:1px solid #d8e2f0}.rc .rcd span{display:block;font-size:12.5px;color:#c2570c}.rc .rcd b{display:block;font-size:27px;line-height:1.2;color:#c2570c}
+.rc table{width:100%;border-collapse:collapse}.rc td{padding:8px 16px;border-bottom:1px solid #d8e2f0;font-size:14px;vertical-align:top}.rc td:first-child{color:#5d6e87;width:55%}.rc td:last-child{text-align:right;font-weight:600}
+.rc tr.df td{background:#fff1e3;color:#c2570c;font-weight:800}.rc .rcf{padding:8px 16px 11px;font-size:11.5px;color:#5d6e87;border-top:1px solid #d8e2f0}
+.fsin{--brand:#1856b8;--accent:#f28a1f;--due:#c2570c;--due-bg:#fff1e3;--surface:#fff;--ink:#14233b;--muted:#5d6e87;--line:#d8e2f0;position:relative;width:max-content;background:#fff;color:#14233b;overflow:hidden;font:14px/1.5 "Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",system-ui,sans-serif}
+.fsin.k-stock{min-width:880px}.fsin.k-over{min-width:640px}
+.fsh{background:var(--brand);color:#fff;padding:13px 16px;border-bottom:4px solid var(--accent)}.fsh .co{font-size:12px;font-weight:600;opacity:.9}.fsh h2{margin:4px 0 2px;font-size:18px;line-height:1.3;font-weight:800}.fsh p{margin:0;font-size:12.5px;opacity:.9}
+.fskp{display:flex;gap:22px;flex-wrap:wrap;background:var(--due-bg);padding:10px 16px;border-bottom:1px solid var(--line)}.fskp div{font-size:12.5px;color:var(--muted)}.fskp b{display:block;font-size:22px;color:var(--due)}
+.fst{width:100%;border-collapse:collapse;position:relative;z-index:1}.fst th{background:var(--brand);color:#fff;font-size:12px;padding:8px 10px;text-align:right;font-weight:700;line-height:1.3}
+.fst th:first-child,.fst td:first-child{text-align:left}.fst td{padding:8px 10px;border-bottom:1px solid var(--line);font-size:13.5px;text-align:right;font-weight:600}.fst td:first-child{font-weight:700}
+.fst tbody tr:nth-child(even){background:rgba(24,86,184,.05)}.fst td.neg{color:var(--due);font-weight:800}.fst small{display:block;color:var(--muted);font-weight:500;font-size:11px}
+.fst tr.tot td{background:var(--due-bg);color:var(--due);font-weight:800;border-top:2px solid var(--accent)}.fsf{padding:8px 16px 11px;font-size:11.5px;color:var(--muted);border-top:1px solid var(--line)}
+.fswm{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}.fswm div{position:absolute;left:-30%;width:160%;text-align:center;font-weight:800;font-size:22px;letter-spacing:3px;color:#1856b8;opacity:.07;transform:rotate(-24deg);white-space:nowrap}
 @media print{#nav,#fab,.top2 .ic2,.ex,#toast,#msg{display:none!important}body{background:#fff}}
 </style>
 </head>
@@ -181,7 +196,6 @@ details.opt{margin:8px 0;font-size:13px;color:var(--mute)}details.opt summary{cu
 })();
 </script>
 <script>
-
 var CONTACT = '7000793937';   // retailer ko sampark ke liye number
 var LATE = 2;                 // itne din se purani pending entry laal dikhegi
 var bk = '', token = '', data = null, view = 'home', backTo = 'srn', cur = '', tab = 'open', ttab = 'open', q = '';
@@ -454,7 +468,7 @@ function homeHtml() {
   var ct = es.filter(function (e) { return e.status === 'closed' && e.closedAt && new Date(e.closedAt).toDateString() === td; }).length;
   var back = isBack(), late = 0;
   bkeys().forEach(function (k) { bitems(k).forEach(function (i) { if (isLate(i, k) && k !== 'market') late++; }); });
-  var h = '<div class="hd"><div class="row"><small>SHREE SIDDHI ENTERPRISES</small><div class="row g8"><button class="ic2" data-a="refresh">↻</button><div class="av2" data-go="profile">' + esc(u.name.charAt(0).toUpperCase()) + '</div></div></div><h1>Namaste, ' + esc(u.name) + ' 👋</h1><small>' + new Date().toLocaleDateString('en-IN', {weekday: 'long', day: 'numeric', month: 'long'}) + '</small></div>';
+  var h = '<div class="hd"><div class="row"><small>' + (u.rep ? '<span data-go="work" style="cursor:pointer;font-weight:700;font-size:13px">‹ Work Place</span>' : 'SHREE SIDDHI ENTERPRISES') + '</small><div class="row g8"><button class="ic2" data-a="refresh">↻</button><div class="av2" data-go="profile">' + esc(u.name.charAt(0).toUpperCase()) + '</div></div></div><h1>Namaste, ' + esc(u.name) + ' 👋</h1><small>' + new Date().toLocaleDateString('en-IN', {weekday: 'long', day: 'numeric', month: 'long'}) + '</small></div>';
   h += '<div class="wrap"><div class="hero2" data-go="open"><div class="hn">' + p.length + '</div><div style="flex:1"><b style="font-size:18px">Open SRN</b><div class="sub">' + (late ? '<span class="late">⏰ ' + late + ' kaam atke hue hain</span>' : 'Dabakar apna kaam dekhein') + '</div></div><div class="arr">›</div></div>';
   var small = back ? [['Approval baaki', bitems('approval').length, '#b45309', 'bk', 'approval'], ['Close baaki', bitems('cacc').length + bitems('ccash').length + bitems('cex').length, '#4f46e5', 'go', 'open'], ['Aaj close', ct, '#16a34a', 'srn', 'closed'], ['Reject', rej.length, '#dc2626', 'srn', 'rejected']]
     : [['Aaj close', ct, '#16a34a', 'srn', 'closed'], ['Reject', rej.length, '#dc2626', 'srn', 'rejected']];
@@ -848,7 +862,7 @@ function loadAct(more) {
   var r = actRange(); if (!more) actv.n = 200;
   call('getActivity', [token, r[0], r[1], actv.u, 0, actv.n], function (res) { actv.res = res; render(); });
 }
-var AI = {'Login': ['🔑', '#e0e7ff'], 'Galat PIN': ['❌', '#fee2e2'], 'Nayi entry': ['➕', '#fef3c7'], 'Dobara bheja': ['♻️', '#fef3c7'], 'Approve': ['✔', '#dcfce7'], 'Reject': ['⛔', '#fee2e2'], 'Close': ['✅', '#dcfce7'],
+var AI = {'Report upload': ['⬆️', '#e0e7ff'], 'Report access': ['🔑', '#fef3c7'], 'Login': ['🔑', '#e0e7ff'], 'Galat PIN': ['❌', '#fee2e2'], 'Nayi entry': ['➕', '#fef3c7'], 'Dobara bheja': ['♻️', '#fef3c7'], 'Approve': ['✔', '#dcfce7'], 'Reject': ['⛔', '#fee2e2'], 'Close': ['✅', '#dcfce7'],
   'Dispatch': ['🚚', '#dbeafe'], 'Pahunch gaya': ['📦', '#dcfce7'], 'Receipt upload': ['📎', '#e0e7ff'], 'LR photo upload': ['📷', '#e0e7ff'], 'WhatsApp button': ['📤', '#dcfce7'], 'PIN badla': ['🔐', '#e0e7ff']};
 function t12(t) { var h = +t.slice(11, 13), m = t.slice(14, 16); return (h % 12 || 12) + ':' + m + (h >= 12 ? ' pm' : ' am'); }
 function dayLbl(t) { return new Date(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10)).toLocaleDateString('en-IN', {weekday: 'long', day: 'numeric', month: 'short'}).toUpperCase(); }
@@ -872,7 +886,7 @@ function profileHtml() {
   var u = data.user, back = isBack(), role = {market: 'Market team', backend: 'Backend (DMS)', admin: 'Admin'}[u.role];
   var m = function (i, t, go) { return '<div class="led" data-go="' + go + '"><div class="menu"><i>' + i + '</i>' + t + '<span class="arr" style="margin-left:auto;color:#c4c7d0;font-size:24px">›</span></div></div>'; };
   return topbar('Profile') + '<div class="led pcard"><div class="pav">' + esc(u.name.charAt(0).toUpperCase()) + '</div><b style="font-size:18px;display:block;margin-top:8px">' + esc(u.name) + '</b><span class="pill bl">' + role + '</span></div>' +
-    m('📒', 'Outlet Hisaab', 'hisaab') + (back ? m('📊', 'Report', 'report') : '') + (u.role === 'admin' ? m('🕘', 'Activity (kisne kya kiya)', 'activity') : '') +
+    m('📒', 'Outlet Hisaab', 'hisaab') + (back ? m('📊', 'SRN Report', 'report') : '') + (u.rep ? m('🏢', 'Work Place', 'work') : '') + ((u.role === 'admin' || u.role === 'backend') ? m('⬆️', 'Aaj ka report data upload', 'bupload') : '') + (u.role === 'admin' ? m('🔑', 'Report access dena', 'baccess') : '') + (u.role === 'admin' ? m('🕘', 'Activity (kisne kya kiya)', 'activity') : '') +
     '<details class="led"><summary class="menu"><i>🔑</i>Apna PIN badlein</summary><form id="pinform" style="margin-top:10px">' +
     '<input class="in" id="op" type="password" inputmode="numeric" maxlength="6" placeholder="Purana PIN" required style="margin:5px 0">' +
     '<input class="in" id="np" type="password" inputmode="numeric" maxlength="6" placeholder="Naya PIN (6 ank)" required style="margin:5px 0">' +
@@ -897,13 +911,19 @@ function filterSheet() {
 /* ---------- render / navigation ---------- */
 function render() {
   if (!data) return;
-  var h = {home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
+  if (!data.user.rep && ['work', 'brep', 'bupload', 'baccess'].indexOf(view) > -1) view = 'home';
+  if (data.user.role !== 'admin' && view === 'baccess') view = 'brep';
+  if (data.user.role !== 'admin' && data.user.role !== 'backend' && view === 'bupload') view = 'brep';
+  var h = {work: workHtml, brep: brepHtml, bupload: buploadHtml, baccess: baccessHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
   $('screen').innerHTML = h;
   if (view === 'srn') fillList();
   if (view === 'bucket') fillBucket();
   if (view === 'hisaab') fillH();
+  if (view === 'brep') fillRep();
   var nv = {home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'srn', profile: 'profile', report: 'profile', activity: 'profile'}[view];
-  $('nav').innerHTML = [['home', '🏠', 'Home'], ['srn', '📦', 'Sab SRN'], ['profile', '👤', 'Profile']].map(function (n) { return '<div class="' + (n[0] === nv ? 'on' : '') + '" data-go="' + n[0] + '" data-nav="1"><i>' + n[1] + '</i>' + n[2] + '</div>'; }).join('');
+  var inRep = ['brep', 'bupload', 'baccess'].indexOf(view) > -1;
+  $('nav').hidden = view === 'work';
+  $('nav').innerHTML = (inRep ? [['work', '🏢', 'Work Place'], ['brep', '📊', 'Report'], ['profile', '👤', 'Profile']] : [['home', '🏠', 'Home'], ['srn', '📦', 'Sab SRN'], ['profile', '👤', 'Profile']]).map(function (n) { return '<div class="' + (n[0] === (inRep ? 'brep' : nv) ? 'on' : '') + '" data-go="' + n[0] + '" data-nav="1"><i>' + n[1] + '</i>' + n[2] + '</div>'; }).join('');
   $('fab').hidden = !((view === 'srn' || view === 'home' || view === 'open') && data.user.role !== 'backend');
 }
 function go(v, el) {
@@ -913,7 +933,11 @@ function go(v, el) {
   if (v === 'srn') { if (st) tab = st; if (nav) q = ''; }
   if (v === 'open') backTo = 'home';
   if (['form', 'hisaab', 'report', 'activity'].indexOf(v) > -1 && ['home', 'srn', 'open', 'bucket', 'profile'].indexOf(view) > -1) backTo = view;
+  var fromRep = ['brep', 'bupload', 'baccess'].indexOf(view) > -1;
   view = v; sel = {}; say('');
+  if (v === 'brep') { if (!fromRep) { R.tab = 'sod'; R.tl = ''; R.fos = ''; R.q = ''; } R.up = null; render(); loadRep(true); return window.scrollTo(0, 0); }
+  if (v === 'baccess') { R.au = ''; R.ac = null; R.err = ''; render(); loadAcc(); return window.scrollTo(0, 0); }
+  if (v === 'bupload') R.up = null;
   if (v === 'form') formType = 'cash';
   if (v === 'activity') { actv.res = null; render(); loadAct(); }
   else render();
@@ -942,7 +966,7 @@ $('login').onsubmit = function (ev) {
   if ($('pin').value.length !== 6) { $('pins').className = 'pins err'; return say('PIN 6 ank ka hota hai.'); }
   busy(true); say('');
   google.script.run
-    .withSuccessHandler(function (r) { busy(false); token = r.token; try { localStorage.setItem('srn_tok', token); } catch (e) {} $('pin').value = ''; pinDraw(); view = 'home'; tab = 'open'; q = ''; filt = {d: 'all', p: '', m: ''}; load(); })
+    .withSuccessHandler(function (r) { busy(false); token = r.token; try { localStorage.setItem('srn_tok', token); } catch (e) {} $('pin').value = ''; pinDraw(); view = 'work'; tab = 'open'; q = ''; filt = {d: 'all', p: '', m: ''}; load(); })
     .withFailureHandler(function (er) { busy(false); $('pin').value = ''; pinDraw(); $('pins').className = 'pins err'; say(er.message.replace(/^Error: /, '')); })
     .login($('lname').value, $('pin').value, dev(), uaShort());
 };
@@ -988,6 +1012,14 @@ function doClick(ev) {
   if ((el = t.closest('[data-rep]'))) { rep = el.getAttribute('data-rep'); return render(); }
   if ((el = t.closest('[data-ar]'))) { actv.r = el.getAttribute('data-ar'); return loadAct(); }
   if (t.closest('[data-au]')) { actv.u = t.closest('[data-au]').getAttribute('data-au'); return loadAct(); }
+  if ((el = t.closest('[data-rtab]'))) { R.tab = el.getAttribute('data-rtab'); return render(); }
+  if (t.closest('[data-rtl]')) { R.tl = t.closest('[data-rtl]').getAttribute('data-rtl'); return render(); }
+  if (t.closest('[data-rfos]')) { R.fos = t.closest('[data-rfos]').getAttribute('data-rfos'); return render(); }
+  if ((el = t.closest('[data-rwa]'))) return rshare(el);
+  if ((el = t.closest('[data-rsum]'))) return rsummary(el);
+  if ((el = t.closest('[data-rgrp]'))) { var gp = el.getAttribute('data-rgrp').split('|'); R.tl = ''; R.fos = ''; R[gp[0]] = gp.slice(1).join('|'); R.tab = 'sod'; return render(); }
+  if ((el = t.closest('[data-acu]'))) { R.au = el.getAttribute('data-acu'); var uu = R.ac.users.filter(function (x) { return x.name === R.au; })[0], g0 = accParse(uu ? uu.acc : ''); R.as = {all: g0.all, tl: g0.tl, fos: g0.fos}; return render(); }
+  if ((el = t.closest('[data-ack]'))) return accTick(el.getAttribute('data-ack'));
   if ((el = t.closest('[data-hq]'))) { q = el.getAttribute('data-hq'); tab = 'open'; filt = {d: 'all', p: '', m: ''}; view = 'srn'; backTo = 'srn'; render(); return window.scrollTo(0, 0); }
   if ((el = t.closest('[data-go]'))) return go(el.getAttribute('data-go'), el);
   if ((el = t.closest('[data-open]'))) return openDetail(el.getAttribute('data-open'));
@@ -1006,6 +1038,7 @@ $('screen').addEventListener('input', function (ev) {
   if (t.id === 'search') { q = t.value; return fillList(); }
   if (t.id === 'tsearch') { q = t.value; var s = q.toLowerCase(), live = data.entries.filter(function (e) { return e.status !== 'rejected'; }); return ($('tlist').innerHTML = tlistHtml(live.filter(function (e) { return (ttab === 'open' ? !allDel(e) : allDel(e)) && hit(e, s); }))); }
   if (t.id === 'hsearch') return fillH();
+  if (t.id === 'rsearch') { R.q = t.value; return fillRep(); }
   if (t.hasAttribute('data-ac')) return showDD(t);
   if (t.hasAttribute('data-imei')) return imeiHint(t);
 });
@@ -1016,6 +1049,7 @@ $('screen').addEventListener('focusout', function (ev) {
 });
 $('screen').onchange = function (ev) {
   var t = ev.target, kind = t.getAttribute('data-a');
+  if (t.id === 'rfile') return rparse(t.files[0]);
   if (t.hasAttribute('data-scan') && t.files[0]) { scanInto(t.files[0], t.closest('.fld').querySelector('input[data-imei]')); t.value = ''; return; }
   if ((kind !== 'file' && kind !== 'filelr') || !t.files[0]) return;
   if (kind === 'file') {
@@ -1064,6 +1098,18 @@ function doAct(btn) {
     return sendFile('file', fi.files[0], rb.getAttribute('data-srn'), 1);
   }
   if (a === 'closeov') { $('overlay').hidden = true; return; }
+  if (a === 'brefresh') { R.err = ''; return loadRep(true); }
+  if (a === 'acback') { R.au = ''; return render(); }
+  if (a === 'acsave') return call('setAccess', [token, R.au, accString()], function (r) {
+    var uu = R.ac.users.filter(function (x) { return x.name === R.au; })[0]; if (uu) uu.acc = r.acc;
+    toast('<b>✔ ' + esc(R.au) + ' ka access save ho gaya.</b>'); R.au = ''; render();
+  });
+  if (a === 'bupgo') {
+    if (!R.up) return say('Pehle Excel file chunein.');
+    return call('uploadReport', [token, {date: $('rdate').value, stock: R.up.stock, over: R.up.over}], function (r) {
+      R.up = null; R.d = null; toast('<b>✔ Data upload ho gaya: ' + r.n1 + ' outlet, ' + r.n2 + ' party (18 din).</b>'); load(); go('brep');
+    });
+  }
   if (a === 'refresh') return load();
   if (a === 'logout') { out(); return say(''); }
   if (a === 'sharecard') return shareCard(btn);
@@ -1144,6 +1190,315 @@ function doAct(btn) {
     return call('act', [token, srn, a, g], function () { load(null, a === 'close' ? '<b>✅ ' + srn + ' close ho gayi.</b> <b data-gd="' + esc(srn) + '" style="text-decoration:underline;cursor:pointer">📤 WhatsApp bhejein</b>' : a === 'approve' ? srn + ' approve ho gayi.' : srn + ' reject ho gayi.'); });
   }
 }
+/* ================= Report (Bakaya): Work Place, Report, Upload, Access ================= */
+var R = {d: null, tab: 'sod', tl: '', fos: '', q: '', err: '', up: null, ac: null, au: '', as: null, cur: null};
+var XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+var H2C_URL = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+var libq = {};
+function loadLib(url, test, ok, fail) {
+  if (test()) return ok();
+  if (libq[url]) { libq[url].push([ok, fail]); return; }
+  libq[url] = [[ok, fail]];
+  var s = document.createElement('script'); s.src = url;
+  s.onload = function () { var l = libq[url]; libq[url] = null; l.forEach(function (x) { x[0](); }); };
+  s.onerror = function () { var l = libq[url]; libq[url] = null; l.forEach(function (x) { x[1](); }); };
+  document.head.appendChild(s);
+}
+function nm(s) { return String(s == null ? '' : s).trim().replace(/\s+/g, ' ').toLowerCase(); }
+function rm(n) { return n == null || isNaN(n) ? '—' : (n < 0 ? '−' : '') + '₹' + Math.abs(Math.round(n)).toLocaleString('en-IN'); }
+function rn(n) { return n == null || isNaN(n) ? '—' : Math.round(n).toLocaleString('en-IN'); }
+function rdy(n) { return n == null ? '—' : n + ' din'; }
+function lakh(n) { var a = Math.abs(n); return (n < 0 ? '−' : '') + '₹' + (a >= 1e7 ? (a / 1e7).toFixed(2) + ' Cr' : a >= 1e5 ? (a / 1e5).toFixed(1) + ' L' : Math.round(a).toLocaleString('en-IN')); }
+function pend(r) { return -r.df; }
+function ramt(r, kind) { return kind === 'sod' ? pend(r) : r.a; }
+function rbase(kind) {
+  var d = R.d; if (!d) return [];
+  return kind === 'sod' ? d.stock.filter(function (r) { return r.df != null && r.df < 0; }) : d.over.filter(function (r) { return r.a > 0; });
+}
+function rrows(kind, noq) {
+  var s = noq ? '' : nm(R.q);
+  return rbase(kind).filter(function (r) {
+    if (R.tl && nm(r.tl) !== nm(R.tl)) return false;
+    if (R.fos && nm(r.fos) !== nm(R.fos)) return false;
+    return !s || nm(r.n).indexOf(s) > -1 || String(r.m).indexOf(s) > -1;
+  }).sort(function (a, b) { return ramt(b, kind) - ramt(a, kind); });
+}
+function rnames(f) {
+  var m = {}, add = function (r) { var v = String(r[f] || '').trim(); if (v) m[nm(v)] = v; };
+  R.d.stock.forEach(add); R.d.over.forEach(add);
+  return Object.keys(m).map(function (k) { return m[k]; }).sort();
+}
+function rsum(rows, kind) { return rows.reduce(function (s, r) { return s + ramt(r, kind); }, 0); }
+function rdate() { var m = (R.d && R.d.meta) || data.rpt || {}; return m.date || ''; }
+function rwhen(m) { return m && m.at ? m.at.slice(8, 10) + '/' + m.at.slice(5, 7) + ' ' + t12(m.at) : ''; }
+
+/* ---- Work Place (welcome) ---- */
+function workHtml() {
+  var u = data.user, p = data.entries.filter(pending), late = 0, m = data.rpt || {};
+  bkeys().forEach(function (k) { bitems(k).forEach(function (i) { if (isLate(i, k) && k !== 'market') late++; }); });
+  var h = '<div class="hd"><div class="row"><small>SHREE SIDDHI ENTERPRISES</small><div class="row g8"><button class="ic2" data-a="refresh">↻</button><div class="av2" data-go="profile">' + esc(u.name.charAt(0).toUpperCase()) + '</div></div></div><h1>Namaste, ' + esc(u.name) + ' 👋</h1><small>Shree Siddhi Enterprises ke Work Place me aapka swagat hai</small></div>';
+  h += '<div class="wrap"><div class="hero2" data-go="home" style="margin-bottom:12px"><div class="hn">' + p.length + '</div><div style="flex:1"><b style="font-size:20px">SRN</b><div class="sub">' + (late ? '<span class="late">⏰ ' + late + ' kaam atke hue hain</span>' : p.length ? 'Pending SRN dekhein' : 'Handset transfer aur adjustment') + '</div></div><div class="arr">›</div></div>';
+  h += '<div class="hero2" data-go="brep"><div class="hn" style="font-size:38px">📊</div><div style="flex:1"><b style="font-size:20px">Report</b><div class="sub">' + (m.date ? 'Outlet ka bakaya · data: ' + esc(m.date) : (u.role === 'admin' ? 'Abhi data upload nahi hua' : 'Outlet ka bakaya aur 18 din')) + '</div></div><div class="arr">›</div></div></div>';
+  return h;
+}
+
+/* ---- Report ---- */
+function brepHtml() {
+  var u = data.user, d = R.d, admin = u.role === 'admin';
+  var h = '<div class="top2"><div class="row"><h2><span class="back" data-go="work">‹</span>Report</h2><div class="row g8">' +
+    ((admin || u.role === 'backend') ? '<button class="ic2" data-go="bupload" aria-label="Upload">⬆️</button>' : '') + (admin ? '<button class="ic2" data-go="baccess" aria-label="Access">🔑</button>' : '') +
+    '<button class="ic2" data-a="brefresh">↻</button></div></div></div>';
+  if (!d) return h + '<div class="led" style="cursor:default">' + (R.err ? '<span class="late">' + esc(R.err) + '</span>' : 'Report aa raha hai…') + '</div>';
+  if (!d.stock.length) return h + '<div class="led" style="cursor:default"><b>Abhi koi data nahi hai</b><div class="mute" style="margin-top:4px">' + ((admin || u.role === 'backend') ? 'Upar ⬆️ dabakar aaj ki Excel upload karein.' : 'Backend ya Admin ke upload karne ke baad yahan dikhega.') + '</div></div>';
+  var m = d.meta || {}, a = rrows('sod', true), b = rrows('o18', true);
+  h += '<div class="fnote">Data: <b style="cursor:default">' + esc(m.date || '') + '</b>' + (m.at ? ' · upload ' + esc(rwhen(m)) : '') + '</div>';
+  h += '<div class="stats2"><div class="st"><b style="color:#c2570c;font-size:17px">' + lakh(-rsum(a, 'sod')) + '</b><span>Stock vs OD · ' + a.length + ' outlet</span></div><div class="st"><b style="color:#c2570c;font-size:17px">' + lakh(rsum(b, 'o18')) + '</b><span>18 din se upar · ' + b.length + ' party</span></div></div>';
+  var tls = rnames('tl'), fs = rnames('fos');
+  var tabs = [['sod', 'Stock vs OD'], ['o18', '18 din se upar']];
+  if (tls.length > 1) tabs.push(['tl', 'TL wise']);
+  if (fs.length > 1) tabs.push(['fos', 'FOS wise']);
+  if (!tabs.some(function (t) { return t[0] === R.tab; })) R.tab = 'sod';
+  h += '<div class="fs">' + tabs.map(function (t) { return '<span class="' + (R.tab === t[0] ? 'on' : '') + '" data-rtab="' + t[0] + '">' + t[1] + '</span>'; }).join('') + '</div>';
+  if (R.tab === 'sod' || R.tab === 'o18') {
+    if (tls.length > 1) h += '<div class="fs"><span style="background:none;padding:7px 2px;cursor:default">TL:</span><span class="' + (!R.tl ? 'on' : '') + '" data-rtl="">Sab</span>' + tls.map(function (n) { return '<span class="' + (nm(R.tl) === nm(n) ? 'on' : '') + '" data-rtl="' + esc(n) + '">' + esc(n) + '</span>'; }).join('') + '</div>';
+    if (fs.length > 1) h += '<div class="fs"><span style="background:none;padding:7px 2px;cursor:default">FOS:</span><span class="' + (!R.fos ? 'on' : '') + '" data-rfos="">Sab</span>' + fs.map(function (n) { return '<span class="' + (nm(R.fos) === nm(n) ? 'on' : '') + '" data-rfos="' + esc(n) + '">' + esc(n) + '</span>'; }).join('') + '</div>';
+    h += '<input class="search" id="rsearch" placeholder="Outlet ya shehar search karein" value="' + esc(R.q) + '">';
+  }
+  return h + '<div id="rlist"></div><div style="height:20px"></div>';
+}
+function fillRep() {
+  var box = $('rlist'); if (!box) return;
+  if (R.tab === 'tl' || R.tab === 'fos') { box.innerHTML = rgroupHtml(R.tab); return; }
+  var rows = rrows(R.tab), kind = R.tab;
+  R.cur = {kind: kind, rows: rows};
+  box.innerHTML = rows.slice(0, 80).map(function (r, i) { return rcard(r, kind, i); }).join('') +
+    (rows.length > 80 ? '<div class="fnote">Pehle 80 dikha rahe hain. Search ya filter se chhota karein.</div>' : '') +
+    (rows.length ? '' : '<div class="card"><div class="mute">Koi outlet nahi mila.</div></div>');
+}
+function rcard(r, kind, i) {
+  var who = [r.fos ? 'FOS: ' + esc(r.fos) : '', r.tl ? 'TL: ' + esc(r.tl) : ''].filter(Boolean).join(' · ') || '<span class="late">TL / FOS tay nahi</span>';
+  var tr = function (a, b) { return '<tr><td style="color:var(--mute);padding:4px 0">' + a + '</td><td style="text-align:right;font-weight:700;padding:4px 0">' + b + '</td></tr>'; };
+  var lp = r.lpa == null ? '—' : rm(r.lpa) + (r.lpd != null ? ' · ' + rdy(r.lpd) + ' pehle' : '');
+  var det = kind === 'sod' ? tr('Stock', rm(r.st)) + tr('Total OD', rm(r.od)) + tr('OD ke din', rdy(r.odd)) + tr('18 din se upar OD', rm(r.o18)) + tr('Aakhri payment', lp)
+    : tr('Aakhri payment', lp) + tr('Stock vs OD', r.sod == null ? '—' : rm(r.sod));
+  return '<div class="card"><div class="n">' + esc(r.n) + '</div><div class="sub">' + who + '</div>' +
+    '<div class="sub" style="margin-top:8px">' + (kind === 'sod' ? 'Sold stock ka repayment pending' : '18 din se upar ki bakaya rashi') + '</div>' +
+    '<div class="cn2" style="color:#c2570c">' + rm(ramt(r, kind)) + '</div>' +
+    '<details class="opt"><summary>Poora hisaab</summary><table style="width:100%;font-size:13px;border-collapse:collapse;margin-top:6px">' + det + '</table></details>' +
+    '<button class="wa" data-rwa="' + kind + '|' + i + '">WhatsApp pe bhejein</button></div>';
+}
+function rgroups(f) {
+  var m = {};
+  var add = function (r, kind) { var k = nm(r[f]); var g = m[k] = m[k] || {n: String(r[f] || '').trim(), a: [], b: []}; g[kind].push(r); };
+  rbase('sod').forEach(function (r) { if ((!R.tl || nm(r.tl) === nm(R.tl)) && (!R.fos || nm(r.fos) === nm(R.fos))) add(r, 'a'); });
+  rbase('o18').forEach(function (r) { if ((!R.tl || nm(r.tl) === nm(R.tl)) && (!R.fos || nm(r.fos) === nm(R.fos))) add(r, 'b'); });
+  return Object.keys(m).map(function (k) { return m[k]; }).sort(function (x, y) { return (x.n ? 0 : 1) - (y.n ? 0 : 1) || rsum(y.a, 'sod') - rsum(x.a, 'sod'); });
+}
+function rgroupHtml(f) {
+  var gs = rgroups(f), lbl = f === 'tl' ? 'TL' : 'FOS';
+  return gs.map(function (g) {
+    var nmx = g.n || '(' + lbl + ' tay nahi)';
+    return '<div class="led" data-rgrp="' + f + '|' + esc(g.n) + '"><div class="row"><div><b style="font-size:16px">' + esc(nmx) + '</b><div class="sub">' + g.a.length + ' outlet · ' + g.b.length + ' party (18 din)</div></div><span class="arr">›</span></div>' +
+      '<div class="stats2" style="margin:10px 0 0"><div class="st" style="box-shadow:none;background:#fff1e3"><b style="color:#c2570c;font-size:16px">' + lakh(-rsum(g.a, 'sod')) + '</b><span>Stock vs OD</span></div><div class="st" style="box-shadow:none;background:#fff1e3"><b style="color:#c2570c;font-size:16px">' + lakh(rsum(g.b, 'o18')) + '</b><span>18 din se upar</span></div></div>' +
+      (g.n ? '<div class="btn"><button class="bt w" data-rsum="sod|' + f + '|' + esc(g.n) + '">Stock vs OD card</button><button class="bt w" data-rsum="o18|' + f + '|' + esc(g.n) + '">18 din card</button></div>' : '') + '</div>';
+  }).join('') || '<div class="card"><div class="mute">Koi data nahi.</div></div>';
+}
+function loadRep(silent) {
+  google.script.run
+    .withSuccessHandler(function (d) { R.d = d; R.err = ''; if (view === 'brep') { var keep = R.q; render(); if (keep && $('rsearch')) $('rsearch').value = keep; } })
+    .withFailureHandler(function (er) {
+      if (/LOGIN$/.test(er.message)) { out(); return say('Dobara login karein.'); }
+      if (!silent || !R.d) { R.err = er.message.replace(/^Error: /, ''); R.d = null; if (view === 'brep') render(); }
+    }).getReport(token);
+}
+
+/* ---- WhatsApp: card image + message ---- */
+function offbox(html) { var b = document.createElement('div'); b.style.cssText = 'position:fixed;left:0;top:0;z-index:-1;pointer-events:none'; b.innerHTML = html; document.body.appendChild(b); return b; }
+function safeName(s) { return String(s).replace(/[^\w]+/g, '_').slice(0, 40); }
+function rmsg(r, kind) {
+  var n = '*' + r.n + '*';
+  if (kind === 'sod') { var amt = '*' + rm(pend(r)) + '*'; return 'आदरणीय ' + n + ',\nनमस्कार,\nहमारे रिकॉर्ड के अनुसार आपकी कुल बकाया राशि ' + rm(r.od) + ' है। इसमें से ' + amt + ' का Vivo मोबाइल आप बेच चुके हैं, लेकिन उसका भुगतान अभी तक हमें प्राप्त नहीं हुआ है।\nआपसे विनम्र निवेदन है कि यह ' + amt + ' का भुगतान जल्द से जल्द करवा दें, ताकि आपके नए प्रोडक्ट्स की बिलिंग बिना किसी रुकावट के सुचारु रूप से हो सके।\n\nShree Siddhi Enterprises'; }
+  return 'आदरणीय ' + n + ',\nआपकी *Rs.' + rn(r.a) + '* की बकाया राशि 18 दिन के ऊपर हो गई है। अतः आपसे निवेदन है कि इस राशि का भुगतान आप आज कर दें, ताकि आपकी बिलिंग सुचारु रूप से चल सके।\nसादर धन्यवाद,\nShree Siddhi Enterprises';
+}
+function rcardHtml(r, kind) {
+  var row = function (a, b, c) { return '<tr' + (c ? ' class="df"' : '') + '><td>' + a + '</td><td>' + b + '</td></tr>'; };
+  var body = kind === 'sod'
+    ? row('Stock in hand / हाथ में स्टॉक', rm(r.st)) + row('Total OD / कुल OD', rm(r.od)) + row('Difference (Stock − OD)', rm(r.df), 1) + row('OD above 18 days / 18 din se upar OD', rm(r.o18)) + row('OD days / OD ke din', rdy(r.odd)) + row('Last payment / aakhri payment', r.lpa == null ? '—' : rm(r.lpa)) + row('Last payment kitne din pehle', rdy(r.lpd))
+    : row('Status / स्थिति', '18 din se upar') + row('Request / निवेदन', 'Aaj hi bhugtan') + (r.lpa == null ? '' : row('Last payment / आखिरी भुगतान', rm(r.lpa))) + (r.lpd == null ? '' : row('Kitne din pehle', rdy(r.lpd)));
+  return '<div class="rc"><div class="rch"><p>Shree Siddhi Enterprises</p><h2>' + esc(r.n) + '</h2><p>' + (r.m ? '+' + esc(r.m) : '') + '</p></div><div class="rcd"><span>' + (kind === 'sod' ? 'Sold stock ka repayment pending / बिके स्टॉक का बकाया' : '18 din se upar ki bakaya rashi / 18 दिन से ऊपर की बकाया राशि') + '</span><b>' + rm(ramt(r, kind)) + '</b></div><table>' + body + '</table><div class="rcf">Shree Siddhi Enterprises · ' + esc(rdate()) + '</div></div>';
+}
+function waNum(m) { m = String(m || '').replace(/\D/g, ''); return m.length === 10 ? '91' + m : m; }
+function sendImg(blob, name, text, mobile, fin) {
+  var file = null; try { file = new File([blob], name, {type: 'image/png'}); } catch (e) {}
+  if (file && navigator.canShare && navigator.canShare({files: [file]})) {
+    navigator.share({files: [file], text: text}).then(fin, function (er) { fin(); if (er && er.name !== 'AbortError') say('Share nahi ho paya: ' + (er.message || '')); });
+    return;
+  }
+  var done = function (copied) { toast(copied ? 'Card copy ho gaya. WhatsApp chat me paste karke Send dabayein.' : 'Card download ho gaya. WhatsApp me attach karke bhejein.'); setTimeout(function () { window.open('https://wa.me/' + waNum(mobile) + '?text=' + encodeURIComponent(text), '_blank'); }, 900); fin(); };
+  var dl = function () { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); done(false); };
+  try { if (navigator.clipboard && window.ClipboardItem) { navigator.clipboard.write([new ClipboardItem({'image/png': blob})]).then(function () { done(true); }, dl); return; } } catch (e) {}
+  dl();
+}
+function renderShare(html, name, text, mobile, btn) {
+  var old = btn.textContent; btn.disabled = true; btn.textContent = 'Card ban raha hai…';
+  var fin = function () { btn.disabled = false; btn.textContent = old; };
+  loadLib(H2C_URL, function () { return window.html2canvas; }, function () {
+    var box = offbox(html), el = box.firstChild;
+    window.html2canvas(el, {scale: 2, backgroundColor: null, width: el.scrollWidth, windowWidth: Math.max(el.scrollWidth + 40, 800)}).then(function (cv) {
+      box.remove(); cv.toBlob(function (blob) { sendImg(blob, name, text, mobile, fin); }, 'image/png');
+    }).catch(function () { box.remove(); fin(); say('Card nahi ban paya. Dobara try karein.'); });
+  }, function () { fin(); say('Card banane ka tool load nahi hua. Internet check karke dobara try karein.'); });
+}
+function rshare(el) {
+  var p = el.getAttribute('data-rwa').split('|'), r = R.cur && R.cur.rows[+p[1]];
+  if (!r) return;
+  renderShare(rcardHtml(r, p[0]), safeName(r.n) + '.png', rmsg(r, p[0]), r.m, el);
+}
+function gcardHtml(kind, f, name) {
+  var d = R.d, k = nm(name), WM = '<div class="fswm">' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<div style="top:' + (i * 16 - 6) + '%">VIVO • SHREE SIDDHI ENTERPRISES • VIVO • SHREE SIDDHI ENTERPRISES</div>'; }).join('') + '</div>';
+  var rows = rbase(kind).filter(function (r) { return nm(r[f]) === k; }).sort(function (a, b) { return ramt(b, kind) - ramt(a, kind); });
+  var tot = rsum(rows, kind), o = f === 'fos' ? 'tl' : 'fos';
+  var others = {}; rows.forEach(function (r) { if (r[o]) others[nm(r[o])] = r[o]; });
+  var multi = Object.keys(others).length > 1;
+  var cell = function (r) { return esc(r.n) + (multi ? '<small>' + (o === 'tl' ? 'TL' : 'FOS') + ': ' + esc(r[o] || '—') + '</small>' : ''); };
+  var head = '<div class="fsh"><div class="co">Shree Siddhi Enterprises</div><h2>' + (kind === 'sod' ? 'Stock vs OD summary / स्टॉक बनाम OD सारांश' : '18 din se upar summary / 18 दिन से ऊपर सारांश') + '</h2><p>' + (f === 'fos' ? 'FOS' : 'TL') + ': ' + esc(name) + ' · ' + (o === 'tl' ? 'TL' : 'FOS') + ': ' + esc(Object.keys(others).map(function (x) { return others[x]; }).sort().join(', ') || '—') + ' · ' + esc(rdate()) + '</p></div>';
+  if (kind === 'sod') {
+    var st = rows.reduce(function (s, r) { return s + (r.st || 0); }, 0), od = rows.reduce(function (s, r) { return s + (r.od || 0); }, 0);
+    return '<div class="fsin k-stock">' + head + '<div class="fskp"><div>Outlets / आउटलेट<b>' + rows.length + '</b></div><div>Kul Difference / कुल अंतर<b>−' + rm(tot) + '</b></div><div>Total OD / कुल OD<b>' + rm(od) + '</b></div></div>' +
+      '<table class="fst"><thead><tr><th>Tally / आउटलेट</th><th>Stock<br>स्टॉक</th><th>OD<br>ओडी</th><th>Difference<br>अंतर</th><th>OD days<br>OD दिन</th><th>OD above 18 days<br>18 दिन से ऊपर OD</th><th>Last pay days<br>आखिरी भुगतान दिन</th><th>Last pay amount<br>आखिरी भुगतान ₹</th></tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr><td>' + cell(r) + '</td><td>' + rn(r.st) + '</td><td>' + rn(r.od) + '</td><td class="neg">−' + rn(pend(r)) + '</td><td>' + (r.odd == null ? '—' : r.odd) + '</td><td>' + rn(r.o18) + '</td><td>' + (r.lpd == null ? '—' : r.lpd) + '</td><td>' + rn(r.lpa) + '</td></tr>'; }).join('') +
+      '<tr class="tot"><td>Total / कुल</td><td>' + rn(st) + '</td><td>' + rn(od) + '</td><td>−' + rn(tot) + '</td><td></td><td></td><td></td><td></td></tr></tbody></table><div class="fsf">Shree Siddhi Enterprises · ' + esc(rdate()) + '</div>' + WM + '</div>';
+  }
+  return '<div class="fsin k-over">' + head + '<div class="fskp"><div>Parties / पार्टी<b>' + rows.length + '</b></div><div>Kul above 18 days amount / 18 दिन से ऊपर की कुल राशि<b>' + rm(tot) + '</b></div></div>' +
+    '<table class="fst"><thead><tr><th>Party Name / पार्टी का नाम</th><th>Above 18 days amount<br>18 दिन से ऊपर की राशि</th><th>Last pay days<br>आखिरी भुगतान दिन</th><th>Last pay amount<br>आखिरी भुगतान ₹</th></tr></thead><tbody>' +
+    rows.map(function (r) { return '<tr><td>' + cell(r) + '</td><td class="neg">' + rn(r.a) + '</td><td>' + (r.lpd == null ? '—' : r.lpd) + '</td><td>' + rn(r.lpa) + '</td></tr>'; }).join('') +
+    '<tr class="tot"><td>Total / कुल</td><td>' + rn(tot) + '</td><td></td><td></td></tr></tbody></table><div class="fsf">Shree Siddhi Enterprises · ' + esc(rdate()) + '</div>' + WM + '</div>';
+}
+function rsummary(el) {
+  var p = el.getAttribute('data-rsum').split('|'), kind = p[0], f = p[1], name = p.slice(2).join('|');
+  var rows = rbase(kind).filter(function (r) { return nm(r[f]) === nm(name); });
+  var who = '*' + name + '* ji, namaste 🙏';
+  var text = kind === 'sod' ? who + '\n*Stock vs OD summary* (' + rdate() + ')\n' + rows.length + ' outlets ka sold stock ka repayment pending hai, kul *' + rm(rsum(rows, 'sod')) + '*. Kripya inse aaj hi repayment karwayein.\n\nShree Siddhi Enterprises'
+    : who + '\n*18 din se upar ki bakaya rashi* (' + rdate() + ')\n' + rows.length + ' parties ki kul *' + rm(rsum(rows, 'o18')) + '* ki rashi 18 din ke upar hai. Kripya inse aaj hi bhugtan karwayein.\n\nShree Siddhi Enterprises';
+  renderShare(gcardHtml(kind, f, name), 'summary_' + safeName(name) + '_' + kind + '.png', text, '', el);
+}
+
+/* ---- Admin: Excel upload ---- */
+function buploadHtml() {
+  var m = (R.d && R.d.meta) || data.rpt || {};
+  return '<div class="top2"><div class="row"><h2><span class="back" data-go="brep">‹</span>Aaj ka data upload</h2></div></div>' +
+    '<div class="led" style="cursor:default"><div class="mute">' + (m.date ? 'Abhi ka data: <b>' + esc(m.date) + '</b> · ' + esc(rwhen(m)) + ' · ' + esc(m.by || '') + '<br>' : '') + 'Tool se bani <b>dms and Tally master</b> Excel chunein. Purana data badal jayega.</div>' +
+    '<label class="bt p" style="margin-top:12px"><input type="file" id="rfile" accept=".xlsx,.xls" hidden>📁 Excel file chunein</label><div id="rpv"></div></div>';
+}
+function cleanParty(s) { return String(s == null ? '' : s).replace(/\s*\((?:u?rd)\)\.?\s*$/i, '').replace(/\s+/g, ' ').trim(); }
+function numv(v) { if (v == null || v === '') return null; var n = Number(String(v).replace(/,/g, '')); return isNaN(n) ? null : n; }
+function sheetRows(wb, name) { var ws = wb.Sheets[name]; return ws ? XLSX.utils.sheet_to_json(ws, {header: 1, defval: null, raw: true}) : null; }
+function colMap(hdr) { var m = {}; (hdr || []).forEach(function (h, i) { if (h != null && m[nm(h)] == null) m[nm(h)] = i; }); return m; }
+function parseWb(wb) {
+  var s1 = sheetRows(wb, 'Sheet1');
+  if (!s1 || !s1.length) throw new Error('Is file me "Sheet1" nahi mili. Tool wali "dms and Tally master" file chunein.');
+  var c = colMap(s1[0]);
+  ['tally', 'stock', 'od', 'difference', 'tl', 'fos'].forEach(function (k) { if (c[k] == null) throw new Error('Sheet1 me "' + k.toUpperCase() + '" column nahi mila. Sahi file chunein.'); });
+  var stock = [], byMob = {}, byName = {}, fosTl = {}, noTl = 0, S = function (v) { return String(v == null ? '' : v).trim(); };
+  s1.slice(1).forEach(function (r) {
+    var name = cleanParty(r[c.tally]) || cleanParty(r[c['dms name']]); if (!name) return;
+    var st = numv(r[c.stock]), od = numv(r[c.od]), tl = S(r[c.tl]), fos = S(r[c.fos]), mob = S(r[c['mobile no']]).replace(/\D/g, '');
+    if (mob) byMob[mob.slice(-10)] = {tl: tl, fos: fos};
+    byName[nm(name)] = {tl: tl, fos: fos};
+    if (tl && fos) { var k = nm(fos); (fosTl[k] = fosTl[k] || {})[nm(tl)] = tl; }
+    if (!st && !od) return;
+    if (!tl && !fos) noTl++;
+    stock.push([name, mob, st, od, numv(r[c.difference]), numv(r[c['od days']]), numv(r[c['od above 18 days']]), numv(r[c['last payment days']]), numv(r[c['last payment amount']]), tl, fos]);
+  });
+  var over = [], unm = 0, s2 = sheetRows(wb, 'Above 18 days'), found = false;
+  if (s2) {
+    var hi = -1;
+    for (var i = 0; i < s2.length; i++) { if (nm(s2[i][0]) === 'party name' && nm(s2[i][1]) === 'outstanding amount') { hi = i; break; } }
+    if (hi >= 0) {
+      found = true; var d = colMap(s2[hi]);
+      s2.slice(hi + 1).forEach(function (r) {
+        var name = cleanParty(r[0]), amt = numv(r[d['outstanding amount']]), sod = numv(r[d['stock od']]); if (!name || !(amt > 0) || !(sod > 0)) return;
+        var mob = S(r[d['mobile no']]).replace(/\D/g, ''), fos = S(r[d.fos]), mp = byMob[mob.slice(-10)] || byName[nm(name)] || {}, tl = mp.tl || '';
+        fos = fos || mp.fos || '';
+        if (!tl && fos) { var t = fosTl[nm(fos)], ks = t ? Object.keys(t) : []; if (ks.length === 1) tl = t[ks[0]]; }
+        if (!tl && !fos) unm++;
+        over.push([name, amt, tl, fos, sod, mob, numv(r[d['last payment days']]), numv(r[d['last payment amount']])]);
+      });
+    }
+  }
+  return {stock: stock, over: over, noTl: noTl, unm: unm, found: found};
+}
+function rparse(file) {
+  if (!file) return; var pv = $('rpv');
+  pv.innerHTML = '<div class="mute" style="margin-top:10px">File padh raha hai…</div>';
+  loadLib(XLSX_URL, function () { return window.XLSX; }, function () {
+    var rd = new FileReader();
+    rd.onload = function (e) {
+      try { R.up = parseWb(XLSX.read(new Uint8Array(e.target.result), {type: 'array'})); rpreview(); }
+      catch (er) { R.up = null; pv.innerHTML = '<div class="msgb m-r">' + esc(er.message) + '</div>'; }
+    };
+    rd.readAsArrayBuffer(file);
+  }, function () { pv.innerHTML = '<div class="msgb m-r">Excel padhne ka tool load nahi hua. Internet check karke dobara try karein.</div>'; });
+}
+function rpreview() {
+  var u = R.up, pending = u.stock.filter(function (r) { return r[4] != null && r[4] < 0; }).length, today = new Date().toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'});
+  $('rpv').innerHTML = '<div class="msgb m-a" style="background:#dcfce7;color:#166534">✔ <b>' + u.stock.length + '</b> outlet mile (' + pending + ' me stock vs OD pending) · <b>' + u.over.length + '</b> party 18 din se upar (jinka stock OD se zyada hai)</div>' +
+    (u.found ? '' : '<div class="msgb m-a">⚠ "Above 18 days" sheet nahi mili. 18 din wala hissa khali rahega.</div>') +
+    (u.noTl ? '<div class="msgb m-a">⚠ ' + u.noTl + ' outlet ka TL/FOS khali hai. Ye sirf Admin aur Backend ko dikhenge.</div>' : '') +
+    (u.unm ? '<div class="msgb m-a">⚠ 18 din ki ' + u.unm + ' party ka TL/FOS master me nahi mila. Ye sirf Admin aur Backend ko dikhengi.</div>' : '') +
+    '<label class="fl">Data ki tareekh (card par likhi jayegi)</label><input class="in" id="rdate" value="' + esc(today) + '">' +
+    '<button class="big" data-a="bupgo">Upload karein</button>';
+}
+
+/* ---- Admin: Access (kis user ko kiska data) ---- */
+function baccessHtml() {
+  var h = '<div class="top2"><div class="row"><h2><span class="back" ' + (R.au ? 'data-a="acback"' : 'data-go="brep"') + '>‹</span>' + (R.au ? esc(R.au) : 'Report access') + '</h2></div></div>';
+  if (!R.ac) return h + '<div class="led" style="cursor:default">' + (R.err ? '<span class="late">' + esc(R.err) + '</span>' : 'Aa raha hai…') + '</div>';
+  var tk = function (key, label, sub, on) { return '<div class="led" data-ack="' + esc(key) + '" style="display:flex;align-items:center;gap:12px"><span class="cb ' + (on ? 'on' : '') + '">' + (on ? '✓' : '') + '</span><div style="flex:1"><b>' + esc(label) + '</b></div><span class="sub">' + sub + '</span></div>'; };
+  if (R.au) {
+    var s = R.as;
+    h += '<div class="fnote">Tick karke Save dabayein. Jo tick hoga, wahi data is user ko dikhega.</div>' + tk('all|', 'Sab data (poora)', '', s.all);
+    if (!s.all) {
+      h += '<div class="dh">TL</div>' + R.ac.tls.map(function (t) { return tk('tl|' + t.n, t.n, t.c + ' outlet', !!s.tl[nm(t.n)]); }).join('') +
+        '<div class="dh">FOS</div>' + R.ac.fos.map(function (t) { return tk('fos|' + t.n, t.n, t.c + ' outlet', !!s.fos[nm(t.n)]); }).join('');
+    }
+    return h + '<div class="flat"><button class="big" data-a="acsave">Save karein</button></div><div style="height:20px"></div>';
+  }
+  h += '<div class="fnote">Kis user ko kiska data dikhna chahiye, yahan se tay karein.</div>';
+  return h + R.ac.users.map(function (u) {
+    if (u.role !== 'market') return '<div class="led" style="cursor:default"><div class="row"><div><b>' + esc(u.name) + '</b><div class="sub">' + (u.role === 'admin' ? 'Admin' : 'Backend') + '</div></div><span class="pill gr">Sab data</span></div></div>';
+    var g = accParse(u.acc), cnt = Object.keys(g.tl).length + Object.keys(g.fos).length;
+    return '<div class="led" data-acu="' + esc(u.name) + '"><div class="row"><div><b>' + esc(u.name) + '</b><div class="sub">Market</div></div><div class="row g8"><span class="pill ' + (g.all ? 'gr' : cnt ? 'bl' : 'am') + '">' + (g.all ? 'Sab data' : cnt ? Object.keys(g.tl).length + ' TL · ' + Object.keys(g.fos).length + ' FOS' : 'Koi access nahi') + '</span><span class="arr">›</span></div></div></div>';
+  }).join('') + '<div style="height:20px"></div>';
+}
+function accParse(acc) {
+  var g = {all: false, tl: {}, fos: {}};
+  String(acc || '').split('|').forEach(function (p) {
+    p = p.trim(); if (!p) return;
+    if (p.toUpperCase() === 'ALL') { g.all = true; return; }
+    var i = p.indexOf(':'); if (i < 0) return;
+    var k = p.slice(0, i).trim().toUpperCase(), v = p.slice(i + 1).trim();
+    if (k === 'TL') g.tl[nm(v)] = v; else if (k === 'FOS') g.fos[nm(v)] = v;
+  });
+  return g;
+}
+function loadAcc() {
+  google.script.run
+    .withSuccessHandler(function (a) { R.ac = a; R.err = ''; if (view === 'baccess') render(); })
+    .withFailureHandler(function (er) { if (/LOGIN$/.test(er.message)) { out(); return say('Dobara login karein.'); } R.err = er.message.replace(/^Error: /, ''); if (view === 'baccess') render(); })
+    .getAccess(token);
+}
+function accTick(key) {
+  var p = key.split('|'), k = p[0], v = p.slice(1).join('|'), s = R.as;
+  if (k === 'all') s.all = !s.all;
+  else if (s[k][nm(v)]) delete s[k][nm(v)]; else s[k][nm(v)] = v;
+  render();
+}
+function accString() {
+  var s = R.as; if (s.all) return 'ALL';
+  return Object.keys(s.tl).map(function (k) { return 'TL:' + s.tl[k]; }).concat(Object.keys(s.fos).map(function (k) { return 'FOS:' + s.fos[k]; })).join('|');
+}
+
 /* ---------- Auto update: har 15 second mein halka check ---------- */
 var SYNC_MS = 15000, syncing = false;
 function typing() {
@@ -1161,7 +1516,8 @@ function autoSync() {
       done();
       if (!token || typing() || !$('overlay').hidden || view === 'form') return;
       var keep = {}; Object.keys(sel).forEach(function (k) { if (d.entries.some(function (e) { return e.srn === k.split('|')[0]; })) keep[k] = 1; });
-      data = d; sel = keep; render();
+      var oldAt = (data.rpt || {}).at; data = d; sel = keep; render();
+      if (view === 'brep' && (d.rpt || {}).at !== oldAt) loadRep(true);
     }).getData(token);
   }).ver(token);
 }
@@ -1174,7 +1530,7 @@ function restore() {
   if (!t) return;
   token = t; $('lbtn').disabled = true;
   google.script.run
-    .withSuccessHandler(function (d) { $('lbtn').disabled = false; data = d; view = 'home'; $('loginv').hidden = true; $('app').hidden = false; render(); })
+    .withSuccessHandler(function (d) { $('lbtn').disabled = false; data = d; view = 'work'; $('loginv').hidden = true; $('app').hidden = false; render(); })
     .withFailureHandler(function () { $('lbtn').disabled = false; out(); })
     .getData(t);
 }
