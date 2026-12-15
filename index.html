@@ -669,13 +669,13 @@ function legTitle(e, leg) {
   return '<b>Handset ' + leg + ' · ' + esc(leg === 1 ? e.colour : e.colour2) + '</b> <span class="mute">IMEI ' + esc(leg === 1 ? e.imei : e.imei2) + ' · ' + esc(leg === 1 ? e.from : e.to) + ' → ' + esc(leg === 1 ? e.to : e.from) + '</span>';
 }
 function legBlock(e, leg) {
-  var s = tsl(e, leg), mine = data.user.role !== 'market' || e.by === data.user.name, h = legTitle(e, leg);
+  var s = tsl(e, leg), mine = data.user.role === 'admin' || (data.user.role === 'market' && e.by === data.user.name), h = legTitle(e, leg);
   var L = function (f) { return tf(e, leg, f); };
   var info = function () { return (L('tCarrier') || L('tDocket') ? esc(MODE[L('tMode')]) + ' · ' + esc(L('tCarrier')) + (L('tDocket') ? ' · ' + esc(L('tDocket')) : '') + '<br>' : '') + 'Transit: ' + esc(L('tBy')) + ', ' + fmtT(L('tAt')); };
   if (s === 'delivered') h += '<div class="mute">✅ ' + info() + '<br>Receive: ' + esc(L('tRecvBy')) + ', ' + fmtT(L('tDelAt')) + '</div>' + (L('tLr') ? '<button class="bt" data-a="viewlr">📦 LR / parcel photo</button>' : '');
   else if (e.status !== 'open' && e.status !== 'new') h += '<div class="mute">Transit nahi ho sakta.</div>';
   else if (leg === 2 && tsl(e, 1) !== 'delivered') h += '<div class="mute">🔒 Pehle Kadam 1 ka Transit + Receive poora hone dein.</div>';
-  else if (!mine) h += '<div class="mute">Ye entry ' + esc(e.by) + ' ki hai.</div>';
+  else if (!mine) h += '<div class="mute">' + (data.user.role === 'backend' ? 'Transit / Receive ' : 'Ye entry ') + esc(data.user.role === 'backend' ? e.by + ' karega.' : e.by + ' ki hai.') + '</div>';
   else if (s === 'with_user') h += '<div class="mute">Handset abhi ' + esc(e.by) + ' ke paas hai.</div>' +
     '<details class="opt"><summary>Courier / docket likhein (zaroori nahi)</summary><select data-f="mode"><option value="courier">Courier</option><option value="transport">Transport</option><option value="bus">Bus parcel</option><option value="hand">Haath se (aadmi ke saath)</option></select>' +
     '<input data-f="carrier" placeholder="Courier / transport / le jaane wale ka naam"><input data-f="docket" placeholder="Docket / LR number"></details>' +
