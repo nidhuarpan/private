@@ -181,6 +181,7 @@ details.opt{margin:8px 0;font-size:13px;color:var(--mute)}details.opt summary{cu
 })();
 </script>
 <script>
+
 var CONTACT = '7000793937';   // retailer ko sampark ke liye number
 var LATE = 2;                 // itne din se purani pending entry laal dikhegi
 var bk = '', token = '', data = null, view = 'home', backTo = 'srn', cur = '', tab = 'open', ttab = 'open', q = '';
@@ -546,20 +547,20 @@ function lastDel(e) { return legs(e).map(function (l) { return tf(e, l, 'tDelAt'
 function bitems(k) {
   var out = [];
   data.entries.forEach(function (e) {
-    if (e.status === 'new' && k === 'approval') return out.push({e: e, leg: 1, t: e.date});
-    if (e.status !== 'open') return;
-    var ap = e.approvedAt || e.date, done = allDel(e);
+    if (e.status === 'new' && k === 'approval') out.push({e: e, leg: 1, t: e.date});
+    if (e.status !== 'open' && e.status !== 'new') return;
+    var op = e.status === 'open', ap = e.approvedAt || e.date, done = allDel(e);
     if (k === 'receipt' && e.type === 'cash' && !e.receipt) out.push({e: e, leg: 1, t: ap});
     if (k === 'transit') legs(e).forEach(function (l) { if (tsl(e, l) === 'with_user' && (l === 1 || tsl(e, 1) === 'delivered')) out.push({e: e, leg: l, t: l === 1 ? ap : (e.tDelAt || ap)}); });
     if (k === 'receive') legs(e).forEach(function (l) { if (tsl(e, l) === 'dispatched') out.push({e: e, leg: l, t: tf(e, l, 'tAt')}); });
-    if (k === 'market' && !done) out.push({e: e, leg: 1, t: ap});
-    if (done && ((k === 'cacc' && e.type === 'account') || (k === 'ccash' && e.type === 'cash') || (k === 'cex' && e.type === 'exchange'))) out.push({e: e, leg: 1, t: lastDel(e)});
+    if (k === 'market' && op && !done) out.push({e: e, leg: 1, t: ap});
+    if (op && done && ((k === 'cacc' && e.type === 'account') || (k === 'ccash' && e.type === 'cash') || (k === 'cex' && e.type === 'exchange'))) out.push({e: e, leg: 1, t: lastDel(e)});
   });
   return out;
 }
 function bkeys() { return isBack() ? ['approval', 'cacc', 'ccash', 'cex', 'market'] : ['approval', 'receipt', 'transit', 'receive']; }
 var BKM = {
-  approval: ['✔', 'Approval baaki', 'Backend approve karega'],
+  approval: ['✔', 'Approval baaki', 'Approve ya Reject baaki'],
   receipt: ['🧾', 'Receipt baaki', 'Cash SRN · payment receipt lagayein'],
   transit: ['🚚', 'Transit baaki', 'Handset bhejna hai'],
   receive: ['📥', 'Receive baaki', 'Handset pahunch gaya? Receive karein'],
@@ -616,7 +617,7 @@ function bcard(it, k, ready) {
   if (ex && k === 'market') h += legs(e).map(function (x) { return exLegLine(e, x); }).join('');
   var b = '';
   if (k === 'approval') b = isBack() ? '<button class="bt" data-a="rejsheet">❌ Reject</button><button class="bt w" data-a="qapprove">✔ Approve</button>' : '<div class="mute">Backend karega · aapko kuch nahi karna</div>';
-  else if (k === 'receipt') b = '<label class="bt p">📎 Receipt lagayein<input type="file" accept="image/*,application/pdf" data-a="file" hidden></label>';
+  else if (k === 'receipt') b = '<label class="bt">📎 <span class="fn">Receipt chunein</span><input type="file" accept="image/*,application/pdf" data-a="file" hidden></label><button class="bt p" data-a="rcsubmit" hidden>📤 Submit karein</button>';
   else if (k === 'transit') b = '<button class="bt p" data-a="one" data-kind="transit">🚚 Transit karein</button>';
   else if (k === 'receive') b = '<button class="bt p" data-a="one" data-kind="receive">✅ Receive karein</button>';
   else if (k === 'cacc') b = '<div class="cardform"><input data-f="cn" placeholder="Credit Note no. (' + esc(e.from) + ')"><input data-f="invoice" placeholder="Invoice no. (' + esc(e.to) + ')"></div><div class="btn"><button class="bt p" data-a="close">✔ Close karein</button></div>';
@@ -672,7 +673,7 @@ function legBlock(e, leg) {
   var L = function (f) { return tf(e, leg, f); };
   var info = function () { return (L('tCarrier') || L('tDocket') ? esc(MODE[L('tMode')]) + ' · ' + esc(L('tCarrier')) + (L('tDocket') ? ' · ' + esc(L('tDocket')) : '') + '<br>' : '') + 'Transit: ' + esc(L('tBy')) + ', ' + fmtT(L('tAt')); };
   if (s === 'delivered') h += '<div class="mute">✅ ' + info() + '<br>Receive: ' + esc(L('tRecvBy')) + ', ' + fmtT(L('tDelAt')) + '</div>' + (L('tLr') ? '<button class="bt" data-a="viewlr">📦 LR / parcel photo</button>' : '');
-  else if (e.status !== 'open') h += '<div class="mute">Approval ke baad Transit hoga.</div>';
+  else if (e.status !== 'open' && e.status !== 'new') h += '<div class="mute">Transit nahi ho sakta.</div>';
   else if (leg === 2 && tsl(e, 1) !== 'delivered') h += '<div class="mute">🔒 Pehle Kadam 1 ka Transit + Receive poora hone dein.</div>';
   else if (!mine) h += '<div class="mute">Ye entry ' + esc(e.by) + ' ki hai.</div>';
   else if (s === 'with_user') h += '<div class="mute">Handset abhi ' + esc(e.by) + ' ke paas hai.</div>' +
@@ -686,13 +687,13 @@ function legBlock(e, leg) {
   }
   return '<div class="leg" data-leg="' + leg + '">' + h + '</div>';
 }
-function editForm(e) {
+function editForm(e, act, btnText, intro) {
   var ex = e.type === 'exchange', f = function (k, v, ph, extra) { return '<input class="in" data-f="' + k + '" value="' + esc(v) + '" placeholder="' + ph + '" ' + (extra || '') + '>'; };
-  return '<div class="mute">Theek karke dobara bhejein:</div><div class="cardform">' + f('model', e.model, 'Model') + f('imei', e.imei, ex ? 'Handset 1 IMEI' : 'IMEI (15 ank)', 'inputmode="numeric" maxlength="15"') +
+  return '<div class="mute">' + (intro || 'Theek karke dobara bhejein:') + '</div><div class="cardform">' + f('model', e.model, 'Model') + f('imei', e.imei, ex ? 'Handset 1 IMEI' : 'IMEI (15 ank)', 'inputmode="numeric" maxlength="15"') +
     (ex ? f('colour', e.colour, 'Handset 1 colour') + f('imei2', e.imei2, 'Handset 2 IMEI', 'inputmode="numeric" maxlength="15"') + f('colour2', e.colour2, 'Handset 2 colour') : '') +
     outletInput('from', e.from, 'Kis outlet se liya (A)') + outletInput('to', e.to, 'Kis outlet ko diya (B)') +
     (ex ? '<input data-f="type" type="hidden" value="exchange">' : f('amount', e.amount, 'Amount ₹', 'type="number"') + '<select data-f="type"><option value="cash"' + (e.type === 'cash' ? ' selected' : '') + '>Cash adjustment</option><option value="account"' + (e.type === 'account' ? ' selected' : '') + '>Account adjustment</option></select>') +
-    '</div><button class="bt p" data-a="resubmit" style="width:100%;margin-top:8px">Theek karke dobara approval ke liye bhejein</button>';
+    '</div><button class="bt p" data-a="' + (act || 'resubmit') + '" style="width:100%;margin-top:8px">' + (btnText || 'Theek karke dobara approval ke liye bhejein') + '</button>';
 }
 function statusActions(e) {
   var role = data.user.role, back = isBack(), h = '';
@@ -702,10 +703,12 @@ function statusActions(e) {
     return h;
   }
   if (e.receipt) h += '<button class="bt" data-a="view" style="width:100%">🧾 Receipt dekhein</button>';
+  if (e.status === 'new' && (role === 'admin' || (role === 'market' && e.by === data.user.name))) h += '<details class="opt"><summary>✏️ Galti ho gayi? Entry edit karein</summary>' + editForm(e, 'editsave', 'Badlav save karein', 'Jo galat hai use theek karein (amount, outlet, IMEI, model):') + '</details>';
   if (back && e.status === 'new') h += '<input class="in" data-f="reason" placeholder="Reject ka kaaran (reject ke liye)" style="margin:8px 0"><div class="btn"><button class="bt w" data-a="approve">✔ Approve</button><button class="bt" data-a="reject">❌ Reject</button></div>';
+  if (e.status === 'new' && e.type === 'cash' && role !== 'backend') h += '<div class="mute" style="margin-top:8px">📎 Payment receipt (photo / PDF) · approval ka intezaar kiye bina bhi laga sakte hain</div><div class="leg"><input type="file" accept="image/*,application/pdf" data-a="file"><button class="bt p" data-a="rcsubmit" hidden>📤 Receipt submit karein</button></div>';
   if (e.status === 'open') {
     var done = allDel(e), adm = role === 'admin';
-    if (e.type === 'cash' && role !== 'backend') h += '<div class="mute" style="margin-top:8px">📎 Payment receipt (photo / PDF) ' + (e.receipt ? '· lag chuki hai, naya dalne se badal jayegi' : '') + '</div><div class="leg"><input type="file" accept="image/*,application/pdf" data-a="file"></div>';
+    if (e.type === 'cash' && role !== 'backend') h += '<div class="mute" style="margin-top:8px">📎 Payment receipt (photo / PDF) ' + (e.receipt ? '· lag chuki hai, naya dalne se badal jayegi' : '') + '</div><div class="leg"><input type="file" accept="image/*,application/pdf" data-a="file"><button class="bt p" data-a="rcsubmit" hidden>📤 Receipt submit karein</button></div>';
     if (back && !done) h += '<div class="mute" style="margin-top:8px">⏳ Transit / Receive baaki hai. Uske baad hi Close hoga.</div>';
     if (back && (done || adm)) {
       var force = done ? '' : '<input type="hidden" data-f="force" value="1">';
@@ -1004,11 +1007,20 @@ $('screen').onchange = function (ev) {
   var t = ev.target, kind = t.getAttribute('data-a');
   if (t.hasAttribute('data-scan') && t.files[0]) { scanInto(t.files[0], t.closest('.fld').querySelector('input[data-imei]')); t.value = ''; return; }
   if ((kind !== 'file' && kind !== 'filelr') || !t.files[0]) return;
-  var file = t.files[0], srn = t.closest('[data-srn]').getAttribute('data-srn'), lb = t.closest('[data-leg]'), leg = lb ? Number(lb.getAttribute('data-leg')) : 1;
+  if (kind === 'file') {
+    var bx0 = t.closest('[data-srn]'), sb = bx0.querySelector('[data-a=rcsubmit]'), fn = bx0.querySelector('.fn');
+    if (fn) fn.textContent = t.files[0].name.slice(0, 24);
+    if (sb) sb.hidden = false;
+    return;
+  }
+  var lb = t.closest('[data-leg]');
+  sendFile('filelr', t.files[0], t.closest('[data-srn]').getAttribute('data-srn'), lb ? Number(lb.getAttribute('data-leg')) : 1);
+};
+function sendFile(kind, file, srn, leg) {
   var send = function (url, mime) {
     var args = [token, srn, mime, url.split(',')[1]];
     if (kind === 'filelr') args.push(leg);
-    call(kind === 'file' ? 'uploadReceipt' : 'uploadLR', args, function () { load(srn, kind === 'file' ? 'Receipt lag gayi.' : 'LR photo lag gayi.'); });
+    call(kind === 'file' ? 'uploadReceipt' : 'uploadLR', args, function () { load(null, kind === 'file' ? '<b>✅ ' + srn + ': Receipt submit ho gayi.</b>' : 'LR photo lag gayi.'); });
   };
   var reader = new FileReader();
   reader.onload = function () {
@@ -1024,7 +1036,7 @@ $('screen').onchange = function (ev) {
     img.src = reader.result;
   };
   reader.readAsDataURL(file);
-};
+}
 $('screen').onsubmit = function (ev) {
   ev.preventDefault();
   if (ev.target.id !== 'pinform') return;
@@ -1035,6 +1047,11 @@ $('screen').onsubmit = function (ev) {
 function doAct(btn) {
   var a = btn.getAttribute('data-a');
   if (a === 'file' || a === 'filelr') return;
+  if (a === 'rcsubmit') {
+    var rb = btn.closest('[data-srn]'), fi = rb.querySelector('input[data-a=file]');
+    if (!fi || !fi.files[0]) return say('Pehle receipt ki photo chunein.');
+    return sendFile('file', fi.files[0], rb.getAttribute('data-srn'), 1);
+  }
   if (a === 'closeov') { $('overlay').hidden = true; return; }
   if (a === 'refresh') return load();
   if (a === 'logout') { out(); return say(''); }
@@ -1098,6 +1115,10 @@ function doAct(btn) {
   if (a === 'resubmit') {
     var er2 = checkEntry(g); if (er2) return say(er2);
     return call('resubmit', [token, srn, g], function () { tab = 'open'; load(srn, '<b>✅ ' + srn + ' dobara approval ke liye bhej di gayi.</b>'); });
+  }
+  if (a === 'editsave') {
+    var er3 = checkEntry(g); if (er3) return say(er3);
+    return call('editEntry', [token, srn, g], function () { load(srn, '<b>✅ ' + srn + ' theek ho gayi.</b>'); });
   }
   if (a === 'dispatch' || a === 'deliver') { g.leg = legBox.getAttribute('data-leg'); return call(a, [token, srn, g], function () { load(srn, a === 'dispatch' ? 'Dispatch darj ho gaya.' : 'Pahunchna darj ho gaya.'); }); }
   if (a === 'approve' || a === 'reject' || a === 'close') {
