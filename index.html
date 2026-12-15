@@ -923,7 +923,7 @@ function render() {
   var nv = {home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'srn', profile: 'profile', report: 'profile', activity: 'profile'}[view];
   var inRep = ['brep', 'bupload', 'baccess'].indexOf(view) > -1;
   $('nav').hidden = view === 'work';
-  $('nav').innerHTML = (inRep ? [['work', '🏢', 'Work Place'], ['brep', '📊', 'Report'], ['profile', '👤', 'Profile']] : [['home', '🏠', 'Home'], ['srn', '📦', 'Sab SRN'], ['profile', '👤', 'Profile']]).map(function (n) { return '<div class="' + (n[0] === (inRep ? 'brep' : nv) ? 'on' : '') + '" data-go="' + n[0] + '" data-nav="1"><i>' + n[1] + '</i>' + n[2] + '</div>'; }).join('');
+  $('nav').innerHTML = (inRep ? [['work', '🏢', 'Work Place'], ['brep', '📊', 'Report'], ['profile', '👤', 'Profile']] : [[data.user.rep ? 'work' : 'home', '🏠', 'Home'], ['srn', '📦', 'Sab SRN'], ['profile', '👤', 'Profile']]).map(function (n) { return '<div class="' + ((n[0] === (inRep ? 'brep' : nv) || (n[0] === 'work' && nv === 'home')) ? 'on' : '') + '" data-go="' + n[0] + '" data-nav="1"><i>' + n[1] + '</i>' + n[2] + '</div>'; }).join('');
   $('fab').hidden = !((view === 'srn' || view === 'home' || view === 'open') && data.user.role !== 'backend');
 }
 function go(v, el) {
@@ -1254,6 +1254,7 @@ function brepHtml() {
   h += '<div class="fnote">Data: <b style="cursor:default">' + esc(m.date || '') + '</b>' + (m.at ? ' · upload ' + esc(rwhen(m)) : '') + '</div>';
   h += '<div class="stats2"><div class="st"><b style="color:#c2570c;font-size:17px">' + lakh(-rsum(a, 'sod')) + '</b><span>Stock vs OD · ' + a.length + ' outlet</span></div><div class="st"><b style="color:#c2570c;font-size:17px">' + lakh(rsum(b, 'o18')) + '</b><span>18 din se upar · ' + b.length + ' party</span></div></div>';
   var tls = rnames('tl'), fs = rnames('fos');
+  h += '<input class="search" id="rsearch" placeholder="🔎 Outlet ka naam / mobile search (dono list me)" value="' + esc(R.q) + '">';
   var tabs = [['sod', 'Stock vs OD'], ['o18', '18 din se upar']];
   if (tls.length > 1) tabs.push(['tl', 'TL wise']);
   if (fs.length > 1) tabs.push(['fos', 'FOS wise']);
@@ -1262,18 +1263,54 @@ function brepHtml() {
   if (R.tab === 'sod' || R.tab === 'o18') {
     if (tls.length > 1) h += '<div class="fs"><span style="background:none;padding:7px 2px;cursor:default">TL:</span><span class="' + (!R.tl ? 'on' : '') + '" data-rtl="">Sab</span>' + tls.map(function (n) { return '<span class="' + (nm(R.tl) === nm(n) ? 'on' : '') + '" data-rtl="' + esc(n) + '">' + esc(n) + '</span>'; }).join('') + '</div>';
     if (fs.length > 1) h += '<div class="fs"><span style="background:none;padding:7px 2px;cursor:default">FOS:</span><span class="' + (!R.fos ? 'on' : '') + '" data-rfos="">Sab</span>' + fs.map(function (n) { return '<span class="' + (nm(R.fos) === nm(n) ? 'on' : '') + '" data-rfos="' + esc(n) + '">' + esc(n) + '</span>'; }).join('') + '</div>';
-    h += '<input class="search" id="rsearch" placeholder="Outlet ya shehar search karein" value="' + esc(R.q) + '">';
   }
   return h + '<div id="rlist"></div><div style="height:20px"></div>';
 }
 function fillRep() {
   var box = $('rlist'); if (!box) return;
+  if (nm(R.q)) return fillSearch(box);
   if (R.tab === 'tl' || R.tab === 'fos') { box.innerHTML = rgroupHtml(R.tab); return; }
   var rows = rrows(R.tab), kind = R.tab;
   R.cur = {kind: kind, rows: rows};
   box.innerHTML = rows.slice(0, 80).map(function (r, i) { return rcard(r, kind, i); }).join('') +
     (rows.length > 80 ? '<div class="fnote">Pehle 80 dikha rahe hain. Search ya filter se chhota karein.</div>' : '') +
     (rows.length ? '' : '<div class="card"><div class="mute">Koi outlet nahi mila.</div></div>');
+}
+
+/* Search: dono list (Stock vs OD aur 18 din) me ek saath dhoondhta hai, tab/filter se alag */
+function fillSearch(box) {
+  var s = nm(R.q), d = R.d, list = [], used = {};
+  var hit = function (r) { return nm(r.n).indexOf(s) > -1 || (String(r.m || '').indexOf(s.replace(/\s/g, '')) > -1 && s.replace(/\D/g, '').length >= 3); };
+  var o18 = rbase('o18'), flat = [];
+  d.stock.filter(hit).forEach(function (r) {
+    var o = o18.filter(function (x, i) { return !used[i] && ((x.m && r.m && String(x.m).slice(-10) === String(r.m).slice(-10)) || nm(x.n) === nm(r.n)); })[0];
+    if (o) used[o18.indexOf(o)] = 1;
+    list.push({n: r.n, s: r, o: o || null});
+  });
+  o18.forEach(function (x, i) { if (!used[i] && hit(x)) list.push({n: x.n, s: null, o: x}); });
+  list.sort(function (a, b) { return nm(a.n) < nm(b.n) ? -1 : 1; });
+  var tr = function (a, b) { return '<tr><td style="color:var(--mute);padding:4px 0">' + a + '</td><td style="text-align:right;font-weight:700;padding:4px 0">' + b + '</td></tr>'; };
+  var line = function (title, amt, kind, row, none) {
+    if (!row) return '<div class="sub" style="margin-top:8px">✅ ' + none + '</div>';
+    flat.push(row);
+    return '<div class="sub" style="margin-top:10px">' + title + '</div><div class="cn2" style="color:#c2570c">' + rm(amt) + '</div><button class="wa" data-rwa="' + kind + '|' + (flat.length - 1) + '">WhatsApp pe bhejein</button>';
+  };
+  var html = list.slice(0, 30).map(function (e) {
+    var b = e.s || {}, o = e.o || {}, tl = b.tl || o.tl, fos = b.fos || o.fos;
+    var who = [fos ? 'FOS: ' + esc(fos) : '', tl ? 'TL: ' + esc(tl) : ''].filter(Boolean).join(' · ') || '<span class="late">TL / FOS tay nahi</span>';
+    var lpa = b.lpa != null ? b.lpa : o.lpa, lpd = b.lpd != null ? b.lpd : o.lpd;
+    var lp = lpa == null ? '—' : rm(lpa) + (lpd != null ? ' · ' + rdy(lpd) + ' pehle' : '');
+    var det = e.s ? tr('Stock', rm(b.st)) + tr('Total OD', rm(b.od)) + tr('Difference', rm(b.df)) + tr('OD ke din', rdy(b.odd)) : '';
+    var sodRow = e.s && b.df != null && b.df < 0 ? b : null;
+    return '<div class="card"><div class="n">' + esc(e.n) + '</div><div class="sub">' + who + '</div>' +
+      '<table style="width:100%;font-size:13px;border-collapse:collapse;margin-top:6px">' + det + tr('Aakhri payment', lp) + '</table>' +
+      line('Stock vs OD ka repayment pending', sodRow ? pend(sodRow) : 0, 'sod', sodRow, 'Stock vs OD me pending nahi') +
+      line('18 din se upar ki bakaya rashi', e.o ? e.o.a : 0, 'o18', e.o || null, '18 din se upar pending nahi') + '</div>';
+  }).join('');
+  R.cur = {kind: 'mix', rows: flat};
+  box.innerHTML = '<div class="fnote">Search dono list me dekh raha hai: ' + list.length + ' outlet mile</div>' + html +
+    (list.length > 30 ? '<div class="fnote">Pehle 30 dikha rahe hain. Naam thoda aur likhein.</div>' : '') +
+    (list.length ? '' : '<div class="card"><div class="mute">Is naam ka koi outlet nahi mila. (Aapko jo outlet dikhne ka access hai, sirf wahi milte hain.)</div></div>');
 }
 function rcard(r, kind, i) {
   var who = [r.fos ? 'FOS: ' + esc(r.fos) : '', r.tl ? 'TL: ' + esc(r.tl) : ''].filter(Boolean).join(' · ') || '<span class="late">TL / FOS tay nahi</span>';
