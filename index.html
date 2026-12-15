@@ -109,6 +109,20 @@ input.in:focus{outline:0;border-color:var(--acc)}input.bad{border-color:#dc2626}
 #overlay{position:fixed;inset:0;background:rgba(17,24,39,.55);z-index:40;display:flex;align-items:flex-end;justify-content:center}
 #ovbody{background:#fff;width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:18px 18px 26px}
 #ovbody img{max-width:100%;border-radius:12px;margin-top:8px}#ovbody textarea{width:100%;height:160px;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px}
+/* naya workflow */
+.hero2{display:flex;align-items:center;gap:14px;background:#fff;border-radius:22px;padding:18px 16px;margin:12px 16px 0;box-shadow:0 6px 18px rgba(49,46,129,.12);cursor:pointer}.wrap .hero2{margin:0}
+.hero2 .hn{font-size:44px;font-weight:800;color:var(--acc);min-width:64px;text-align:center;line-height:1}
+.bkrow{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:14px;margin:10px 16px 0;box-shadow:0 2px 10px rgba(17,24,39,.06);cursor:pointer}
+.bkrow i{font-style:normal;font-size:26px;width:44px;height:44px;border-radius:14px;background:#eef2ff;display:flex;align-items:center;justify-content:center;flex:none}
+.bkrow.ro{opacity:.7}.bkrow.ro i{background:#f1f2f6}.bkrow.lt{border-left:5px solid #dc2626}
+.cn2{font-size:24px;font-weight:800;color:var(--ink)}
+.gh{display:flex;justify-content:space-between;align-items:center;margin:18px 20px 0;font-size:14px}.gh span{font-size:12px;color:var(--mute);font-weight:700}.gh u{color:var(--acc);cursor:pointer}
+.card.lt{border-left:5px solid #dc2626}.card.ro{background:#f6f6f9}
+.chrow{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 4px}.chrow .pill{margin:0}
+label.bt{display:block;cursor:pointer}
+.bt:disabled{background:#e5e7eb;color:#9ca3af;opacity:1}
+details.opt{margin:8px 0;font-size:13px;color:var(--mute)}details.opt summary{cursor:pointer;font-weight:700}
+#toast{pointer-events:auto}
 /* login */
 .lg{padding:56px 22px 20px;text-align:center}.logo{width:76px;height:76px;border-radius:24px;background:linear-gradient(135deg,#3730a3,#6366f1);color:#fff;font-size:38px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 10px 24px rgba(79,70,229,.35)}
 .lg h1{font-size:22px}.lg small{color:var(--mute)}.lg .fl{text-align:left}.lg form input.in{text-align:left;font-size:16px}
@@ -168,8 +182,8 @@ input.in:focus{outline:0;border-color:var(--acc)}input.bad{border-color:#dc2626}
 </script>
 <script>
 var CONTACT = '7000793937';   // retailer ko sampark ke liye number
-var LATE = 3;                 // itne din se purani pending entry laal dikhegi
-var token = '', data = null, view = 'home', backTo = 'srn', cur = '', tab = 'open', ttab = 'open', q = '';
+var LATE = 2;                 // itne din se purani pending entry laal dikhegi
+var bk = '', token = '', data = null, view = 'home', backTo = 'srn', cur = '', tab = 'open', ttab = 'open', q = '';
 var filt = {d: 'all', p: '', m: ''}, sel = {}, rep = 'week', formType = 'cash';
 var actv = {r: 'today', u: '', res: null, n: 200};
 var MODE = {courier: 'Courier', transport: 'Transport', bus: 'Bus parcel', hand: 'Haath se'};
@@ -178,7 +192,7 @@ var TM = {cash: ['t-c', '💵 CASH SRN'], account: ['t-a', '🧾 ACCOUNT SRN'], 
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
 var toastT = 0;
-function toast(t) { $('toast').innerHTML = t; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { $('toast').hidden = true; }, 5000); }
+function toast(t) { $('toast').innerHTML = t; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { $('toast').hidden = true; lastUndo = null; }, 6000); }
 function say(t) {
   if (!token) { var m = $('lmsg'); m.textContent = t || ''; m.hidden = !t; m.className = 'msgb ' + (/bahut galat/.test(t || '') ? 'm-a' : 'm-r'); return; }
   $('msg').textContent = t || ''; $('msg').hidden = !t;
@@ -226,9 +240,9 @@ function label(e) {
   if (e.status === 'closed') return 'Closed';
   if (e.status === 'rejected') return 'Rejected';
   if (e.status === 'new') return Number(e.resub) > 0 ? 'Dobara bheja · approval baaki' : 'Approval baaki';
-  if (e.type === 'account') return 'CN / Invoice baaki';
-  if (e.type === 'exchange') return 'DMS mein exchange baaki';
-  return e.receipt ? 'Receipt aa gayi · close baaki' : 'Receipt baaki';
+  if (!allDel(e)) return (anyDisp(e) ? 'Receive baaki' : 'Transit baaki') + (e.type === 'cash' && !e.receipt ? ' · Receipt baaki' : '');
+  if (e.type === 'cash' && !e.receipt) return 'Receipt baaki';
+  return 'Close baaki';
 }
 function pillCls(e) { return {new: 'am', open: 'bl', closed: 'gr', rejected: 'rd'}[e.status]; }
 function money(e) { return '₹' + Number(e.amount).toLocaleString('en-IN'); }
@@ -436,27 +450,22 @@ function srnCount(list) { return {open: list.filter(pending).length, closed: lis
 function homeHtml() {
   var u = data.user, es = data.entries, p = es.filter(pending), rej = es.filter(function (e) { return e.status === 'rejected'; }), td = new Date().toDateString();
   var ct = es.filter(function (e) { return e.status === 'closed' && e.closedAt && new Date(e.closedAt).toDateString() === td; }).length;
-  var tr = es.reduce(function (n, e) { return n + (e.status === 'rejected' ? 0 : legs(e).filter(function (l) { return tsl(e, l) === 'dispatched'; }).length); }, 0);
-  var back = isBack(), nNew = p.filter(function (e) { return e.status === 'new'; }).length, nOpen = p.length - nNew;
-  var qa = back ? [['✔', 'Approval baaki ' + nNew, 'srn', 'open'], ['🧾', 'Close baaki ' + nOpen, 'srn', 'open'], ['🚚', 'Transit', 'transit', '']]
-    : [['➕', 'Nayi entry', 'form', ''], ['📎', 'Receipt lagayein', 'srn', 'open'], ['🚚', 'Dispatch darj', 'transit', '']];
+  var back = isBack(), late = 0;
+  bkeys().forEach(function (k) { bitems(k).forEach(function (i) { if (isLate(i, k) && k !== 'market') late++; }); });
   var h = '<div class="hd"><div class="row"><small>SHREE SIDDHI ENTERPRISES</small><div class="row g8"><button class="ic2" data-a="refresh">↻</button><div class="av2" data-go="profile">' + esc(u.name.charAt(0).toUpperCase()) + '</div></div></div><h1>Namaste, ' + esc(u.name) + ' 👋</h1><small>' + new Date().toLocaleDateString('en-IN', {weekday: 'long', day: 'numeric', month: 'long'}) + '</small></div>';
-  h += '<div class="wrap"><div class="stats">' +
-    [['Pending', p.length, '', 'srn', 'open'], ['Raste mein', tr, '#4f46e5', 'transit', ''], ['Reject', rej.length, '#dc2626', 'srn', 'rejected'], ['Aaj close', ct, '#16a34a', 'srn', 'closed']].map(function (s) {
-      return '<div class="st" data-go="' + s[3] + '" data-state="' + s[4] + '"><b' + (s[2] ? ' style="color:' + s[2] + '"' : '') + '>' + s[1] + '</b><span>' + s[0] + '</span></div>';
-    }).join('') + '</div>';
-  h += '<div class="sec">Jaldi karein</div><div class="qa">' + qa.map(function (a) { return '<div data-go="' + a[2] + '" data-state="' + a[3] + '"><i>' + a[0] + '</i>' + a[1] + '</div>'; }).join('') + '</div>';
-  var items = '';
-  if (rej.length && !back) items += '<div class="tile" style="border-left:5px solid #dc2626" data-go="srn" data-state="rejected"><div class="ic" style="background:#fee2e2">⚠️</div><div><b>' + rej.length + ' entry reject hui</b><div class="m">Theek karke dobara bhejein</div></div><div class="arr">›</div></div>';
-  p.slice().sort(function (a, b) { return new Date(a.date) - new Date(b.date); }).slice(0, 6).forEach(function (e) {
-    var d = days(e), red = d >= LATE;
-    items += '<div class="tile" style="border-left:5px solid ' + (red ? '#dc2626' : '#f59e0b') + '" data-open="' + esc(e.srn) + '"><div class="ic" style="background:' + (red ? '#fee2e2' : '#fef3c7') + '">' + (red ? '🔴' : '🟡') + '</div><div><b>' + esc(e.srn) + ' · ' + (d ? d + ' din se pending' : 'Aaj ki entry') + '</b><div class="m">' + esc(e.from) + ' · ' + esc(label(e)) + '</div></div><div class="arr">›</div></div>';
-  });
-  h += '<div class="sec">Aaj nipatana hai</div>' + (items || '<div class="tile"><div class="ic" style="background:#dcfce7">🎉</div><div><b>Sab nipat gaya</b><div class="m">Koi pending kaam nahi.</div></div></div>');
-  var tt = es.filter(function (e) { return e.status !== 'rejected' && anyDisp(e); }).slice(0, 3);
-  if (tt.length) h += '<div class="sec">Raste mein (' + tr + ')</div>' + tt.map(function (e) {
-    return '<div class="tile" style="display:block" data-open="' + esc(e.srn) + '"><div class="row"><div><b>' + esc(e.model) + '</b><div class="m">' + esc(e.srn) + ' · ' + esc(e.from) + (e.type === 'exchange' ? ' ⇄ ' : ' → ') + esc(e.to) + '</div></div><span class="pill bl">Raste mein</span></div>' + transitStrip(e) + '</div>';
-  }).join('');
+  h += '<div class="wrap"><div class="hero2" data-go="open"><div class="hn">' + p.length + '</div><div style="flex:1"><b style="font-size:18px">Open SRN</b><div class="sub">' + (late ? '<span class="late">⏰ ' + late + ' kaam atke hue hain</span>' : 'Dabakar apna kaam dekhein') + '</div></div><div class="arr">›</div></div>';
+  var small = back ? [['Approval baaki', bitems('approval').length, '#b45309', 'bk', 'approval'], ['Close baaki', bitems('cacc').length + bitems('ccash').length + bitems('cex').length, '#4f46e5', 'go', 'open'], ['Aaj close', ct, '#16a34a', 'srn', 'closed'], ['Reject', rej.length, '#dc2626', 'srn', 'rejected']]
+    : [['Aaj close', ct, '#16a34a', 'srn', 'closed'], ['Reject', rej.length, '#dc2626', 'srn', 'rejected']];
+  h += '<div class="stats" style="margin-top:12px">' + small.map(function (s2) {
+    var at = s2[3] === 'bk' ? 'data-bk="' + s2[4] + '"' : 'data-go="' + (s2[3] === 'go' ? s2[4] : s2[3]) + '" data-state="' + (s2[3] === 'go' ? '' : s2[4]) + '"';
+    return '<div class="st" ' + at + '><b style="color:' + s2[2] + '">' + s2[1] + '</b><span>' + s2[0] + '</span></div>';
+  }).join('') + '</div>';
+  if (rej.length && !back) h += '<div class="tile" style="margin-top:14px;border-left:5px solid #dc2626" data-go="srn" data-state="rejected"><div class="ic" style="background:#fee2e2">⚠️</div><div><b>' + rej.length + ' entry reject hui</b><div class="m">Theek karke dobara bhejein</div></div><div class="arr">›</div></div>';
+  h += '<div class="sec">Aaj ka kaam</div>' + (!back ? [['transit', '🚚'], ['receive', '📥'], ['receipt', '🧾']] : [['approval', '✔'], ['cacc', '🧾'], ['ccash', '💵'], ['cex', '🔄']]).map(function (k) {
+    var n = bitems(k[0]).length; if (!n) return '';
+    return '<div class="tile" data-bk="' + k[0] + '"><div class="ic" style="background:#eef2ff">' + k[1] + '</div><div><b>' + BKM[k[0]][1] + '</b><div class="m">' + n + ' SRN</div></div><div class="arr">›</div></div>';
+  }).join('') || '';
+  if (!p.length) h += '<div class="tile"><div class="ic" style="background:#dcfce7">🎉</div><div><b>Sab nipat gaya</b><div class="m">Koi pending kaam nahi.</div></div></div>';
   return h + '</div>';
 }
 
@@ -531,6 +540,128 @@ function transitHtml() {
 }
 function tlistHtml(list) { return list.slice(0, 100).map(function (e) { return cardHtml(e, 'transit'); }).join('') || '<div class="card mute">Koi entry nahi.</div>'; }
 
+/* ---------- Naya workflow: Open SRN / buckets ---------- */
+function dsince(iso) { var t = new Date(iso); return isNaN(t) ? 0 : Math.max(0, Math.floor((Date.now() - t) / 864e5)); }
+function lastDel(e) { return legs(e).map(function (l) { return tf(e, l, 'tDelAt') || ''; }).sort().pop() || e.approvedAt || e.date; }
+function bitems(k) {
+  var out = [];
+  data.entries.forEach(function (e) {
+    if (e.status === 'new' && k === 'approval') return out.push({e: e, leg: 1, t: e.date});
+    if (e.status !== 'open') return;
+    var ap = e.approvedAt || e.date, done = allDel(e);
+    if (k === 'receipt' && e.type === 'cash' && !e.receipt) out.push({e: e, leg: 1, t: ap});
+    if (k === 'transit') legs(e).forEach(function (l) { if (tsl(e, l) === 'with_user' && (l === 1 || tsl(e, 1) === 'delivered')) out.push({e: e, leg: l, t: l === 1 ? ap : (e.tDelAt || ap)}); });
+    if (k === 'receive') legs(e).forEach(function (l) { if (tsl(e, l) === 'dispatched') out.push({e: e, leg: l, t: tf(e, l, 'tAt')}); });
+    if (k === 'market' && !done) out.push({e: e, leg: 1, t: ap});
+    if (done && ((k === 'cacc' && e.type === 'account') || (k === 'ccash' && e.type === 'cash') || (k === 'cex' && e.type === 'exchange'))) out.push({e: e, leg: 1, t: lastDel(e)});
+  });
+  return out;
+}
+function bkeys() { return isBack() ? ['approval', 'cacc', 'ccash', 'cex', 'market'] : ['approval', 'receipt', 'transit', 'receive']; }
+var BKM = {
+  approval: ['✔', 'Approval baaki', 'Backend approve karega'],
+  receipt: ['🧾', 'Receipt baaki', 'Cash SRN · payment receipt lagayein'],
+  transit: ['🚚', 'Transit baaki', 'Handset bhejna hai'],
+  receive: ['📥', 'Receive baaki', 'Handset pahunch gaya? Receive karein'],
+  cacc: ['🧾', 'Close baaki · Account', 'CN + Invoice bharkar close'],
+  ccash: ['💵', 'Close baaki · Cash', 'Receipt dekhkar close'],
+  cex: ['🔄', 'Close baaki · Colour Exchange', 'Dono handset pahunch gaye · close'],
+  market: ['⏳', 'Market ke paas (Transit / Receive)', 'Sirf dekhne ke liye · yaad dila sakte hain']
+};
+function isLate(it, k) { return dsince(it.t) >= LATE && !(k === 'approval' && !isBack()); }
+function openHtml() {
+  var es = data.entries, p = es.filter(pending);
+  var h = backbar('Open SRN') + '<div style="padding:4px 0 0">';
+  h += '<div class="hero2"><div class="hn">' + p.length + '</div><div><b>Open SRN</b><div class="sub">Abhi tak close nahi hui</div></div></div>';
+  h += bkeys().map(function (k) {
+    var l = bitems(k), late = l.filter(function (i) { return isLate(i, k); }).length, m = BKM[k], ro = (k === 'approval' && !isBack()) || k === 'market';
+    return '<div class="bkrow' + (ro ? ' ro' : '') + (late ? ' lt' : '') + '" data-bk="' + k + '"><i>' + m[0] + '</i><div style="flex:1"><b>' + m[1] + '</b><div class="sub">' + m[2] + '</div>' + (late ? '<div class="late">⏰ ' + late + ' atke hue</div>' : '') + '</div><div class="cn2">' + l.length + '</div><div class="arr">›</div></div>';
+  }).join('');
+  return h + '</div>';
+}
+function remind(e, what) {
+  var p = ((data.phones || {})[e.by] || ''); if (p.length === 10) p = '91' + p;
+  var base = p.length >= 11 ? 'https://wa.me/' + p : 'https://wa.me/';
+  var txt = 'Namaste ' + e.by + ' ji, ' + e.srn + ' (' + e.from + (e.type === 'exchange' ? ' ⇄ ' : ' → ') + e.to + ', ' + e.model + ') mein ' + what + ' abhi baaki hai. Kripya aaj hi poora karein.';
+  return '<a class="wa" data-srn="' + esc(e.srn) + '" target="_blank" rel="noopener" href="' + base + '?text=' + encodeURIComponent(txt) + '">📲 ' + esc(e.by) + ' ko yaad dilayein</a>';
+}
+function dest(it, k) { return (k === 'transit' || k === 'receive') ? (it.leg === 2 ? it.e.from : it.e.to) : it.e.from; }
+function skey(it) { return it.e.srn + '|' + it.leg; }
+function bsections(k) {
+  var l = bitems(k);
+  if (k === 'ccash') return [{t: 'Close kar sakte hain', ready: true, items: l.filter(function (i) { return i.e.receipt; })}, {t: 'Receipt ka intezaar', ready: false, items: l.filter(function (i) { return !i.e.receipt; })}];
+  return [{t: '', ready: true, items: l}];
+}
+function canSel(k, ready) { return (k === 'transit' || k === 'receive') ? true : isBack() && ((k === 'approval') || (k === 'ccash' && ready) || k === 'cex'); }
+function cashChips(e) {
+  var s = tsl(e, 1), tt = s === 'delivered' ? ['gr', '🚚 Pahunch gaya'] : s === 'dispatched' ? ['bl', '🚚 Raste mein'] : ['am', '🚚 Transit baaki'];
+  return '<div class="chrow"><span class="pill ' + (e.receipt ? 'gr' : 'am') + '">🧾 Receipt ' + (e.receipt ? '✓' : 'baaki') + '</span><span class="pill ' + tt[0] + '">' + tt[1] + '</span></div>';
+}
+function exLegLine(e, l) {
+  var s = tsl(e, l), c = l === 1 ? e.colour : e.colour2, r = l === 1 ? e.from + ' → ' + e.to : e.to + ' → ' + e.from;
+  var tx = s === 'with_user' ? 'Transit baaki' : 'Transit: ' + esc(tf(e, l, 'tBy')) + ', ' + fmtT(tf(e, l, 'tAt')) + (s === 'delivered' ? ' · Receive: ' + esc(tf(e, l, 'tRecvBy')) + ', ' + fmtT(tf(e, l, 'tDelAt')) : '');
+  return '<div class="van"><b>Kadam ' + l + '/2 · ' + esc(c) + '</b> <span class="sub">' + esc(r) + '</span><div class="sub">' + tx + '</div></div>';
+}
+function bcard(it, k, ready) {
+  var e = it.e, l = it.leg, ex = e.type === 'exchange', d = dsince(it.t), lt = isLate(it, k);
+  var key = skey(it), chk = canSel(k, ready) ? '<span class="cb ' + (sel[key] ? 'on' : '') + '" data-sel="' + esc(key) + '">' + (sel[key] ? '✓' : '') + '</span>' : '';
+  var ttl = esc(e.model) + ((k === 'transit' || k === 'receive') && ex ? ' · Kadam ' + l + '/2 · ' + esc(l === 1 ? e.colour : e.colour2) : '');
+  var h = '<div class="card' + (lt ? ' lt' : '') + (k === 'approval' && !isBack() ? ' ro' : '') + '" data-open="' + esc(e.srn) + '" data-srn="' + esc(e.srn) + '" data-leg="' + l + '">' + typeStrip(e, chk) +
+    '<div class="row" style="align-items:flex-start"><div><div class="n">' + ttl + '</div><div class="sub">' + esc(e.srn) + ' · ' + esc(e.by) + '</div></div><div style="text-align:right">' + (ex ? '' : '<div class="a">' + money(e) + '</div>') +
+    '<div class="sub">' + (lt ? '<span class="late">⏰ ' + d + ' din se atka</span>' : d ? d + ' din' : 'Aaj') + '</div></div></div>';
+  var rl = (k === 'transit' || k === 'receive') && ex ? (l === 1 ? e.from + ' → ' + e.to : e.to + ' → ' + e.from) : null;
+  h += rl ? '<div class="route"><span>' + esc(rl.split(' → ')[0]) + '</span><i>→</i><span>' + esc(rl.split(' → ')[1]) + '</span></div>' : routeHtml(e);
+  if (e.type === 'cash' && k !== 'approval' && k !== 'cacc') h += cashChips(e);
+  if (ex && k === 'cex') h += legs(e).map(function (x) { return exLegLine(e, x); }).join('');
+  if (ex && k === 'market') h += legs(e).map(function (x) { return exLegLine(e, x); }).join('');
+  var b = '';
+  if (k === 'approval') b = isBack() ? '<button class="bt" data-a="rejsheet">❌ Reject</button><button class="bt w" data-a="qapprove">✔ Approve</button>' : '<div class="mute">Backend karega · aapko kuch nahi karna</div>';
+  else if (k === 'receipt') b = '<label class="bt p">📎 Receipt lagayein<input type="file" accept="image/*,application/pdf" data-a="file" hidden></label>';
+  else if (k === 'transit') b = '<button class="bt p" data-a="one" data-kind="transit">🚚 Transit karein</button>';
+  else if (k === 'receive') b = '<button class="bt p" data-a="one" data-kind="receive">✅ Receive karein</button>';
+  else if (k === 'cacc') b = '<div class="cardform"><input data-f="cn" placeholder="Credit Note no. (' + esc(e.from) + ')"><input data-f="invoice" placeholder="Invoice no. (' + esc(e.to) + ')"></div><div class="btn"><button class="bt p" data-a="close">✔ Close karein</button></div>';
+  else if (k === 'ccash') b = ready ? '<div class="btn"><button class="bt" data-a="view">🧾 Receipt dekhein</button><button class="bt p" data-a="close">✔ Close karein</button></div>'
+    : '<div class="btn"><button class="bt" disabled>Close (receipt baaki)</button></div>' + remind(e, 'payment receipt');
+  else if (k === 'cex') b = '<div class="btn"><button class="bt p" data-a="close">✔ Close karein</button></div>';
+  else if (k === 'market') {
+    var what = anyDisp(e) ? 'Receive' : 'Transit';
+    b = '<div class="mute">' + (anyDisp(e) ? '📥 Receive baaki' : '🚚 Transit baaki') + '</div>' + remind(e, what);
+  }
+  return h + (b ? (k === 'cacc' || k === 'ccash' || k === 'cex' ? b : '<div class="btn">' + b + '</div>') : '') + '</div>';
+}
+function bucketHtml() {
+  var m = BKM[bk] || ['', '', ''];
+  return backbar(m[1]) + '<div id="bklist"></div><div id="bulkbar"></div>';
+}
+var BULKL = {transit: 'Transit karein', receive: 'Receive karein', approval: 'Approve karein', ccash: 'Close karein', cex: 'Close karein'};
+function fillBucket() {
+  var secs = bsections(bk), h = '', total = 0;
+  secs.forEach(function (s) {
+    if (!s.items.length) return;
+    total += s.items.length;
+    if (s.t) h += '<div class="sec">' + s.t + ' (' + s.items.length + ')</div>';
+    var g = {}, order = [];
+    s.items.sort(function (a, b) { return new Date(a.t) - new Date(b.t); });
+    s.items.forEach(function (it) { var o = dest(it, bk); if (!g[o]) { g[o] = []; order.push(o); } g[o].push(it); });
+    order.forEach(function (o) {
+      var all = canSel(bk, s.ready), on = all && g[o].every(function (i) { return sel[skey(i)]; });
+      h += '<div class="gh"><b>🏪 ' + esc(o) + '</b><span>' + g[o].length + (all ? ' · <u data-selg="' + esc(o) + '" data-r="' + (s.ready ? 1 : 0) + '">' + (on ? 'Hatayein' : 'Sab chunein') + '</u>' : '') + '</span></div>';
+      h += g[o].map(function (it) { return bcard(it, bk, s.ready); }).join('');
+    });
+  });
+  $('bklist').innerHTML = h || '<div class="card mute" style="text-align:center">🎉 Is mein kuch baaki nahi.</div>';
+  var n = Object.keys(sel).length;
+  $('bulkbar').innerHTML = n && BULKL[bk] ? '<div class="bulk"><span>' + n + ' chune gaye</span><button data-a="bulk">✔ Sabko ' + BULKL[bk] + ' (' + n + ')</button></div>' : '';
+}
+function refill() { if (view === 'bucket') fillBucket(); else if (view === 'srn') fillList(); }
+function selItems() { return Object.keys(sel).map(function (k) { var p = k.split('|'); return {srn: p[0], leg: Number(p[1])}; }); }
+var lastUndo = null;
+function afterMark(kind, r, fail) {
+  lastUndo = r.ok.length ? {kind: kind, items: r.ok} : null;
+  var w = kind === 'transit' ? 'Transit' : 'Receive';
+  load(null, '<b>✅ ' + r.ok.length + ' ' + w + ' ho gaye.</b>' + (r.fail.length ? ' ' + r.fail.length + ' ho nahi paaye (refresh karein).' : '') + (r.ok.length ? ' <b data-undo="1" style="text-decoration:underline;cursor:pointer;margin-left:6px">↩ Wapas karein</b>' : ''));
+}
+
 /* detail */
 function legTitle(e, leg) {
   if (e.type !== 'exchange') return '';
@@ -539,17 +670,19 @@ function legTitle(e, leg) {
 function legBlock(e, leg) {
   var s = tsl(e, leg), mine = data.user.role !== 'market' || e.by === data.user.name, h = legTitle(e, leg);
   var L = function (f) { return tf(e, leg, f); };
-  if (s === 'delivered') h += '<div class="mute">✅ ' + esc(MODE[L('tMode')]) + ' · ' + esc(L('tCarrier')) + (L('tDocket') ? ' · ' + esc(L('tDocket')) : '') + '<br>Receive: ' + esc(L('tRecvBy')) + '</div>' + (L('tLr') ? '<button class="bt" data-a="viewlr">📦 LR / parcel photo</button>' : '');
+  var info = function () { return (L('tCarrier') || L('tDocket') ? esc(MODE[L('tMode')]) + ' · ' + esc(L('tCarrier')) + (L('tDocket') ? ' · ' + esc(L('tDocket')) : '') + '<br>' : '') + 'Transit: ' + esc(L('tBy')) + ', ' + fmtT(L('tAt')); };
+  if (s === 'delivered') h += '<div class="mute">✅ ' + info() + '<br>Receive: ' + esc(L('tRecvBy')) + ', ' + fmtT(L('tDelAt')) + '</div>' + (L('tLr') ? '<button class="bt" data-a="viewlr">📦 LR / parcel photo</button>' : '');
+  else if (e.status !== 'open') h += '<div class="mute">Approval ke baad Transit hoga.</div>';
+  else if (leg === 2 && tsl(e, 1) !== 'delivered') h += '<div class="mute">🔒 Pehle Kadam 1 ka Transit + Receive poora hone dein.</div>';
   else if (!mine) h += '<div class="mute">Ye entry ' + esc(e.by) + ' ki hai.</div>';
-  else if (s === 'with_user') h += '<div class="mute">Handset abhi ' + esc(e.by) + ' ke paas hai. Bhejne par darj karein:</div>' +
-    '<select data-f="mode"><option value="courier">Courier</option><option value="transport">Transport</option><option value="bus">Bus parcel</option><option value="hand">Haath se (aadmi ke saath)</option></select>' +
-    '<input data-f="carrier" placeholder="Courier / transport ka naam, ya le jaane wale ka naam">' +
-    '<input data-f="docket" placeholder="Docket / LR number (haath se ho to khali)">' +
-    '<button class="bt p" data-a="dispatch">🚚 Handset bhej diya</button>';
+  else if (s === 'with_user') h += '<div class="mute">Handset abhi ' + esc(e.by) + ' ke paas hai.</div>' +
+    '<details class="opt"><summary>Courier / docket likhein (zaroori nahi)</summary><select data-f="mode"><option value="courier">Courier</option><option value="transport">Transport</option><option value="bus">Bus parcel</option><option value="hand">Haath se (aadmi ke saath)</option></select>' +
+    '<input data-f="carrier" placeholder="Courier / transport / le jaane wale ka naam"><input data-f="docket" placeholder="Docket / LR number"></details>' +
+    '<button class="bt p" data-a="dispatch">🚚 Transit karein</button>';
   else {
-    h += '<div class="mute">🚚 ' + esc(MODE[L('tMode')]) + ' · ' + esc(L('tCarrier')) + (L('tDocket') ? ' · ' + esc(L('tDocket')) : '') + '<br>Bheja: ' + esc(L('tBy')) + ', ' + new Date(L('tAt')).toLocaleDateString('en-IN') + '</div>';
+    h += '<div class="mute">🚚 ' + info() + '</div>';
     h += L('tLr') ? '<button class="bt" data-a="viewlr">📦 LR / parcel photo</button>' : '<div class="mute">📎 LR / parcel ki photo (zaroori nahi)</div><input type="file" accept="image/*,application/pdf" data-a="filelr">';
-    h += '<input data-f="receivedBy" placeholder="Samne wale ne kisne receive kiya (naam)"><button class="bt p" data-a="deliver">✅ Pahunch gaya</button>';
+    h += '<button class="bt p" data-a="deliver">✅ Receive karein</button>';
   }
   return '<div class="leg" data-leg="' + leg + '">' + h + '</div>';
 }
@@ -571,13 +704,15 @@ function statusActions(e) {
   if (e.receipt) h += '<button class="bt" data-a="view" style="width:100%">🧾 Receipt dekhein</button>';
   if (back && e.status === 'new') h += '<input class="in" data-f="reason" placeholder="Reject ka kaaran (reject ke liye)" style="margin:8px 0"><div class="btn"><button class="bt w" data-a="approve">✔ Approve</button><button class="bt" data-a="reject">❌ Reject</button></div>';
   if (e.status === 'open') {
-    if (e.type === 'account') {
-      if (back) h += '<div class="cardform"><input data-f="cn" placeholder="Credit Note no. (' + esc(e.from) + ')"><input data-f="invoice" placeholder="Invoice no. (' + esc(e.to) + ')"></div><button class="bt p" data-a="close" style="width:100%">DMS ho gaya · Close</button>';
-    } else if (e.type === 'exchange') {
-      if (back) h += '<button class="bt p" data-a="close" style="width:100%">DMS mein exchange ho gaya · Close</button>';
-    } else {
-      if (role !== 'backend') h += '<div class="mute" style="margin-top:8px">📎 Payment receipt (photo / PDF)</div><div class="leg"><input type="file" accept="image/*,application/pdf" data-a="file"></div>';
-      if (back && e.receipt) h += '<button class="bt p" data-a="close" style="width:100%;margin-top:8px">Receipt sahi hai · Close</button>';
+    var done = allDel(e), adm = role === 'admin';
+    if (e.type === 'cash' && role !== 'backend') h += '<div class="mute" style="margin-top:8px">📎 Payment receipt (photo / PDF) ' + (e.receipt ? '· lag chuki hai, naya dalne se badal jayegi' : '') + '</div><div class="leg"><input type="file" accept="image/*,application/pdf" data-a="file"></div>';
+    if (back && !done) h += '<div class="mute" style="margin-top:8px">⏳ Transit / Receive baaki hai. Uske baad hi Close hoga.</div>';
+    if (back && (done || adm)) {
+      var force = done ? '' : '<input type="hidden" data-f="force" value="1">';
+      if (e.type === 'account') h += force + '<div class="cardform"><input data-f="cn" placeholder="Credit Note no. (' + esc(e.from) + ')"><input data-f="invoice" placeholder="Invoice no. (' + esc(e.to) + ')"></div><button class="bt p" data-a="close" style="width:100%">DMS ho gaya · Close' + (done ? '' : ' (admin)') + '</button>';
+      else if (e.type === 'exchange') h += force + '<button class="bt p" data-a="close" style="width:100%">Exchange ho gaya · Close' + (done ? '' : ' (admin)') + '</button>';
+      else if (e.receipt) h += force + '<button class="bt p" data-a="close" style="width:100%;margin-top:8px">Receipt sahi hai · Close' + (done ? '' : ' (admin)') + '</button>';
+      else h += '<div class="mute" style="margin-top:8px">Receipt aane ke baad Close hoga.</div>';
     }
   }
   return h;
@@ -748,21 +883,22 @@ function filterSheet() {
 /* ---------- render / navigation ---------- */
 function render() {
   if (!data) return;
-  var h = {home: homeHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, transit: transitHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
+  var h = {home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
   $('screen').innerHTML = h;
   if (view === 'srn') fillList();
+  if (view === 'bucket') fillBucket();
   if (view === 'hisaab') fillH();
-  var nv = {home: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'srn', transit: 'transit', profile: 'profile', report: 'profile', activity: 'profile'}[view];
-  $('nav').innerHTML = [['home', '🏠', 'Home'], ['srn', '📦', 'SRN'], ['transit', '🚚', 'Transit'], ['profile', '👤', 'Profile']].map(function (n) { return '<div class="' + (n[0] === nv ? 'on' : '') + '" data-go="' + n[0] + '" data-nav="1"><i>' + n[1] + '</i>' + n[2] + '</div>'; }).join('');
-  $('fab').hidden = !(view === 'srn' && data.user.role !== 'backend');
+  var nv = {home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'srn', profile: 'profile', report: 'profile', activity: 'profile'}[view];
+  $('nav').innerHTML = [['home', '🏠', 'Home'], ['srn', '📦', 'Sab SRN'], ['profile', '👤', 'Profile']].map(function (n) { return '<div class="' + (n[0] === nv ? 'on' : '') + '" data-go="' + n[0] + '" data-nav="1"><i>' + n[1] + '</i>' + n[2] + '</div>'; }).join('');
+  $('fab').hidden = !((view === 'srn' || view === 'home' || view === 'open') && data.user.role !== 'backend');
 }
 function go(v, el) {
   if (v === 'filter') return filterSheet();
-  if (v === 'back') v = backTo || 'srn';
+  if (v === 'back') { v = backTo || 'srn'; if (v === 'bucket') backTo = 'open'; else if (v === 'open') backTo = 'home'; }
   var st = el && el.getAttribute('data-state'), nav = el && el.getAttribute('data-nav');
   if (v === 'srn') { if (st) tab = st; if (nav) q = ''; }
-  if (v === 'transit' && nav) q = '';
-  if (['form', 'hisaab', 'report', 'activity'].indexOf(v) > -1 && ['home', 'srn', 'transit', 'profile'].indexOf(view) > -1) backTo = view;
+  if (v === 'open') backTo = 'home';
+  if (['form', 'hisaab', 'report', 'activity'].indexOf(v) > -1 && ['home', 'srn', 'open', 'bucket', 'profile'].indexOf(view) > -1) backTo = view;
   view = v; sel = {}; say('');
   if (v === 'form') formType = 'cash';
   if (v === 'activity') { actv.res = null; render(); loadAct(); }
@@ -798,6 +934,11 @@ $('login').onsubmit = function (ev) {
 };
 $('nav').onclick = function (ev) { var el = ev.target.closest('[data-go]'); if (el) go(el.getAttribute('data-go'), el); };
 $('fab').onclick = function () { go('form'); };
+$('toast').onclick = function (ev) {
+  var t = ev.target, el;
+  if (t.closest('[data-undo]') && lastUndo) { var u2 = lastUndo; lastUndo = null; $('toast').hidden = true; return call('undoMany', [token, u2.kind, u2.items], function (r) { load(null, '<b>↩ ' + r.ok.length + ' wapas ho gaye.</b>' + (r.fail.length ? ' ' + r.fail.length + ' wapas nahi ho paaye (3 minute se zyada ho gaye).' : '')); }); }
+  if ((el = t.closest('[data-gd]'))) { $('toast').hidden = true; openDetail(el.getAttribute('data-gd')); }
+};
 $('overlay').onclick = function (ev) { if (ev.target === $('overlay')) $('overlay').hidden = true; };
 document.addEventListener('click', function (ev) { if (!ev.target.closest('.ac')) document.querySelectorAll('.dd').forEach(function (d) { d.hidden = true; }); });
 
@@ -813,8 +954,17 @@ function doClick(ev) {
   var pick = t.closest('[data-pick]');
   if (pick) { var inp = pick.closest('.ac').querySelector('input'); inp.value = pick.getAttribute('data-pick'); inp.classList.remove('bad'); pick.parentNode.hidden = true; return; }
   if ((el = t.closest('[data-sel]'))) {
-    var s = el.getAttribute('data-sel'); if (sel[s]) delete sel[s]; else sel[s] = 1; fillList(); return;
+    var s = el.getAttribute('data-sel'); if (sel[s]) delete sel[s]; else sel[s] = 1; refill(); return;
   }
+  if ((el = t.closest('[data-selg]'))) {
+    var og = el.getAttribute('data-selg'), rd = el.getAttribute('data-r') === '1', its = [];
+    bsections(bk).forEach(function (sc) { if (sc.ready === rd) sc.items.forEach(function (i) { if (dest(i, bk) === og) its.push(i); }); });
+    var allOn = its.every(function (i) { return sel[skey(i)]; });
+    its.forEach(function (i) { if (allOn) delete sel[skey(i)]; else sel[skey(i)] = 1; });
+    return refill();
+  }
+  if ((el = t.closest('a.wa[data-srn]'))) { noteWa(el.getAttribute('data-srn'), 'yaad dilaya'); return; }
+  if ((el = t.closest('[data-bk]'))) { bk = el.getAttribute('data-bk'); backTo = view === 'home' ? 'home' : 'open'; view = 'bucket'; sel = {}; render(); return window.scrollTo(0, 0); }
   el = t.closest('[data-a]');
   if (el && el.tagName !== 'INPUT') return doAct(el);
   if (t.closest('input,select,textarea,label')) return;
@@ -896,6 +1046,27 @@ function doAct(btn) {
     filtered().filter(function (e) { return e.status === 'new' && hit(e, s); }).forEach(function (e) { sel[e.srn] = 1; });
     return fillList();
   }
+  if (a === 'bulk') {
+    var its = selItems();
+    if (bk === 'transit' || bk === 'receive') return call('markMany', [token, bk, its], function (r) { afterMark(bk, r); });
+    var act2 = bk === 'approval' ? 'approve' : 'close';
+    return call('actMany', [token, its.map(function (i) { return i.srn; }), act2], function (r) {
+      load(null, '<b>✅ ' + r.ok.length + ' SRN ' + (act2 === 'approve' ? 'approve' : 'close') + ' ho gayi.</b>' + (r.fail.length ? ' ' + r.fail.length + ' nahi ho paayi (refresh karein).' : ''));
+    });
+  }
+  if (a === 'one') {
+    var bx = btn.closest('[data-srn]'), kd = btn.getAttribute('data-kind');
+    return call('markMany', [token, kd, [{srn: bx.getAttribute('data-srn'), leg: Number(bx.getAttribute('data-leg'))}]], function (r) { afterMark(kd, r); });
+  }
+  if (a === 'rejsheet') {
+    var rs = btn.closest('[data-srn]').getAttribute('data-srn');
+    return overlay('<div class="row"><b>' + esc(rs) + ' reject karein</b><button class="ic2" data-a="closeov">✕</button></div><input class="in" id="rjr" placeholder="Reject ka kaaran (zaroori)" style="margin-top:12px"><button class="big" data-a="dorej" data-srn="' + esc(rs) + '">❌ Reject karein</button>');
+  }
+  if (a === 'dorej') {
+    var rsn = btn.getAttribute('data-srn'), rtxt = $('rjr').value;
+    if (!rtxt.trim()) return say('Reject ka kaaran likhein.');
+    return call('act', [token, rsn, 'reject', {reason: rtxt}], function () { $('overlay').hidden = true; load(null, rsn + ' reject ho gayi.'); });
+  }
   if (a === 'bulkapprove') {
     var l = Object.keys(sel);
     return call('actMany', [token, l, 'approve'], function (r) {
@@ -903,7 +1074,7 @@ function doAct(btn) {
       load(null, t);
     });
   }
-  if (a === 'qapprove') { var sq = btn.getAttribute('data-srn'); return call('act', [token, sq, 'approve', {}], function () { load(sq, sq + ' approve ho gayi. Ab retailer ko message bhejein.', true); }); }
+  if (a === 'qapprove') { var sq = btn.getAttribute('data-srn') || btn.closest('[data-srn]').getAttribute('data-srn'); return call('act', [token, sq, 'approve', {}], function () { load(null, '<b>✅ ' + sq + ' approve ho gayi.</b> <b data-gd="' + esc(sq) + '" style="text-decoration:underline;cursor:pointer">📤 WhatsApp bhejein</b>'); }); }
   if (a === 'csv') return exportCsv();
   if (a === 'pdf') { try { window.print(); } catch (x) { say('Print is phone mein nahi khula. Excel button use karein.'); } return; }
   if (a === 'repwa') { noteWa('', 'report'); window.open('https://wa.me/?text=' + encodeURIComponent(repText()), '_blank'); return; }
@@ -930,7 +1101,7 @@ function doAct(btn) {
   }
   if (a === 'dispatch' || a === 'deliver') { g.leg = legBox.getAttribute('data-leg'); return call(a, [token, srn, g], function () { load(srn, a === 'dispatch' ? 'Dispatch darj ho gaya.' : 'Pahunchna darj ho gaya.'); }); }
   if (a === 'approve' || a === 'reject' || a === 'close') {
-    return call('act', [token, srn, a, g], function () { load(srn, a === 'close' ? srn + ' close ho gayi. Ab retailer ko message bhejein.' : a === 'approve' ? srn + ' approve ho gayi. Ab retailer ko message bhejein.' : srn + ' reject ho gayi.'); });
+    return call('act', [token, srn, a, g], function () { load(null, a === 'close' ? '<b>✅ ' + srn + ' close ho gayi.</b> <b data-gd="' + esc(srn) + '" style="text-decoration:underline;cursor:pointer">📤 WhatsApp bhejein</b>' : a === 'approve' ? srn + ' approve ho gayi.' : srn + ' reject ho gayi.'); });
   }
 }
 pinDraw();
