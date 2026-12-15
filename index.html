@@ -1144,6 +1144,29 @@ function doAct(btn) {
     return call('act', [token, srn, a, g], function () { load(null, a === 'close' ? '<b>✅ ' + srn + ' close ho gayi.</b> <b data-gd="' + esc(srn) + '" style="text-decoration:underline;cursor:pointer">📤 WhatsApp bhejein</b>' : a === 'approve' ? srn + ' approve ho gayi.' : srn + ' reject ho gayi.'); });
   }
 }
+/* ---------- Auto update: har 15 second mein halka check ---------- */
+var SYNC_MS = 15000, syncing = false;
+function typing() {
+  var a = document.activeElement;
+  return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'file' && a.type !== 'hidden';
+}
+function autoSync() {
+  if (!token || !data || syncing || document.hidden || !$('overlay').hidden || view === 'form' || typing()) return;
+  syncing = true;
+  var done = function () { syncing = false; };
+  var fail = function (er) { done(); if (er && /LOGIN$/.test(er.message || '')) { out(); say('Dobara login karein.'); } };
+  google.script.run.withFailureHandler(fail).withSuccessHandler(function (v) {
+    if (v === data.ver) return done();
+    google.script.run.withFailureHandler(fail).withSuccessHandler(function (d) {
+      done();
+      if (!token || typing() || !$('overlay').hidden || view === 'form') return;
+      var keep = {}; Object.keys(sel).forEach(function (k) { if (d.entries.some(function (e) { return e.srn === k.split('|')[0]; })) keep[k] = 1; });
+      data = d; sel = keep; render();
+    }).getData(token);
+  }).ver(token);
+}
+setInterval(autoSync, SYNC_MS);
+document.addEventListener('visibilitychange', function () { if (!document.hidden) autoSync(); });
 pinDraw();
 // Refresh / dobara kholne par login bana rahe (session 6 ghante chalta hai)
 function restore() {
