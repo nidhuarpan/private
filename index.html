@@ -264,12 +264,13 @@ function transitStrip(e) {
   if (e.status === 'rejected') return '';
   return legs(e).map(function (l) {
     var s = tsl(e, l), p = e.type === 'exchange' ? 'H' + l + ': ' : '';
-    if (s === 'dispatched') return '<div class="van">🚚 <b>' + p + 'Raste mein · ' + esc(tf(e, l, 'tCarrier')) + '</b>' + (tf(e, l, 'tDocket') ? ' · ' + esc(tf(e, l, 'tDocket')) : '') +
-      '<div class="sub">Bheja: ' + esc(tf(e, l, 'tBy')) + ' · ' + ago(tf(e, l, 'tAt')) + ' · ' + esc(MODE[tf(e, l, 'tMode')]) + '</div></div>';
-    if (s === 'delivered') return '<div class="van" style="background:#ecfdf5">✅ <b>' + p + 'Pahunch gaya</b> · ' + esc(tf(e, l, 'tRecvBy')) + '</div>';
+    if (s === 'dispatched') return '<div class="van">🚚 <b>' + p + 'Raste mein</b> · ' + esc(tdesc(e, l)) +
+      '<div class="sub">Bheja: ' + esc(tf(e, l, 'tBy')) + ' · ' + ago(tf(e, l, 'tAt')) + '</div></div>';
+    if (s === 'delivered') return '<div class="van" style="background:#ecfdf5">✅ <b>' + p + 'Pahunch gaya</b> · ' + esc(tf(e, l, 'tRecvBy')) + (tf(e, l, 'rNote') ? ' · ' + esc(tf(e, l, 'rNote')) : '') + '</div>';
     return '<div class="van" style="background:#f3f4f8">📦 ' + p + 'Handset abhi ' + esc(e.by) + ' ke paas</div>';
   }).join('');
 }
+function tdesc(e, l) { var m = tf(e, l, 'tMode'), car = tf(e, l, 'tCarrier'), d = tf(e, l, 'tDocket'); return (MODE[m] ? MODE[m] + (car || d ? ' · ' : '') : '') + car + (d ? ' · ' + d : ''); }
 function ago(iso) { var d = Math.floor((Date.now() - new Date(iso)) / 864e5); return d <= 0 ? 'aaj' : d + ' din pehle'; }
 function typeStrip(e, extra) { return '<div class="th ' + TM[e.type][0] + '"><span>' + TM[e.type][1] + '</span>' + (extra || '') + '</div>'; }
 function routeHtml(e) { var ex = e.type === 'exchange'; return '<div class="route"><span>' + esc(e.from) + '</span><i>' + (ex ? '⇄' : '→') + '</i><span>' + esc(e.to) + '</span></div>'; }
@@ -600,7 +601,7 @@ function cashChips(e) {
 }
 function exLegLine(e, l) {
   var s = tsl(e, l), c = l === 1 ? e.colour : e.colour2, r = l === 1 ? e.from + ' → ' + e.to : e.to + ' → ' + e.from;
-  var tx = s === 'with_user' ? 'Transit baaki' : 'Transit: ' + esc(tf(e, l, 'tBy')) + ', ' + fmtT(tf(e, l, 'tAt')) + (s === 'delivered' ? ' · Receive: ' + esc(tf(e, l, 'tRecvBy')) + ', ' + fmtT(tf(e, l, 'tDelAt')) : '');
+  var tx = s === 'with_user' ? 'Transit baaki' : 'Transit: ' + esc(tf(e, l, 'tBy')) + ', ' + fmtT(tf(e, l, 'tAt')) + ' · ' + esc(tdesc(e, l)) + (s === 'delivered' ? ' · Receive: ' + esc(tf(e, l, 'tRecvBy')) + ', ' + fmtT(tf(e, l, 'tDelAt')) + (tf(e, l, 'rNote') ? ' · ' + esc(tf(e, l, 'rNote')) : '') : '');
   return '<div class="van"><b>Kadam ' + l + '/2 · ' + esc(c) + '</b> <span class="sub">' + esc(r) + '</span><div class="sub">' + tx + '</div></div>';
 }
 function bcard(it, k, ready) {
@@ -656,7 +657,18 @@ function fillBucket() {
 }
 function refill() { if (view === 'bucket') fillBucket(); else if (view === 'srn') fillList(); }
 function selItems() { return Object.keys(sel).map(function (k) { var p = k.split('|'); return {srn: p[0], leg: Number(p[1])}; }); }
-var lastUndo = null;
+var lastUndo = null, pendingMark = null;
+function noteSheet(kind, items) {
+  pendingMark = {kind: kind, items: items};
+  var tr = kind === 'transit', one = items.length === 1 ? find(items[0].srn) : null;
+  overlay('<div class="row"><b>' + (tr ? 'Transit karein' : 'Receive karein') + (one ? ' · ' + esc(one.srn) : ' · ' + items.length + ' SRN') + '</b><button class="ic2" data-a="closeov">✕</button></div>' +
+    (one ? '<div class="sub" style="margin-top:4px">' + esc(one.model) + ' · ' + esc(one.from) + (one.type === 'exchange' ? ' ⇄ ' : ' → ') + esc(one.to) + '</div>' : '<div class="sub" style="margin-top:4px">Ye text sabhi chune hue SRN par lagega.</div>') +
+    (tr ? '' : '<div class="sub" style="margin-top:6px">Receive karne wale: <b>' + esc(data.user.name) + '</b></div>') +
+    '<input class="in" id="ntx" maxlength="200" placeholder="' + (tr ? 'Kaise bheja? Jaise DTDC 78123 ya Gupta ji haath se' : 'Receive ka note, jaise: box sealed tha') + '" style="margin-top:12px">' +
+    '<div class="late" id="nte" hidden style="margin-top:6px;font-size:13px">' + (tr ? 'Ye likhna zaroori hai.' : 'Note likhna zaroori hai.') + '</div>' +
+    '<button class="big" data-a="sheetgo">' + (tr ? '🚚 Transit karein' : '✅ Receive karein') + '</button>');
+  setTimeout(function () { var x = $('ntx'); if (x) x.focus(); }, 50);
+}
 function afterMark(kind, r, fail) {
   lastUndo = r.ok.length ? {kind: kind, items: r.ok} : null;
   var w = kind === 'transit' ? 'Transit' : 'Receive';
@@ -671,19 +683,18 @@ function legTitle(e, leg) {
 function legBlock(e, leg) {
   var s = tsl(e, leg), mine = data.user.role === 'admin' || (data.user.role === 'market' && e.by === data.user.name), h = legTitle(e, leg);
   var L = function (f) { return tf(e, leg, f); };
-  var info = function () { return (L('tCarrier') || L('tDocket') ? esc(MODE[L('tMode')]) + ' · ' + esc(L('tCarrier')) + (L('tDocket') ? ' · ' + esc(L('tDocket')) : '') + '<br>' : '') + 'Transit: ' + esc(L('tBy')) + ', ' + fmtT(L('tAt')); };
-  if (s === 'delivered') h += '<div class="mute">✅ ' + info() + '<br>Receive: ' + esc(L('tRecvBy')) + ', ' + fmtT(L('tDelAt')) + '</div>' + (L('tLr') ? '<button class="bt" data-a="viewlr">📦 LR / parcel photo</button>' : '');
+  var info = function () { return (tdesc(e, leg) ? esc(tdesc(e, leg)) + '<br>' : '') + 'Transit: ' + esc(L('tBy')) + ', ' + fmtT(L('tAt')); };
+  if (s === 'delivered') h += '<div class="mute">✅ ' + info() + '<br>Receive: ' + esc(L('tRecvBy')) + ', ' + fmtT(L('tDelAt')) + (L('rNote') ? ' · ' + esc(L('rNote')) : '') + '</div>' + (L('tLr') ? '<button class="bt" data-a="viewlr">📦 LR / parcel photo</button>' : '');
   else if (e.status !== 'open' && e.status !== 'new') h += '<div class="mute">Transit nahi ho sakta.</div>';
   else if (leg === 2 && tsl(e, 1) !== 'delivered') h += '<div class="mute">🔒 Pehle Kadam 1 ka Transit + Receive poora hone dein.</div>';
   else if (!mine) h += '<div class="mute">' + (data.user.role === 'backend' ? 'Transit / Receive ' : 'Ye entry ') + esc(data.user.role === 'backend' ? e.by + ' karega.' : e.by + ' ki hai.') + '</div>';
   else if (s === 'with_user') h += '<div class="mute">Handset abhi ' + esc(e.by) + ' ke paas hai.</div>' +
-    '<details class="opt"><summary>Courier / docket likhein (zaroori nahi)</summary><select data-f="mode"><option value="courier">Courier</option><option value="transport">Transport</option><option value="bus">Bus parcel</option><option value="hand">Haath se (aadmi ke saath)</option></select>' +
-    '<input data-f="carrier" placeholder="Courier / transport / le jaane wale ka naam"><input data-f="docket" placeholder="Docket / LR number"></details>' +
+    '<input data-f="carrier" placeholder="Kaise bheja? Jaise DTDC 78123 ya Gupta ji haath se">' +
     '<button class="bt p" data-a="dispatch">🚚 Transit karein</button>';
   else {
     h += '<div class="mute">🚚 ' + info() + '</div>';
     h += L('tLr') ? '<button class="bt" data-a="viewlr">📦 LR / parcel photo</button>' : '<div class="mute">📎 LR / parcel ki photo (zaroori nahi)</div><input type="file" accept="image/*,application/pdf" data-a="filelr">';
-    h += '<button class="bt p" data-a="deliver">✅ Receive karein</button>';
+    h += '<input data-f="note" placeholder="Receive ka note (zaroori)"><button class="bt p" data-a="deliver">✅ Receive karein</button>';
   }
   return '<div class="leg" data-leg="' + leg + '">' + h + '</div>';
 }
@@ -725,8 +736,8 @@ function timeline(e) {
   if (e.approvedAt) ev.push({t: e.approvedAt, c: '', x: 'Approve — ' + esc(e.approvedBy), s: ''});
   legs(e).forEach(function (l) {
     var p = e.type === 'exchange' ? 'H' + l + ' ' : '';
-    if (tf(e, l, 'tAt')) ev.push({t: tf(e, l, 'tAt'), c: '', x: p + 'Dispatch — ' + esc(tf(e, l, 'tCarrier')) + (tf(e, l, 'tDocket') ? ' ' + esc(tf(e, l, 'tDocket')) : ''), s: 'Bheja: ' + esc(tf(e, l, 'tBy'))});
-    if (tf(e, l, 'tDelAt')) ev.push({t: tf(e, l, 'tDelAt'), c: '', x: p + 'Pahunch gaya — ' + esc(tf(e, l, 'tRecvBy')), s: ''});
+    if (tf(e, l, 'tAt')) ev.push({t: tf(e, l, 'tAt'), c: '', x: p + 'Transit — ' + esc(tdesc(e, l)), s: 'Bheja: ' + esc(tf(e, l, 'tBy'))});
+    if (tf(e, l, 'tDelAt')) ev.push({t: tf(e, l, 'tDelAt'), c: '', x: p + 'Receive — ' + esc(tf(e, l, 'tRecvBy')), s: esc(tf(e, l, 'rNote'))});
   });
   if (e.status === 'rejected' && e.closedAt) ev.push({t: e.closedAt, c: 'bad', x: 'Reject — ' + esc(e.closedBy), s: esc(e.reason)});
   if (e.status === 'closed' && e.closedAt) ev.push({t: e.closedAt, c: '', x: 'Close — ' + esc(e.closedBy), s: ''});
@@ -1065,7 +1076,7 @@ function doAct(btn) {
   }
   if (a === 'bulk') {
     var its = selItems();
-    if (bk === 'transit' || bk === 'receive') return call('markMany', [token, bk, its], function (r) { afterMark(bk, r); });
+    if (bk === 'transit' || bk === 'receive') return noteSheet(bk, its);
     var act2 = bk === 'approval' ? 'approve' : 'close';
     return call('actMany', [token, its.map(function (i) { return i.srn; }), act2], function (r) {
       load(null, '<b>✅ ' + r.ok.length + ' SRN ' + (act2 === 'approve' ? 'approve' : 'close') + ' ho gayi.</b>' + (r.fail.length ? ' ' + r.fail.length + ' nahi ho paayi (refresh karein).' : ''));
@@ -1073,7 +1084,13 @@ function doAct(btn) {
   }
   if (a === 'one') {
     var bx = btn.closest('[data-srn]'), kd = btn.getAttribute('data-kind');
-    return call('markMany', [token, kd, [{srn: bx.getAttribute('data-srn'), leg: Number(bx.getAttribute('data-leg'))}]], function (r) { afterMark(kd, r); });
+    return noteSheet(kd, [{srn: bx.getAttribute('data-srn'), leg: Number(bx.getAttribute('data-leg'))}]);
+  }
+  if (a === 'sheetgo') {
+    var nt = $('ntx').value.trim();
+    if (!nt) { $('nte').hidden = false; return; }
+    var pk = pendingMark; pendingMark = null;
+    return call('markMany', [token, pk.kind, pk.items, nt], function (r) { $('overlay').hidden = true; afterMark(pk.kind, r); });
   }
   if (a === 'rejsheet') {
     var rs = btn.closest('[data-srn]').getAttribute('data-srn');
@@ -1120,6 +1137,8 @@ function doAct(btn) {
     var er3 = checkEntry(g); if (er3) return say(er3);
     return call('editEntry', [token, srn, g], function () { load(srn, '<b>✅ ' + srn + ' theek ho gayi.</b>'); });
   }
+  if (a === 'dispatch' && !String(g.carrier || '').trim()) return say('Kaise bheja, ye zaroor likhein.');
+  if (a === 'deliver' && !String(g.note || '').trim()) return say('Receive ka note zaroor likhein.');
   if (a === 'dispatch' || a === 'deliver') { g.leg = legBox.getAttribute('data-leg'); return call(a, [token, srn, g], function () { load(srn, a === 'dispatch' ? 'Dispatch darj ho gaya.' : 'Pahunchna darj ho gaya.'); }); }
   if (a === 'approve' || a === 'reject' || a === 'close') {
     return call('act', [token, srn, a, g], function () { load(null, a === 'close' ? '<b>✅ ' + srn + ' close ho gayi.</b> <b data-gd="' + esc(srn) + '" style="text-decoration:underline;cursor:pointer">📤 WhatsApp bhejein</b>' : a === 'approve' ? srn + ' approve ho gayi.' : srn + ' reject ho gayi.'); });
