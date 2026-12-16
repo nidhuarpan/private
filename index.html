@@ -179,7 +179,7 @@ details.opt{margin:8px 0;font-size:13px;color:var(--mute)}details.opt summary{cu
 @media print{#nav,#fab,.top2 .ic2,.ex,#toast,#msg{display:none!important}body{background:#fff}}
 .upd{margin:6px 0 8px;background:#eef2ff;border-radius:10px;padding:7px 11px;font-size:12px;color:#3730a3}.upd b{display:block;font-size:12.5px}
 .dy{display:inline-block;min-width:68px;text-align:center;border-radius:999px;padding:4px 9px;font-weight:700;font-size:12.5px;white-space:nowrap}
-.dy.g{background:#dcfce7;color:#166534}.dy.a{background:#fef3c7;color:#92400e}.dy.r{background:#fee2e2;color:#991b1b}.dy.n{background:#e5e7eb;color:#374151}
+.dy.g{background:#dcfce7;color:#166534}.dy.a{background:#fef3c7;color:#92400e}.dy.r{background:#fee2e2;color:#991b1b}.dy.n{background:#e5e7eb;color:#374151}.dy.z{background:#dc2626;color:#fff}
 .mrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #eef0f4;font-size:14px}.mrow .mn{flex:1;font-weight:600}.mrow .mq{color:#374151;font-size:12.5px;font-weight:600;white-space:nowrap}
 .rc table.mt td:first-child{width:auto;color:#14233b;font-weight:700}
 </style>
@@ -1641,7 +1641,7 @@ function updTill(m, sub) {
   return d ? '<div class="upd"><b>This report is updated till: ' + esc(d) + '</b>' + (sub ? esc(sub) : '') + '</div>' : '';
 }
 function ddc(d) { return d == null ? 'n' : d > 30 ? 'r' : d > 15 ? 'a' : 'g'; }
-function ddp(d) { return '<span class="dy ' + ddc(d) + '">' + (d == null ? 'Bikri nahi' : d + ' din') + '</span>'; }
+function ddp(d, z) { if (z) return '<span class="dy z">0 din</span>'; return '<span class="dy ' + ddc(d) + '">' + (d == null ? 'Bikri nahi' : d + ' din') + '</span>'; }
 function fdate(s) { var m = String(s || '').match(/(\d{4})-(\d{2})-(\d{2})/); return m ? +m[3] + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m[2] - 1] + ' ' + m[1] : ''; }
 function loadStk(silent) {
   google.script.run
@@ -1699,7 +1699,8 @@ function stkRows() {
 function stkModels(rows) {
   var m = {};
   rows.forEach(function (r) { r.ms.forEach(function (x) {
-    var g = m[x.n] = m[x.n] || {n: x.n, p: 0, o: 0, o30: 0, w: 0, wp: 0};
+    var g = m[x.n] = m[x.n] || {n: x.n, p: 0, o: 0, o30: 0, w: 0, wp: 0, z: 0};
+    if (x.z) { g.z = (g.z || 0) + 1; return; }
     g.p += x.p; g.o++; if (x.d != null) { g.w += x.p * x.d; g.wp += x.p; if (x.d > 30) g.o30++; }
   }); });
   return Object.keys(m).map(function (k) { var g = m[k]; g.d = g.wp ? Math.round(g.w / g.wp) : null; return g; })
@@ -1707,8 +1708,8 @@ function stkModels(rows) {
 }
 function stkCard(r) {
   var who = [r.fos ? 'FOS: ' + esc(r.fos) : '', r.tl ? 'TL: ' + esc(r.tl) : ''].filter(Boolean).join(' · ') || '<span class="late">TL / FOS tay nahi</span>';
-  return '<div class="card"><div class="row"><div style="flex:1"><div class="n">' + esc(r.n) + '</div><div class="sub">' + who + ' · ' + r.t + ' pcs</div></div>' + ddp(r.mx > 0 ? r.mx : null) + '</div>' +
-    '<div style="margin-top:8px">' + r.ms.map(function (x) { return '<div class="mrow"><div class="mn">' + esc(x.n) + '</div><div class="mq">' + x.p + ' pcs</div>' + ddp(x.d) + '</div>'; }).join('') + '</div>' +
+  return '<div class="card"><div class="row"><div style="flex:1"><div class="n">' + esc(r.n) + '</div><div class="sub">' + who + ' · ' + r.t + ' pcs</div></div>' + (r.t === 0 ? ddp(0, 1) : ddp(r.mx > 0 ? r.mx : null)) + '</div>' +
+    '<div style="margin-top:8px">' + r.ms.map(function (x) { return '<div class="mrow"><div class="mn">' + esc(x.n) + '</div><div class="mq">' + x.p + ' pcs</div>' + ddp(x.d, x.z) + '</div>'; }).join('') + '</div>' +
     '<div class="rbt">' + callBtn(r.m) + '<button class="rb g" data-kwa="' + esc(r.n) + '">WhatsApp</button>' + noteBtn(r.n, r.m) + '</div></div>';
 }
 function fillStk() {
@@ -1725,7 +1726,7 @@ function fillStk() {
   }
   if (K.tab === 'mod') {
     box.innerHTML = stkModels(rows).map(function (g) {
-      return '<div class="led" data-kmod="' + esc(g.n) + '"><div class="row"><div style="flex:1"><b>' + esc(g.n) + '</b><div class="sub">' + g.p + ' pcs · ' + g.o + ' outlet' + (g.o30 ? ' · <span class="late">' + g.o30 + ' me 30 din se upar</span>' : '') + '</div></div>' + ddp(g.d) + '<span class="arr" style="margin-left:6px">›</span></div></div>';
+      return '<div class="led" data-kmod="' + esc(g.n) + '"><div class="row"><div style="flex:1"><b>' + esc(g.n) + '</b><div class="sub">' + g.p + ' pcs · ' + g.o + ' outlet' + (g.o30 ? ' · <span class="late">' + g.o30 + ' me 30 din se upar</span>' : '') + (g.z ? ' · <span class="late">' + g.z + ' pe khatam</span>' : '') + '</div></div>' + ddp(g.d, g.p === 0) + '<span class="arr" style="margin-left:6px">›</span></div></div>';
     }).join('') || '<div class="card"><div class="mute">Koi model nahi mila.</div></div>';
     return;
   }
@@ -1761,27 +1762,27 @@ function fillMod() {
     if (K.mc !== '' && ci.indexOf(K.mc) < 0) K.mc = '';
     box.innerHTML = (keys.length > 1 || K.mnoauto ? '<div class="fnote" style="margin:0 0 6px"><span data-mback="1" style="color:#4f46e5;font-weight:700;cursor:pointer">‹ Model ki list</span></div>' : '') +
       '<div class="card"><b style="font-size:16px">' + esc(K.msel) + '</b><div class="sub" style="margin-top:3px"><span id="msum"></span></div>' +
-      (hasC ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><span class="chip ' + (K.mc === '' ? 'on' : '') + '" data-mcol="">Sab rang</span>' + ci.map(function (x) { return '<span class="chip ' + (K.mc === x ? 'on' : '') + '" style="flex:none;padding:7px 13px;font-size:12.5px" data-mcol="' + x + '">' + esc(cn[x] || '?') + ' · ' + ct[x] + '</span>'; }).join('') + '</div>' : '<div class="fnote" style="margin:8px 0 0">Rang dekhne ke liye Stock sheet dobara upload karein.</div>') + '</div>' +
+      (hasC ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><span class="chip ' + (K.mc === '' ? 'on' : '') + '" style="flex:none;padding:7px 13px;font-size:12.5px;white-space:nowrap" data-mcol="">Sab rang</span>' + ci.map(function (x) { return '<span class="chip ' + (K.mc === x ? 'on' : '') + '" style="flex:none;padding:7px 13px;font-size:12.5px" data-mcol="' + x + '">' + esc(cn[x] || '?') + ' · ' + ct[x] + '</span>'; }).join('') + '</div>' : '<div class="fnote" style="margin:8px 0 0">Rang dekhne ke liye Stock sheet dobara upload karein.</div>') + '</div>' +
       '<input class="search" id="mosearch" placeholder="🔎 Outlet ka naam" value="' + esc(K.mo) + '"><div id="molist"></div>';
     return fillMo();
   }
   K.msel = '';
   box.innerHTML = '<div class="hint fnote">' + keys.length + ' model mile – jis model ka stock dekhna hai use dabayein</div>' + keys.slice(0, 40).map(function (k) {
-    var l = g[k], tot = l.reduce(function (t, i) { return t + i.x.p; }, 0);
-    return '<div class="led" data-mpick="' + esc(k) + '"><div class="row"><div style="flex:1"><b>' + esc(k) + '</b><div class="sub">' + tot + ' pcs · ' + l.length + ' outlet me</div></div><span class="arr">›</span></div></div>';
+    var l = g[k], tot = l.reduce(function (t, i) { return t + i.x.p; }, 0), nz = l.filter(function (i) { return i.x.z; }).length;
+    return '<div class="led" data-mpick="' + esc(k) + '"><div class="row"><div style="flex:1"><b>' + esc(k) + '</b><div class="sub">' + tot + ' pcs · ' + (l.length - nz) + ' outlet me' + (nz ? ' · <span class="late">' + nz + ' pe khatam</span>' : '') + '</div></div><span class="arr">›</span></div></div>';
   }).join('') + (keys.length > 40 ? '<div class="fnote">Pehle 40 model dikha rahe hain. Naam aur likhkar chhota karein.</div>' : '');
 }
 function fillMo() {
   var box = $('molist'); if (!box || !K.msel) return;
   var g = modMatch(), l = (g[K.msel] || []), s = nm(K.mo), cn = K.d.cols || [];
   var pc = function (i) { if (K.mc === '') return i.x.p; var t = 0; (i.x.c || []).forEach(function (z) { if (z[0] === K.mc) t += z[1]; }); return t; };
-  l = l.filter(function (i) { return pc(i) > 0 && (!s || nm(i.r.n).indexOf(s) > -1); }).sort(function (a, b) { return (b.x.d == null ? -1 : b.x.d) - (a.x.d == null ? -1 : a.x.d) || pc(b) - pc(a); });
-  var tot = l.reduce(function (t, i) { return t + pc(i); }, 0);
-  if ($('msum')) $('msum').innerHTML = 'Kul <b>' + tot + ' pcs</b>' + (K.mc !== '' ? ' (' + esc(cn[K.mc] || '') + ')' : '') + ' · <b>' + l.length + ' outlet</b> me';
+  l = l.filter(function (i) { return (i.x.z ? K.mc === '' : pc(i) > 0) && (!s || nm(i.r.n).indexOf(s) > -1); }).sort(function (a, b) { return (a.x.z ? 1 : 0) - (b.x.z ? 1 : 0) || (b.x.d == null ? -1 : b.x.d) - (a.x.d == null ? -1 : a.x.d) || pc(b) - pc(a); });
+  var tot = l.reduce(function (t, i) { return t + pc(i); }, 0), nz = l.filter(function (i) { return i.x.z; }).length;
+  if ($('msum')) $('msum').innerHTML = 'Kul <b>' + tot + ' pcs</b>' + (K.mc !== '' ? ' (' + esc(cn[K.mc] || '') + ')' : '') + ' · <b>' + (l.length - nz) + ' outlet</b> me' + (nz ? ' · <b class="late">' + nz + ' outlet pe khatam</b>' : '');
   box.innerHTML = l.slice(0, 80).map(function (i) {
     var r = i.r, who = [r.fos ? 'FOS: ' + esc(r.fos) : '', r.tl ? 'TL: ' + esc(r.tl) : ''].filter(Boolean).join(' · ') || 'TL / FOS tay nahi';
     var cl = (i.x.c || []).filter(function (z) { return K.mc === '' || z[0] === K.mc; }).map(function (z) { return '<div class="mrow"><div class="mn" style="font-weight:600">' + esc(cn[z[0]] || '?') + '</div><div class="mq">' + z[1] + ' pcs</div></div>'; }).join('');
-    return '<div class="card"><div class="row"><div style="flex:1"><div class="n">' + esc(r.n) + '</div><div class="sub">' + who + ' · ' + pc(i) + ' pcs</div></div>' + ddp(i.x.d) + '</div>' + (cl ? '<div style="margin-top:6px">' + cl + '</div>' : '') + '</div>';
+    return '<div class="card"><div class="row"><div style="flex:1"><div class="n">' + esc(r.n) + '</div><div class="sub">' + who + ' · ' + pc(i) + ' pcs</div></div>' + ddp(i.x.d, i.x.z) + '</div>' + (cl ? '<div style="margin-top:6px">' + cl + '</div>' : '') + '</div>';
   }).join('') + (l.length > 80 ? '<div class="fnote">Pehle 80 outlet dikha rahe hain. Naam ya TL / FOS se chhota karein.</div>' : '') + (l.length ? '' : '<div class="card"><div class="mute">Koi outlet nahi mila.</div></div>');
 }
 
@@ -1791,16 +1792,17 @@ function stkCardHtml(r) {
   for (var i = 0; i < 6; i++) wm += '<div style="top:' + (10 + i * 60) + 'px">SHREE SIDDHI ENTERPRISES · VIVO</div>';
   return '<div class="rc"><div class="rch"><p>Shree Siddhi Enterprises</p><h2>' + esc(r.n) + '</h2><p>Model wise stock / मॉडल के हिसाब से स्टॉक</p></div>' +
     '<div class="rcd"><span>Kul stock / कुल स्टॉक</span><b>' + r.t + ' pcs</b></div><div class="wm">' + wm + '</div>' +
-    '<table class="mt">' + r.ms.map(function (x) { return '<tr><td>' + esc(x.n) + '</td><td style="text-align:center;white-space:nowrap">' + x.p + ' pcs</td><td style="text-align:right">' + ddp(x.d) + '</td></tr>'; }).join('') + '</table>' +
+    '<table class="mt">' + r.ms.map(function (x) { return '<tr><td>' + esc(x.n) + '</td><td style="text-align:center;white-space:nowrap">' + x.p + ' pcs</td><td style="text-align:right">' + ddp(x.d, x.z) + '</td></tr>'; }).join('') + '</table>' +
     '<div class="band"><span><b>Shree Siddhi Enterprises</b> · Authorised Distributor</span><span><b>vivo</b></span></div><div class="rcf">Shree Siddhi Enterprises · ' + esc(fdate(m.date)) + '</div></div>';
 }
 function stkMsg(r) {
   var ic = function (d) { return d == null ? '⚪' : d > 30 ? '🔴' : d > 15 ? '🟠' : '🟢'; }, hot = false, nd = (K.d.meta && K.d.meta.days) || '';
   var l = r.ms.map(function (x) {
+    if (x.z) { hot = true; return '🔴 *' + x.n + '* – आपके पास *0 pcs* है, *स्टॉक खत्म हो गया है।* बिक्री चल रही है, कृपया ऑर्डर दें।'; }
     if (x.d != null && x.d > 15) hot = true;
     return ic(x.d) + ' *' + x.n + '* – ' + (x.d == null ? 'आपके पास *' + x.p + ' pcs* रखे हैं, पिछले ' + nd + ' दिन में बिक्री नहीं हुई।' : 'आपके पास *' + x.p + ' pcs* रखे हैं, जो आपकी बिक्री के हिसाब से *' + x.d + ' दिन* का स्टॉक है।');
   });
-  return 'आदरणीय *' + r.n + '*,\nनमस्कार,\nआपके पास मॉडल-वार स्टॉक इस प्रकार है:\n\n' + l.join('\n') + (hot ? '\n\nकृपया 🔴 और 🟠 मॉडल का स्टॉक जल्दी निकालें।' : '') + '\nधन्यवाद,\nश्री सिद्धि इंटरप्राइजेस';
+  return 'आदरणीय *' + r.n + '*,\nनमस्कार,\nआपके पास मॉडल-वार स्टॉक इस प्रकार है:\n\n' + l.join('\n') + (hot ? '\n\nकृपया 🔴 और 🟠 मॉडल का स्टॉक जल्दी निकालें और खत्म मॉडल का ऑर्डर दें।' : '') + '\nधन्यवाद,\nश्री सिद्धि इंटरप्राइजेस';
 }
 function tlCardHtml(t) {
   var m = (K.d && K.d.meta) || {}, wm = '', pc = function (c) { return Math.round(c * 100 / t.o); };
