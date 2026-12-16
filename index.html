@@ -1022,7 +1022,7 @@ function go(v, el) {
   if (v === 'work') R.only = '';
   view = v; sel = {}; say('');
   if (v === 'brep') { if (!fromRep && !R.keep) { R.tab = 'sod'; R.tl = ''; R.fos = ''; R.q = ''; } R.keep = false; R.up = null; render(); loadRep(true); return window.scrollTo(0, 0); }
-  if (v === 'bstk' || v === 'bmod') { K.q = ''; K.mq = ''; K.msel = ''; K.mnoauto = false; K.mo = ''; K.tl = ''; K.fos = ''; K.o30 = false; K.tab = 'out'; render(); loadStk(true); return window.scrollTo(0, 0); }
+  if (v === 'bstk' || v === 'bmod') { K.q = ''; K.mq = ''; K.msel = ''; K.mc = ''; K.mnoauto = false; K.mo = ''; K.tl = ''; K.fos = ''; K.o30 = false; K.tab = 'out'; render(); loadStk(true); return window.scrollTo(0, 0); }
   if (v === 'bstkup') { K.fs = null; K.ss = null; K.err2 = ''; render(); if (!K.d) loadStk(true); return window.scrollTo(0, 0); }
   if (v === 'bfu') { N.tab = 'mine'; N.err = ''; render(); loadNotes(true); if (!R.d) loadRep(true); return window.scrollTo(0, 0); }
   if (v === 'baccess') { R.au = ''; R.ac = null; R.err = ''; render(); loadAcc(); return window.scrollTo(0, 0); }
@@ -1107,8 +1107,9 @@ function doClick(ev) {
   if ((el = t.closest('[data-ktl]'))) { K.tl = el.getAttribute('data-ktl'); return render(); }
   if ((el = t.closest('[data-kfos]'))) { K.fos = el.getAttribute('data-kfos'); return render(); }
   if ((el = t.closest('[data-ko30]'))) { K.o30 = !K.o30; return render(); }
-  if ((el = t.closest('[data-kmod]'))) { K.mq = el.getAttribute('data-kmod'); K.msel = K.mq; K.mnoauto = false; K.mo = ''; view = 'bmod'; render(); return window.scrollTo(0, 0); }
-  if ((el = t.closest('[data-mpick]'))) { K.msel = el.getAttribute('data-mpick'); K.mo = ''; fillMod(); return window.scrollTo(0, 0); }
+  if ((el = t.closest('[data-kmod]'))) { K.mq = el.getAttribute('data-kmod'); K.msel = K.mq; K.mnoauto = false; K.mo = ''; K.mc = ''; view = 'bmod'; render(); return window.scrollTo(0, 0); }
+  if ((el = t.closest('[data-mpick]'))) { K.msel = el.getAttribute('data-mpick'); K.mo = ''; K.mc = ''; fillMod(); return window.scrollTo(0, 0); }
+  if ((el = t.closest('[data-mcol]'))) { var cv = el.getAttribute('data-mcol'); K.mc = cv === '' ? '' : Number(cv); return fillMod(); }
   if (t.closest('[data-mback]')) { K.msel = ''; K.mnoauto = true; K.mo = ''; fillMod(); return; }
   if ((el = t.closest('[data-kwa]'))) return kshare(el);
   if ((el = t.closest('[data-ktp]'))) return ktshare(el);
@@ -1144,7 +1145,7 @@ $('screen').addEventListener('input', function (ev) {
   if (t.id === 'hsearch') return fillH();
   if (t.id === 'rsearch') { R.q = t.value; return fillRep(); }
   if (t.id === 'ksearch') { K.q = t.value; return fillStk(); }
-  if (t.id === 'msearch') { K.mq = t.value; K.msel = ''; K.mnoauto = false; K.mo = ''; return fillMod(); }
+  if (t.id === 'msearch') { K.mq = t.value; K.msel = ''; K.mc = ''; K.mnoauto = false; K.mo = ''; return fillMod(); }
   if (t.id === 'mosearch') { K.mo = t.value; return fillMo(); }
   if (t.hasAttribute('data-ac')) return showDD(t);
   if (t.hasAttribute('data-imei')) return imeiHint(t);
@@ -1328,7 +1329,7 @@ function doAct(btn) {
   }
 }
 /* ================= Report (Bakaya): Work Place, Report, Upload, Access ================= */
-var K = {msel: '', mnoauto: false, mo: '', d: null, err: '', q: '', mq: '', tl: '', fos: '', tab: 'out', o30: false, fs: null, ss: null, err2: '', days: '', note: ''};
+var K = {mc: '', msel: '', mnoauto: false, mo: '', d: null, err: '', q: '', mq: '', tl: '', fos: '', tab: 'out', o30: false, fs: null, ss: null, err2: '', days: '', note: ''};
 var R = {only: '', keep: false, d: null, tab: 'sod', tl: '', fos: '', q: '', err: '', up: null, ac: null, au: '', as: null, cur: null};
 var XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 var H2C_URL = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
@@ -1754,9 +1755,13 @@ function fillMod() {
   if (!keys.length) { K.msel = ''; box.innerHTML = '<div class="card"><div class="mute">Is naam ka koi model nahi mila.</div></div>'; return; }
   if (keys.length === 1 && !K.mnoauto) K.msel = keys[0];
   if (K.msel && g[K.msel]) {
-    var l = g[K.msel], tot = l.reduce(function (t, i) { return t + i.x.p; }, 0);
+    var l0 = g[K.msel], cn = K.d.cols || [], ct = {}, hasC = false, tot0 = 0;
+    l0.forEach(function (i) { tot0 += i.x.p; (i.x.c || []).forEach(function (z) { hasC = true; ct[z[0]] = (ct[z[0]] || 0) + z[1]; }); });
+    var ci = Object.keys(ct).map(Number).sort(function (a, b) { return ct[b] - ct[a]; });
+    if (K.mc !== '' && ci.indexOf(K.mc) < 0) K.mc = '';
     box.innerHTML = (keys.length > 1 || K.mnoauto ? '<div class="fnote" style="margin:0 0 6px"><span data-mback="1" style="color:#4f46e5;font-weight:700;cursor:pointer">‹ Model ki list</span></div>' : '') +
-      '<div class="card"><b style="font-size:16px">' + esc(K.msel) + '</b><div class="sub" style="margin-top:3px">Kul <b>' + tot + ' pcs</b> · <b>' + l.length + ' outlet</b> me</div></div>' +
+      '<div class="card"><b style="font-size:16px">' + esc(K.msel) + '</b><div class="sub" style="margin-top:3px"><span id="msum"></span></div>' +
+      (hasC ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><span class="chip ' + (K.mc === '' ? 'on' : '') + '" data-mcol="">Sab rang</span>' + ci.map(function (x) { return '<span class="chip ' + (K.mc === x ? 'on' : '') + '" style="flex:none;padding:7px 13px;font-size:12.5px" data-mcol="' + x + '">' + esc(cn[x] || '?') + ' · ' + ct[x] + '</span>'; }).join('') + '</div>' : '<div class="fnote" style="margin:8px 0 0">Rang dekhne ke liye Stock sheet dobara upload karein.</div>') + '</div>' +
       '<input class="search" id="mosearch" placeholder="🔎 Outlet ka naam" value="' + esc(K.mo) + '"><div id="molist"></div>';
     return fillMo();
   }
@@ -1768,11 +1773,15 @@ function fillMod() {
 }
 function fillMo() {
   var box = $('molist'); if (!box || !K.msel) return;
-  var g = modMatch(), l = (g[K.msel] || []), s = nm(K.mo);
-  l = l.filter(function (i) { return !s || nm(i.r.n).indexOf(s) > -1; }).sort(function (a, b) { return (b.x.d == null ? -1 : b.x.d) - (a.x.d == null ? -1 : a.x.d) || b.x.p - a.x.p; });
+  var g = modMatch(), l = (g[K.msel] || []), s = nm(K.mo), cn = K.d.cols || [];
+  var pc = function (i) { if (K.mc === '') return i.x.p; var t = 0; (i.x.c || []).forEach(function (z) { if (z[0] === K.mc) t += z[1]; }); return t; };
+  l = l.filter(function (i) { return pc(i) > 0 && (!s || nm(i.r.n).indexOf(s) > -1); }).sort(function (a, b) { return (b.x.d == null ? -1 : b.x.d) - (a.x.d == null ? -1 : a.x.d) || pc(b) - pc(a); });
+  var tot = l.reduce(function (t, i) { return t + pc(i); }, 0);
+  if ($('msum')) $('msum').innerHTML = 'Kul <b>' + tot + ' pcs</b>' + (K.mc !== '' ? ' (' + esc(cn[K.mc] || '') + ')' : '') + ' · <b>' + l.length + ' outlet</b> me';
   box.innerHTML = l.slice(0, 80).map(function (i) {
     var r = i.r, who = [r.fos ? 'FOS: ' + esc(r.fos) : '', r.tl ? 'TL: ' + esc(r.tl) : ''].filter(Boolean).join(' · ') || 'TL / FOS tay nahi';
-    return '<div class="card"><div class="row"><div style="flex:1"><div class="n">' + esc(r.n) + '</div><div class="sub">' + who + ' · ' + i.x.p + ' pcs</div></div>' + ddp(i.x.d) + '</div></div>';
+    var cl = (i.x.c || []).filter(function (z) { return K.mc === '' || z[0] === K.mc; }).map(function (z) { return '<div class="mrow"><div class="mn" style="font-weight:600">' + esc(cn[z[0]] || '?') + '</div><div class="mq">' + z[1] + ' pcs</div></div>'; }).join('');
+    return '<div class="card"><div class="row"><div style="flex:1"><div class="n">' + esc(r.n) + '</div><div class="sub">' + who + ' · ' + pc(i) + ' pcs</div></div>' + ddp(i.x.d) + '</div>' + (cl ? '<div style="margin-top:6px">' + cl + '</div>' : '') + '</div>';
   }).join('') + (l.length > 80 ? '<div class="fnote">Pehle 80 outlet dikha rahe hain. Naam ya TL / FOS se chhota karein.</div>' : '') + (l.length ? '' : '<div class="card"><div class="mute">Koi outlet nahi mila.</div></div>');
 }
 
@@ -1850,13 +1859,13 @@ function kparse(file, kind) {
         rows.slice(1).forEach(function (r) {
           var stt = nm(r[c['business status']]), a = String(r[c['account name']] == null ? '' : r[c['account name']]).trim(), mdl = kmodel(r[c['product model (spu)']]);
           if (!a || !mdl) return;
-          if (stt === 'in stock') { ni++; if (kind === 'stock') { var k = a + '\u0001' + mdl; agg[k] = (agg[k] || 0) + 1; accts[a] = 1; } }
+          if (stt === 'in stock') { ni++; if (kind === 'stock') { var col = String(r[c.colors] == null ? '' : r[c.colors]).trim(), k = a + '\u0001' + mdl + '\u0001' + col; agg[k] = (agg[k] || 0) + 1; accts[a] = 1; } }
           else if (stt === 'sold') { ns++; if (kind === 'sale') { var d = kdate(r[c['latest operation time']]); if (!d || d < cut) return; var k2 = a + '\u0001' + mdl + '\u0001' + d; agg[k2] = (agg[k2] || 0) + 1; if (d < minD) minD = d; if (d > maxD) maxD = d; } }
         });
         if (kind === 'stock' && !ni) throw new Error('Is file me "In stock" IMEI nahi mile. Ye Stock sheet nahi lagti.');
         if (kind === 'stock' && ns > ni) throw new Error('Is file me zyada "Sold" IMEI hain, ye Sale sheet lagti hai. Isse Sale wale box me daalein.');
         if (kind === 'sale' && !ns) throw new Error('Is file me "Sold" IMEI nahi mile. Ye Sale sheet nahi lagti.');
-        var out2 = Object.keys(agg).map(function (k) { var p = k.split('\u0001'); return kind === 'stock' ? [p[0], p[1], agg[k]] : [p[0], p[1], p[2], agg[k]]; });
+        var out2 = Object.keys(agg).map(function (k) { var p = k.split('\u0001'); return kind === 'stock' ? [p[0], p[1], agg[k], p[2]] : [p[0], p[1], p[2], agg[k]]; });
         if (kind === 'stock') K.fs = {name: file.name, rows: out2, info: ni + ' IMEI · ' + Object.keys(accts).length + ' outlet'};
         else K.ss = {name: file.name, rows: out2, info: ns + ' IMEI (Sold) padhe' + (maxD ? ' · ' + fdate(minD) + ' se ' + fdate(maxD) : '')};
       } catch (er) { K.err2 = er.message; if (kind === 'stock') K.fs = null; else K.ss = null; }
