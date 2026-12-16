@@ -1111,6 +1111,7 @@ function doClick(ev) {
   if ((el = t.closest('[data-rep]'))) { rep = el.getAttribute('data-rep'); return render(); }
   if ((el = t.closest('[data-ar]'))) { actv.r = el.getAttribute('data-ar'); return loadAct(); }
   if (t.closest('[data-au]')) { actv.u = t.closest('[data-au]').getAttribute('data-au'); return loadAct(); }
+  if ((el = t.closest('[data-zwa]'))) return zshare(el);
   if ((el = t.closest('[data-zt]'))) { K.zt = el.getAttribute('data-zt'); return render(); }
   if ((el = t.closest('[data-zopen]'))) { var zk = el.getAttribute('data-zopen'); K.zopen[zk] = !K.zopen[zk]; return fillZero(); }
   if ((el = t.closest('[data-ktab]'))) { K.tab = el.getAttribute('data-ktab'); return render(); }
@@ -1532,7 +1533,7 @@ function rcardHtml(r, kind) {
   var body = kind === 'sod'
     ? row('Stock in hand / हाथ में स्टॉक', rm(r.st)) + row('Total OD / कुल OD', rm(r.od)) + row('Difference (Stock − OD)', rm(r.df), 1) + row('OD above 18 days / 18 din se upar OD', rm(r.o18)) + row('OD days / OD ke din', rdy(r.odd)) + row('Last payment / aakhri payment', r.lpa == null ? '—' : rm(r.lpa)) + row('Last payment kitne din pehle', rdy(r.lpd))
     : row('Status / स्थिति', '18 din se upar') + row('Request / निवेदन', 'Aaj hi bhugtan') + (r.lpa == null ? '' : row('Last payment / आखिरी भुगतान', rm(r.lpa))) + (r.lpd == null ? '' : row('Kitne din pehle', rdy(r.lpd)));
-  return '<div class="rc"><div class="rch"><p>Shree Siddhi Enterprises</p><h2>' + esc(r.n) + '</h2><p>' + (r.m ? '+' + esc(r.m) : '') + '</p></div>' + (function () { var c = chgInfo(r, kind); return c ? '<div class="chg ' + c.c + '">' + esc(c.t) + '</div>' : ''; })() + '<div class="rcd"><span>' + (kind === 'sod' ? 'Sold stock ka repayment pending / बिके स्टॉक का बकाया' : '18 din se upar ki bakaya rashi / 18 दिन से ऊपर की बकाया राशि') + '</span><b>' + rm(ramt(r, kind)) + '</b></div><div class="wm"><div style="top:10px">SHREE SIDDHI ENTERPRISES · VIVO</div><div style="top:70px">SHREE SIDDHI ENTERPRISES · VIVO</div><div style="top:130px">SHREE SIDDHI ENTERPRISES · VIVO</div><div style="top:190px">SHREE SIDDHI ENTERPRISES · VIVO</div><div style="top:250px">SHREE SIDDHI ENTERPRISES · VIVO</div><div style="top:310px">SHREE SIDDHI ENTERPRISES · VIVO</div></div><table>' + body + '</table><div class="band"><span><b>Shree Siddhi Enterprises</b> · Authorised Distributor</span><span><b>vivo</b></span></div><div class="rcf">Shree Siddhi Enterprises · ' + esc(rdate()) + '</div></div>';
+  return '<div class="rc"><div class="rch"><p>Shree Siddhi Enterprises</p><h2>' + esc(r.n) + '</h2><p>' + (r.m ? '+' + esc(r.m) : '') + '</p></div>' + (function () { var c = chgInfo(r, kind); return c ? '<div class="chg ' + c.c + '">' + esc(c.t) + '</div>' : ''; })() + '<div class="rcd"><span>' + (kind === 'sod' ? 'Sold stock ka repayment pending / बिके स्टॉक का बकाया' : '18 din se upar ki bakaya rashi / 18 दिन से ऊपर की बकाया राशि') + '</span><b>' + rm(ramt(r, kind)) + '</b></div><div class="wm"><div style="top:10px">SHREE SIDDHI ENTERPRISES · VIVO</div><div style="top:70px">SHREE SIDDHI ENTERPRISES · VIVO</div><div style="top:130px">SHREE SIDDHI ENTERPRISES · VIVO</div><div style="top:190px">SHREE SIDDHI ENTERPRISES · VIVO</div><div style="top:250px">SHREE SIDDHI ENTERPRISES · VIVO</div><div style="top:310px">SHREE SIDDHI ENTERPRISES · VIVO</div></div><table>' + body + '</table><div class="band"><span><b>Shree Siddhi Enterprises</b></span><span><b>vivo</b></span></div><div class="rcf">Shree Siddhi Enterprises · ' + esc(rdate()) + '</div></div>';
 }
 function waNum(m) { m = String(m || '').replace(/\D/g, ''); return m.length === 10 ? '91' + m : m; }
 function sendImg(blob, name, text, mobile, fin) {
@@ -1772,11 +1773,32 @@ function zRows() {
 function zMods(rows) {
   var m = {}, s = nm(K.zq);
   rows.forEach(function (o) { o.z.forEach(function (x) { (m[x.n] = m[x.n] || {n: x.n, l: []}).l.push({r: o.r, ls: x.ls}); }); });
-  return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.l.length - a.l.length || (a.n < b.n ? -1 : 1); });
+  return Object.keys(m).map(function (k) {
+    var g = m[k];
+    g.l.sort(function (a, b) { var x = nm(a.r.tl || '~'), y = nm(b.r.tl || '~'); return x < y ? -1 : x > y ? 1 : (a.r.n < b.r.n ? -1 : a.r.n > b.r.n ? 1 : 0); });
+    return g;
+  }).sort(function (a, b) { return b.l.length - a.l.length || (a.n < b.n ? -1 : 1); });
 }
 function zModMsg(g) {
-  var l = g.l.slice(0, 30).map(function (i, k) { return (k + 1) + '. ' + i.r.n + (i.r.fos ? ' – FOS: ' + i.r.fos : ''); }).join('\n');
-  return '*0 Days Stock – ' + g.n + '*\nइन आउटलेट पर ऊपर दिए मॉडल का स्टॉक खत्म हो गया है (कुल ' + g.l.length + '):\n\n' + l + (g.l.length > 30 ? '\n...और ' + (g.l.length - 30) + ' आउटलेट' : '') + '\n\nजल्द से जल्द अरेंज कराएँ, ताकि हमारी सेल बढ़े।\nश्री सिद्धि इंटरप्राइजेस';
+  return '*0 Days Stock – ' + g.n + '*\nइन आउटलेट पर ऊपर दिए मॉडल का स्टॉक खत्म हो गया है।\n\nजल्द से जल्द अरेंज कराएँ, ताकि हमारी सेल बढ़े।\nश्री सिद्धि इंटरप्राइजेस';
+}
+function zModCardHtml(g) {
+  var m = (K.d && K.d.meta) || {}, wm = '', rows = '', cap = 30;
+  for (var i = 0; i < 6; i++) wm += '<div style="top:' + (10 + i * 60) + 'px">SHREE SIDDHI ENTERPRISES · VIVO</div>';
+  g.l.slice(0, cap).forEach(function (it, k) {
+    var prev = k ? g.l[k - 1].r.tl : null, sep = k && nm(prev || '') !== nm(it.r.tl || '');
+    rows += '<tr' + (sep ? ' style="border-top:2px solid #c9d4e6"' : '') + '><td style="width:26px;color:#5d6e87">' + (k + 1) + '.</td><td style="text-align:left">' + esc(it.r.n) + '</td></tr>';
+  });
+  if (g.l.length > cap) rows += '<tr><td></td><td style="text-align:left;color:#5d6e87">... और ' + (g.l.length - cap) + ' आउटलेट</td></tr>';
+  return '<div class="rc"><div class="rch"><p>Shree Siddhi Enterprises</p><h2>' + esc(g.n) + '</h2><p>0 Days Stock · स्टॉक खत्म</p></div>' +
+    '<div class="rcd"><span>Kul outlet / कुल आउटलेट</span><b>' + g.l.length + '</b></div><div class="wm">' + wm + '</div>' +
+    '<table class="mt">' + rows + '</table>' +
+    '<div class="band"><span><b>Shree Siddhi Enterprises</b></span><span><b>vivo</b></span></div><div class="rcf">Shree Siddhi Enterprises · ' + esc(fdate(m.date)) + '</div></div>';
+}
+function zshare(el) {
+  var n = el.getAttribute('data-zwa'), g = zMods(zRows()).filter(function (x) { return x.n === n; })[0];
+  if (!g) return;
+  renderShare(zModCardHtml(g), safeName(g.n) + '_0days.png', zModMsg(g), '', el);
 }
 function zOutMsg(o) {
   return 'आदरणीय *' + o.r.n + '*,\nनमस्कार,\n\nआपके पास इन मॉडल का स्टॉक खत्म हो गया है:\n\n' + o.z.map(function (x) { return '🔴 *' + x.n + '* – 0 pcs'; }).join('\n') + '\n\nइन मॉडल की बिक्री चल रही है। कृपया ऑर्डर दें, हम जल्दी भिजवाते हैं।\nधन्यवाद,\nश्री सिद्धि इंटरप्राइजेस';
@@ -1812,7 +1834,7 @@ function fillZero() {
         return '<div class="mrow"><div class="mn">' + esc(r.n) + '<div class="sub">' + [r.fos ? 'FOS: ' + esc(r.fos) : '', r.tl ? 'TL: ' + esc(r.tl) : '', i.ls ? esc(zAgo(i.ls)) : ''].filter(Boolean).join(' · ') + '</div></div>' + (m10(r.m) ? '<a href="tel:+91' + m10(r.m) + '" aria-label="Call" style="text-decoration:none;font-size:18px">📞</a>' : '') + '</div>';
       }).join('') + '</div>' +
       (g.l.length > 3 ? '<div class="fnote" style="margin:6px 0 0"><span data-zopen="' + esc(g.n) + '" style="color:#4f46e5;font-weight:700;cursor:pointer">' + (open ? 'Kam dikhayein' : '+ ' + (g.l.length - 3) + ' aur outlet dekhein') + '</span></div>' : '') +
-      '<div class="rbt"><a class="rb g" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(zModMsg(g)) + '">📤 WhatsApp list</a></div></div>';
+      '<div class="rbt"><button class="rb g" data-zwa="' + esc(g.n) + '">📤 Card + WhatsApp</button></div></div>';
   }).join('');
 }
 function zxl() {
@@ -1886,7 +1908,7 @@ function stkCardHtml(r) {
   return '<div class="rc"><div class="rch"><p>Shree Siddhi Enterprises</p><h2>' + esc(r.n) + '</h2><p>Model wise stock / मॉडल के हिसाब से स्टॉक</p></div>' +
     '<div class="rcd"><span>Kul stock / कुल स्टॉक</span><b>' + r.t + ' pcs</b></div><div class="wm">' + wm + '</div>' +
     '<table class="mt">' + r.ms.map(function (x) { return '<tr><td>' + esc(x.n) + '</td><td style="text-align:center;white-space:nowrap">' + x.p + ' pcs</td><td style="text-align:right">' + ddp(x.d, x.z) + '</td></tr>'; }).join('') + '</table>' +
-    '<div class="band"><span><b>Shree Siddhi Enterprises</b> · Authorised Distributor</span><span><b>vivo</b></span></div><div class="rcf">Shree Siddhi Enterprises · ' + esc(fdate(m.date)) + '</div></div>';
+    '<div class="band"><span><b>Shree Siddhi Enterprises</b></span><span><b>vivo</b></span></div><div class="rcf">Shree Siddhi Enterprises · ' + esc(fdate(m.date)) + '</div></div>';
 }
 function stkMsg(r) {
   var ic = function (d) { return d == null ? '⚪' : d > 30 ? '🔴' : d > 15 ? '🟠' : '🟢'; }, hot = false, nd = (K.d.meta && K.d.meta.days) || '';
@@ -1905,7 +1927,7 @@ function tlCardHtml(t) {
     '<div class="rcd"><span>Kul outlet / कुल आउटलेट</span><b>' + t.o + '</b></div><div class="wm">' + wm + '</div>' +
     '<table class="mt"><tr><td style="font-size:11px;color:#5d6e87;font-weight:600">Model</td><td style="text-align:center;font-size:11px;color:#5d6e87">Outlet</td><td style="text-align:right;font-size:11px;color:#5d6e87">Placement</td></tr>' +
     t.ms.map(function (x) { var p = pc(x.c); return '<tr><td>' + esc(x.n) + '<div style="height:5px;background:#e5e7eb;border-radius:3px;margin-top:3px;overflow:hidden"><i style="display:block;height:100%;width:' + p + '%;background:#4f46e5"></i></div></td><td style="text-align:center;white-space:nowrap">' + x.c + ' / ' + t.o + '</td><td style="text-align:right"><span class="dy ' + (p >= 60 ? 'g' : p >= 30 ? 'a' : 'r') + '">' + p + '%</span></td></tr>'; }).join('') + '</table>' +
-    '<div class="band"><span><b>Shree Siddhi Enterprises</b> · Authorised Distributor</span><span><b>vivo</b></span></div><div class="rcf">Placement = model ka stock jin outlet me hai ÷ TL ke kul outlet</div></div>';
+    '<div class="band"><span><b>Shree Siddhi Enterprises</b></span><span><b>vivo</b></span></div><div class="rcf">Placement = model ka stock jin outlet me hai ÷ TL ke kul outlet</div></div>';
 }
 function tlMsg(t) {
   return '*TL ' + t.tl + '* – Model wise placement\nकुल ' + t.o + ' outlet\n\n' + t.ms.slice(0, 20).map(function (x) { return '• ' + x.n + ': ' + x.c + '/' + t.o + ' (' + Math.round(x.c * 100 / t.o) + '%)'; }).join('\n') + '\n\nश्री सिद्धि इंटरप्राइजेस';
