@@ -1022,7 +1022,7 @@ function go(v, el) {
   if (v === 'work') R.only = '';
   view = v; sel = {}; say('');
   if (v === 'brep') { if (!fromRep && !R.keep) { R.tab = 'sod'; R.tl = ''; R.fos = ''; R.q = ''; } R.keep = false; R.up = null; render(); loadRep(true); return window.scrollTo(0, 0); }
-  if (v === 'bstk' || v === 'bmod') { K.q = ''; K.mq = ''; K.tl = ''; K.fos = ''; K.o30 = false; K.tab = 'out'; render(); loadStk(true); return window.scrollTo(0, 0); }
+  if (v === 'bstk' || v === 'bmod') { K.q = ''; K.mq = ''; K.msel = ''; K.mnoauto = false; K.mo = ''; K.tl = ''; K.fos = ''; K.o30 = false; K.tab = 'out'; render(); loadStk(true); return window.scrollTo(0, 0); }
   if (v === 'bstkup') { K.fs = null; K.ss = null; K.err2 = ''; render(); if (!K.d) loadStk(true); return window.scrollTo(0, 0); }
   if (v === 'bfu') { N.tab = 'mine'; N.err = ''; render(); loadNotes(true); if (!R.d) loadRep(true); return window.scrollTo(0, 0); }
   if (v === 'baccess') { R.au = ''; R.ac = null; R.err = ''; render(); loadAcc(); return window.scrollTo(0, 0); }
@@ -1107,7 +1107,9 @@ function doClick(ev) {
   if ((el = t.closest('[data-ktl]'))) { K.tl = el.getAttribute('data-ktl'); return render(); }
   if ((el = t.closest('[data-kfos]'))) { K.fos = el.getAttribute('data-kfos'); return render(); }
   if ((el = t.closest('[data-ko30]'))) { K.o30 = !K.o30; return render(); }
-  if ((el = t.closest('[data-kmod]'))) { K.mq = el.getAttribute('data-kmod'); view = 'bmod'; render(); return window.scrollTo(0, 0); }
+  if ((el = t.closest('[data-kmod]'))) { K.mq = el.getAttribute('data-kmod'); K.msel = K.mq; K.mnoauto = false; K.mo = ''; view = 'bmod'; render(); return window.scrollTo(0, 0); }
+  if ((el = t.closest('[data-mpick]'))) { K.msel = el.getAttribute('data-mpick'); K.mo = ''; fillMod(); return window.scrollTo(0, 0); }
+  if (t.closest('[data-mback]')) { K.msel = ''; K.mnoauto = true; K.mo = ''; fillMod(); return; }
   if ((el = t.closest('[data-kwa]'))) return kshare(el);
   if ((el = t.closest('[data-ktp]'))) return ktshare(el);
   if ((el = t.closest('[data-rtab]'))) { R.tab = el.getAttribute('data-rtab'); R.sort = null; return render(); }
@@ -1142,7 +1144,8 @@ $('screen').addEventListener('input', function (ev) {
   if (t.id === 'hsearch') return fillH();
   if (t.id === 'rsearch') { R.q = t.value; return fillRep(); }
   if (t.id === 'ksearch') { K.q = t.value; return fillStk(); }
-  if (t.id === 'msearch') { K.mq = t.value; return fillMod(); }
+  if (t.id === 'msearch') { K.mq = t.value; K.msel = ''; K.mnoauto = false; K.mo = ''; return fillMod(); }
+  if (t.id === 'mosearch') { K.mo = t.value; return fillMo(); }
   if (t.hasAttribute('data-ac')) return showDD(t);
   if (t.hasAttribute('data-imei')) return imeiHint(t);
 });
@@ -1325,7 +1328,7 @@ function doAct(btn) {
   }
 }
 /* ================= Report (Bakaya): Work Place, Report, Upload, Access ================= */
-var K = {d: null, err: '', q: '', mq: '', tl: '', fos: '', tab: 'out', o30: false, fs: null, ss: null, err2: '', days: '', note: ''};
+var K = {msel: '', mnoauto: false, mo: '', d: null, err: '', q: '', mq: '', tl: '', fos: '', tab: 'out', o30: false, fs: null, ss: null, err2: '', days: '', note: ''};
 var R = {only: '', keep: false, d: null, tab: 'sod', tl: '', fos: '', q: '', err: '', up: null, ac: null, au: '', as: null, cur: null};
 var XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 var H2C_URL = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
@@ -1677,6 +1680,8 @@ function bstkHtml() {
   if (!K.d || !K.d.rows.length) return stkEmpty(top);
   var base = stkBase(), o30 = base.filter(function (r) { return r.mx > 30; }).length;
   var note = K.note ? '<div class="msgb m-a">' + K.note + '</div>' : ''; K.note = '';
+  var un = K.d.un || [];
+  if (un.length) note += '<div class="msgb m-a">⚠ <b>' + un.length + ' outlet</b> ka TL nahi mila, isliye TL Placement ki ginti me nahi aaye.' + (K.d.dm === 0 ? '<br><b>Report wali DMS Excel abhi upload nahi hui</b> (naam ka mapping khali hai). Pehle wo Excel upload karein, phir Stock aur Sale sheet dobara.' : '<br>Report wali DMS Excel me in outlet ka naam nahi mila.') + '<details class="opt"><summary>Naam dekhein</summary><div style="font-size:12.5px;margin-top:4px">' + esc(un.slice(0, 60).join(', ')) + '</div></details></div>';
   return top + note + stkInfo() +
     '<div class="stats2"><div class="st"><b style="color:#4f46e5;font-size:19px">' + base.length + '</b><span>Outlet</span></div><div class="st"><b style="color:#c2570c;font-size:19px">' + o30 + '</b><span>30 din se upar ka stock</span></div></div>' +
     '<input class="search" id="ksearch" placeholder="🔎 Outlet / mobile / model" value="' + esc(K.q) + '">' +
@@ -1732,26 +1737,43 @@ function bmodHtml() {
   if (!K.d || !K.d.rows.length) return stkEmpty(top);
   return top + stkInfo() + '<input class="search" id="msearch" placeholder="🔍 Model ka naam likhein (jaise Y19, T4x, V80)" value="' + esc(K.mq) + '">' + stkFilters() + '<div id="mlist"></div><div style="height:20px"></div>';
 }
-function fillMod() {
-  var box = $('mlist'); if (!box || !K.d) return;
-  var s = nm(K.mq).replace(/\s+/g, ''), rows = stkBase();
-  if (!s) { box.innerHTML = '<div class="card"><div class="mute">Model ka naam likhte hi yahan dikhega ki wo kaun se outlet me, kitne pcs aur kitne din ka rakha hai.</div></div>'; return; }
-  var g = {};
-  rows.forEach(function (r) { r.ms.forEach(function (x) {
-    if (nm(x.n).replace(/\s+/g, '').indexOf(s) < 0) return;
+function modMatch() {
+  var s = nm(K.mq).replace(/\s+/g, ''), g = {}, toks = nm(K.mq).split(' ').filter(Boolean);
+  if (!s) return g;
+  stkBase().forEach(function (r) { r.ms.forEach(function (x) {
+    var mn = nm(x.n), ok = mn.replace(/\s+/g, '').indexOf(s) > -1 || toks.every(function (t) { return mn.indexOf(t) > -1; });
+    if (!ok) return;
     (g[x.n] = g[x.n] || []).push({r: r, x: x});
   }); });
-  var keys = Object.keys(g).sort();
-  if (!keys.length) { box.innerHTML = '<div class="card"><div class="mute">Is naam ka koi model nahi mila.</div></div>'; return; }
-  box.innerHTML = keys.slice(0, 12).map(function (k) {
-    var l = g[k].sort(function (a, b) { return (b.x.d == null ? -1 : b.x.d) - (a.x.d == null ? -1 : a.x.d) || b.x.p - a.x.p; }), tot = l.reduce(function (t, i) { return t + i.x.p; }, 0);
-    return '<div class="dh" style="margin-top:14px">' + esc(k) + '</div><div class="fnote" style="margin-top:0">Kul ' + tot + ' pcs · ' + l.length + ' outlet me</div>' +
-      l.slice(0, 40).map(function (i) {
-        var r = i.r, who = [r.fos ? 'FOS: ' + esc(r.fos) : '', r.tl ? 'TL: ' + esc(r.tl) : ''].filter(Boolean).join(' · ') || 'TL / FOS tay nahi';
-        return '<div class="card"><div class="row"><div style="flex:1"><div class="n">' + esc(r.n) + '</div><div class="sub">' + who + ' · ' + i.x.p + ' pcs</div></div>' + ddp(i.x.d) + '</div>' +
-          '<div class="rbt">' + callBtn(r.m) + '<button class="rb g" data-kwa="' + esc(r.n) + '">WhatsApp</button>' + noteBtn(r.n, r.m) + '</div></div>';
-      }).join('') + (l.length > 40 ? '<div class="fnote">Pehle 40 outlet dikha rahe hain. TL / FOS filter lagayein.</div>' : '');
-  }).join('') + (keys.length > 12 ? '<div class="fnote">Pehle 12 model dikha rahe hain. Naam aur likhkar chhota karein.</div>' : '');
+  return g;
+}
+function fillMod() {
+  var box = $('mlist'); if (!box || !K.d) return;
+  if (!nm(K.mq)) { K.msel = ''; box.innerHTML = '<div class="card"><div class="mute">Model ka naam likhein (jaise Y19, T4x, V80). Phir wahi model chunein, to dikhega ki wo kaun se outlet me, kitne pcs aur kitne din ka rakha hai.</div></div>'; return; }
+  var g = modMatch(), keys = Object.keys(g).sort();
+  if (!keys.length) { K.msel = ''; box.innerHTML = '<div class="card"><div class="mute">Is naam ka koi model nahi mila.</div></div>'; return; }
+  if (keys.length === 1 && !K.mnoauto) K.msel = keys[0];
+  if (K.msel && g[K.msel]) {
+    var l = g[K.msel], tot = l.reduce(function (t, i) { return t + i.x.p; }, 0);
+    box.innerHTML = (keys.length > 1 || K.mnoauto ? '<div class="fnote" style="margin:0 0 6px"><span data-mback="1" style="color:#4f46e5;font-weight:700;cursor:pointer">‹ Model ki list</span></div>' : '') +
+      '<div class="card"><b style="font-size:16px">' + esc(K.msel) + '</b><div class="sub" style="margin-top:3px">Kul <b>' + tot + ' pcs</b> · <b>' + l.length + ' outlet</b> me</div></div>' +
+      '<input class="search" id="mosearch" placeholder="🔎 Outlet ka naam" value="' + esc(K.mo) + '"><div id="molist"></div>';
+    return fillMo();
+  }
+  K.msel = '';
+  box.innerHTML = '<div class="hint fnote">' + keys.length + ' model mile – jis model ka stock dekhna hai use dabayein</div>' + keys.slice(0, 40).map(function (k) {
+    var l = g[k], tot = l.reduce(function (t, i) { return t + i.x.p; }, 0);
+    return '<div class="led" data-mpick="' + esc(k) + '"><div class="row"><div style="flex:1"><b>' + esc(k) + '</b><div class="sub">' + tot + ' pcs · ' + l.length + ' outlet me</div></div><span class="arr">›</span></div></div>';
+  }).join('') + (keys.length > 40 ? '<div class="fnote">Pehle 40 model dikha rahe hain. Naam aur likhkar chhota karein.</div>' : '');
+}
+function fillMo() {
+  var box = $('molist'); if (!box || !K.msel) return;
+  var g = modMatch(), l = (g[K.msel] || []), s = nm(K.mo);
+  l = l.filter(function (i) { return !s || nm(i.r.n).indexOf(s) > -1; }).sort(function (a, b) { return (b.x.d == null ? -1 : b.x.d) - (a.x.d == null ? -1 : a.x.d) || b.x.p - a.x.p; });
+  box.innerHTML = l.slice(0, 80).map(function (i) {
+    var r = i.r, who = [r.fos ? 'FOS: ' + esc(r.fos) : '', r.tl ? 'TL: ' + esc(r.tl) : ''].filter(Boolean).join(' · ') || 'TL / FOS tay nahi';
+    return '<div class="card"><div class="row"><div style="flex:1"><div class="n">' + esc(r.n) + '</div><div class="sub">' + who + ' · ' + i.x.p + ' pcs</div></div>' + ddp(i.x.d) + '</div></div>';
+  }).join('') + (l.length > 80 ? '<div class="fnote">Pehle 80 outlet dikha rahe hain. Naam ya TL / FOS se chhota karein.</div>' : '') + (l.length ? '' : '<div class="card"><div class="mute">Koi outlet nahi mila.</div></div>');
 }
 
 /* ---- Retailer card + message (sirf pcs aur din, bikri ki ginti nahi) ---- */
