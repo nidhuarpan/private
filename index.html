@@ -183,6 +183,17 @@ details.opt{margin:8px 0;font-size:13px;color:var(--mute)}details.opt summary{cu
 .dy.g{background:#dcfce7;color:#166534}.dy.a{background:#fef3c7;color:#92400e}.dy.r{background:#fee2e2;color:#991b1b}.dy.n{background:#e5e7eb;color:#374151}.dy.z{background:#dc2626;color:#fff}
 .mrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #eef0f4;font-size:14px}.mrow .mn{flex:1;font-weight:600}.mrow .mq{color:#374151;font-size:12.5px;font-weight:600;white-space:nowrap}
 .rc table.mt td:first-child{width:auto;color:#14233b;font-weight:700}
+
+/* ---- Allocation (al*) ---- */
+.altabs{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 0}.alt{flex:0 0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}.alt span{color:var(--mute);font-weight:600;margin-left:4px}.alt.on{background:var(--acc);color:#fff;border-color:var(--acc)}.alt.on span{color:#dbe4ff}
+.alcnt{display:flex;gap:8px;padding:10px 16px 0}.alcnt div{flex:1;background:#fff;border-radius:12px;padding:8px 4px;text-align:center;font-size:11px;color:var(--mute);box-shadow:0 2px 8px rgba(17,24,39,.05)}.alcnt b{display:block;font-size:18px;color:var(--ink)}.alcnt .bad b{color:#dc2626}
+.albulk{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 16px 0}
+.alwrap{overflow:auto;max-height:62vh;margin:10px 8px 0;background:#fff;border-radius:12px;border:1px solid var(--line)}.altb{border-collapse:collapse;width:100%;font-size:13px}.altb th{position:sticky;top:0;background:#eef0f6;padding:8px 6px;text-align:left;white-space:nowrap;cursor:pointer;z-index:1}.altb td{padding:6px;border-top:1px solid var(--line)}.altb .alc-n{min-width:150px}.altb .alc-s,.altb .alc-p{text-align:center}.altb .alc-c{width:30px;text-align:center;cursor:pointer;font-size:18px}.alsl{background:#eef2ff}.alq{width:64px;padding:6px;border:1px solid var(--line);border-radius:8px;font-size:15px;text-align:center}
+.alfi{font-style:normal;color:var(--mute)}.alfi.on{color:#fff;background:var(--acc);border-radius:4px;padding:0 3px}
+.altags{display:flex;flex-wrap:wrap;gap:6px;padding:8px 16px 0}.altg{background:#e0e7ff;color:#3730a3;border-radius:12px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer}.altg.r{background:#fee2e2;color:#991b1b}
+.alfl{max-height:42vh;overflow:auto;margin-top:8px}.alfo{padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px}.alfo span{color:var(--mute);font-size:12px}
+.alpr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.alpn{flex:1}.alpi{width:64px;padding:6px;border:1px solid var(--line);border-radius:8px;font-size:15px;text-align:center}
+.alrd{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute)}.alrd b{color:var(--ink)}.alrd .neg{color:#dc2626}
 </style>
 </head>
 <body>
@@ -967,12 +978,13 @@ function filterSheet() {
 /* ---------- render / navigation ---------- */
 function render() {
   if (!data) return;
-  if (!data.user.rep && ['work', 'brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bzero', 'bstkup'].indexOf(view) > -1) view = 'home';
+  if (!data.user.rep && ['work', 'alhome', 'brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bzero', 'bstkup'].indexOf(view) > -1) view = 'home';
   if (data.user.rep && N.list === null && !N.loading) loadNotes(true);
   if (data.user.role !== 'admin' && view === 'baccess') view = 'brep';
+  if (AL_VIEWS.indexOf(view) > -1 && (data.user.role !== 'admin' || ((view === 'alsheet' || view === 'alrev') && !AL.d) || (view === 'alres' && !AL.today) || (view === 'alprio' && !AL.pe))) view = data.user.role === 'admin' && view !== 'alhome' ? 'alhome' : 'work';
   if (data.user.role !== 'admin' && data.user.role !== 'backend' && view === 'bupload') view = 'brep';
   if (data.user.role !== 'admin' && data.user.role !== 'backend' && view === 'bstkup') view = 'bstk';
-  var h = {work: workHtml, bfu: bfuHtml, brep: brepHtml, bstk: bstkHtml, bmod: bmodHtml, bzero: bzeroHtml, bstkup: bstkupHtml, bupload: buploadHtml, baccess: baccessHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
+  var h = {alhome: alHomeHtml, alprio: alPrioHtml, alsheet: alSheetHtml, alrev: alRevHtml, alres: alResHtml, work: workHtml, bfu: bfuHtml, brep: brepHtml, bstk: bstkHtml, bmod: bmodHtml, bzero: bzeroHtml, bstkup: bstkupHtml, bupload: buploadHtml, baccess: baccessHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
   $('screen').innerHTML = h;
   if (view === 'srn') fillList();
   if (view === 'bucket') fillBucket();
@@ -981,8 +993,10 @@ function render() {
   if (view === 'bstk') fillStk();
   if (view === 'bmod') fillMod();
   if (view === 'bzero') fillZero();
+  if (view === 'alsheet') alFill();
+  if (view === 'alrev') alRevCnt();
   var nv = {home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'srn', profile: 'profile', report: 'profile', activity: 'profile'}[view];
-  var inRep = ['brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bzero', 'bstkup'].indexOf(view) > -1;
+  var inRep = ['brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bzero', 'bstkup'].concat(AL_VIEWS).indexOf(view) > -1;
   $('nav').hidden = view === 'work' && !isDesk();
   if (isDesk()) { $('nav').innerHTML = deskNav(); $('fab').hidden = !((view === 'srn' || view === 'home' || view === 'open') && data.user.role !== 'backend'); return afterNav(); }
   $('nav').innerHTML = (inRep ? [['work', '🏢', 'Work Place'], ['profile', '👤', 'Profile']] : [[data.user.rep ? 'work' : 'home', '🏠', 'Home'], ['srn', '📦', 'Sab SRN'], ['profile', '👤', 'Profile']]).map(function (n) { return '<div class="' + ((n[0] === (inRep ? 'work' : nv) || (n[0] === 'work' && nv === 'home')) ? 'on' : '') + '" data-go="' + n[0] + '" data-nav="1"><i>' + n[1] + '</i>' + n[2] + '</div>'; }).join('');
@@ -1019,12 +1033,14 @@ window.addEventListener('popstate', function (ev) {
 });
 function go(v, el) {
   if (v === 'filter') return filterSheet();
+  if (v === 'back' && AL_VIEWS.indexOf(view) > -1) v = {alhome: 'work', alprio: 'alhome', alsheet: 'alhome', alrev: 'alsheet', alres: 'alhome'}[view];
+  if (v === 'alhome' && data.user.role === 'admin') { view = 'alhome'; AL.pr = null; render(); alOpen(); return window.scrollTo(0, 0); }
   if (v === 'back') { v = backTo || 'srn'; if (v === 'bucket') backTo = 'open'; else if (v === 'open') backTo = 'home'; }
   var st = el && el.getAttribute('data-state'), nav = el && el.getAttribute('data-nav');
   if (v === 'srn') { if (st) tab = st; if (nav) q = ''; }
   if (v === 'open') backTo = 'home';
   if (['form', 'hisaab', 'report', 'activity'].indexOf(v) > -1 && ['home', 'srn', 'open', 'bucket', 'profile'].indexOf(view) > -1) backTo = view;
-  var fromRep = ['brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bzero', 'bstkup'].indexOf(view) > -1;
+  var fromRep = ['brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bzero', 'bstkup'].concat(AL_VIEWS).indexOf(view) > -1;
   var rg = el && el.getAttribute && el.getAttribute('data-rgo');
   if (rg) { R.only = rg; R.tab = rg; R.tl = ''; R.fos = ''; R.q = ''; R.sort = null; R.keep = true; v = 'brep'; }
   if (v === 'work') R.only = '';
@@ -1140,6 +1156,7 @@ function doClick(ev) {
   if ((el = t.closest('[data-open]'))) return openDetail(el.getAttribute('data-open'));
 }
 $('screen').onclick = doClick;
+$('overlay').addEventListener('input', function (ev) { if (ev.target.id === 'alfsq' && AL.fp) { AL.fp.q = ev.target.value; alFilterDraw(false); } });
 $('overlay').addEventListener('click', function (ev) {
   var t = ev.target, el;
   if ((el = t.closest('[data-fd]'))) { filt.d = el.getAttribute('data-fd'); return filterSheet(); }
@@ -1150,6 +1167,7 @@ $('overlay').addEventListener('click', function (ev) {
 });
 $('screen').addEventListener('input', function (ev) {
   var t = ev.target;
+  if (data && data.user.role === 'admin' && alInput(t)) return;
   if (t.id === 'search') { q = t.value; return fillList(); }
   if (t.id === 'tsearch') { q = t.value; var s = q.toLowerCase(), live = data.entries.filter(function (e) { return e.status !== 'rejected'; }); return ($('tlist').innerHTML = tlistHtml(live.filter(function (e) { return (ttab === 'open' ? !allDel(e) : allDel(e)) && hit(e, s); }))); }
   if (t.id === 'asearch') { alimit = 40; return fillA(); }
@@ -1169,6 +1187,7 @@ $('screen').addEventListener('focusout', function (ev) {
 });
 $('screen').onchange = function (ev) {
   var t = ev.target, kind = t.getAttribute('data-a');
+  if (data && data.user.role === 'admin' && alChange(t)) return;
   if (t.id === 'rfile') return rparse(t.files[0]);
   if (t.id === 'kfs') return kparse(t.files[0], 'stock');
   if (t.id === 'kss') return kparse(t.files[0], 'sale');
@@ -1213,6 +1232,7 @@ $('screen').onsubmit = function (ev) {
 
 function doAct(btn) {
   var a = btn.getAttribute('data-a');
+  if (a.indexOf('al_') === 0) { if (data.user.role !== 'admin') return; return alAct(a, btn); }
   if (a === 'file' || a === 'filelr') return;
   if (a === 'rcsubmit') {
     var rb = btn.closest('[data-srn]'), fi = rb.querySelector('input[data-a=file]');
@@ -1407,7 +1427,7 @@ function workHtml() {
     tile('data-go="brep" data-rgo="o18"', '⏳', 'Above 18 Days Report', 'Above 18 Days ki payment') +
     tile('data-go="bstk"', '📱', 'Stock Report', 'Model wise kitne din ka stock') +
     tile('data-go="bzero"', '🚫', '0 Days Stock Report', 'Kahan kaun sa model khatam') +
-    tile('data-go="bmod"', '🔍', 'Model Search', 'Kaun sa model kahan rakha hai') + '</div>';
+    tile('data-go="bmod"', '🔍', 'Model Search', 'Kaun sa model kahan rakha hai') + (u.role === 'admin' ? '<div class="dh" style="margin:6px 2px 8px">ALLOCATION</div>' + alTile() : '') + '</div>';
   return h;
 }
 
@@ -1528,11 +1548,15 @@ function rmsg(r, kind) {
   if (kind === 'sod') { var amt = '*' + rm(pend(r)) + '*'; return 'आदरणीय ' + n + ',\nनमस्कार,\n' + ln + 'हमारे रिकॉर्ड के अनुसार आपकी कुल बकाया राशि ' + rm(r.od) + ' है। इसमें से ' + amt + ' का Vivo मोबाइल आप बेच चुके हैं, लेकिन उसका भुगतान अभी तक हमें प्राप्त नहीं हुआ है।\nआपसे विनम्र निवेदन है कि यह ' + amt + ' का भुगतान जल्द से जल्द करवा दें, ताकि आपके नए प्रोडक्ट्स की बिलिंग बिना किसी रुकावट के सुचारु रूप से हो सके।\n\nShree Siddhi Enterprises'; }
   return 'आदरणीय ' + n + ',\n' + ln + 'आपकी *Rs.' + rn(r.a) + '* की बकाया राशि 18 दिन के ऊपर हो गई है। अतः आपसे निवेदन है कि इस राशि का भुगतान आप आज कर दें, ताकि आपकी बिलिंग सुचारु रूप से चल सके।\nसादर धन्यवाद,\nShree Siddhi Enterprises';
 }
+function odDaysOf(r) {
+  var S = (R.d && R.d.stock) || [], t = m10(r.m), x = S.filter(function (s) { return (t && m10(s.m) === t) || nm(s.n) === nm(r.n); })[0];
+  return x && x.odd != null ? x.odd : null;
+}
 function rcardHtml(r, kind) {
   var row = function (a, b, c) { return '<tr' + (c ? ' class="df"' : '') + '><td>' + a + '</td><td>' + b + '</td></tr>'; };
   var body = kind === 'sod'
     ? row('Stock in hand / हाथ में स्टॉक', rm(r.st)) + row('Total OD / कुल OD', rm(r.od)) + row('Difference (Stock − OD)', rm(r.df), 1) + row('OD above 18 days / 18 din se upar OD', rm(r.o18)) + row('OD days / OD ke din', rdy(r.odd)) + row('Last payment / aakhri payment', r.lpa == null ? '—' : rm(r.lpa)) + row('Last payment kitne din pehle', rdy(r.lpd))
-    : row('Status / स्थिति', '18 din se upar') + row('Request / निवेदन', 'Aaj hi bhugtan') + (r.lpa == null ? '' : row('Last payment / आखिरी भुगतान', rm(r.lpa))) + (r.lpd == null ? '' : row('Kitne din pehle', rdy(r.lpd)));
+    : row('Status / स्थिति', '18 din se upar') + (odDaysOf(r) == null ? '' : row('OD days / OD ke din', rdy(odDaysOf(r)))) + row('Request / निवेदन', 'Aaj hi bhugtan') + (r.lpa == null ? '' : row('Last payment / आखिरी भुगतान', rm(r.lpa))) + (r.lpd == null ? '' : row('Kitne din pehle', rdy(r.lpd)));
   return '<div class="rc"><div class="rch"><p>Shree Siddhi Enterprises</p><h2>' + esc(r.n) + '</h2><p>' + (r.m ? '+' + esc(r.m) : '') + '</p></div>' + (function () { var c = chgInfo(r, kind); return c ? '<div class="chg ' + c.c + '">' + esc(c.t) + '</div>' : ''; })() + '<div class="rcd"><span>' + (kind === 'sod' ? 'Sold stock ka repayment pending / बिके स्टॉक का बकाया' : '18 din se upar ki bakaya rashi / 18 दिन से ऊपर की बकाया राशि') + '</span><b>' + rm(ramt(r, kind)) + '</b></div><div class="wm"><div style="top:10px">SHREE SIDDHI ENTERPRISES · VIVO</div><div style="top:70px">SHREE SIDDHI ENTERPRISES · VIVO</div><div style="top:130px">SHREE SIDDHI ENTERPRISES · VIVO</div><div style="top:190px">SHREE SIDDHI ENTERPRISES · VIVO</div><div style="top:250px">SHREE SIDDHI ENTERPRISES · VIVO</div><div style="top:310px">SHREE SIDDHI ENTERPRISES · VIVO</div></div><table>' + body + '</table><div class="band"><span><b>Shree Siddhi Enterprises</b></span><span><b>vivo</b></span></div><div class="rcf">Shree Siddhi Enterprises · ' + esc(rdate()) + '</div></div>';
 }
 function waNum(m) { m = String(m || '').replace(/\D/g, ''); return m.length === 10 ? '91' + m : m; }
@@ -2166,10 +2190,10 @@ function bfuHtml() {
 
 
 function isDesk() { try { return window.matchMedia('(min-width: 900px)').matches; } catch (e) { return false; } }
-var navKey = {work: 'work', bfu: 'bfu', home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'hisaab', brep: 'brep', bupload: 'brep', baccess: 'brep', bstk: 'bstk', bstkup: 'bstk', bmod: 'bmod', bzero: 'bzero', profile: 'profile', report: 'profile', activity: 'profile'};
+var navKey = {alhome: 'alhome', alprio: 'alhome', alsheet: 'alhome', alrev: 'alhome', alres: 'alhome', work: 'work', bfu: 'bfu', home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'hisaab', brep: 'brep', bupload: 'brep', baccess: 'brep', bstk: 'bstk', bstkup: 'bstk', bmod: 'bmod', bzero: 'bzero', profile: 'profile', report: 'profile', activity: 'profile'};
 function deskNav() {
   var u = data.user, rep = u.rep, c = rep ? fuCount() : {od: 0, td: 0}, tot = c.od + c.td;
-  var items = rep ? [['work', '🏠', 'Work Place'], ['bfu', '🔔', 'Follow-up', tot], ['home', '📦', 'SRN'], ['srn', '📋', 'Sab SRN'], ['brep:sod', '💰', 'Stock vs OD'], ['brep:o18', '⏳', 'Above 18 Days'], ['bstk', '📱', 'Stock Report'], ['bzero', '🚫', '0 Days Stock Report'], ['bmod', '🔍', 'Model Search'], ['hisaab', '📒', 'Outlet Hisaab'], ['profile', '👤', 'Profile']]
+  var items = rep ? [['work', '🏠', 'Work Place'], ['bfu', '🔔', 'Follow-up', tot], ['home', '📦', 'SRN'], ['srn', '📋', 'Sab SRN'], ['brep:sod', '💰', 'Stock vs OD'], ['brep:o18', '⏳', 'Above 18 Days'], ['bstk', '📱', 'Stock Report'], ['bzero', '🚫', '0 Days Stock Report'], ['bmod', '🔍', 'Model Search']].concat(u.role === 'admin' ? [['alhome', '🎯', 'Allocation']] : []).concat([['hisaab', '📒', 'Outlet Hisaab'], ['profile', '👤', 'Profile']])
     : [['home', '📦', 'SRN'], ['srn', '📋', 'Sab SRN'], ['hisaab', '📒', 'Outlet Hisaab'], ['profile', '👤', 'Profile']];
   var on = view === 'brep' && R.only ? 'brep:' + R.only : navKey[view];
   return '<div class="sbh"><small>SHREE SIDDHI ENTERPRISES</small><b>Namaste, ' + esc(u.name) + '</b></div>' + items.map(function (n) {
@@ -2282,6 +2306,514 @@ function restore() {
     .withFailureHandler(function () { $('lbtn').disabled = false; out(); })
     .getData(t);
 }
+/* ================= Allocation: cards (canvas) + HTML files ================= */
+/* Neeche ke al* functions HTML files ke andar bhi copy hote hain (toString) - inhe self-contained rakhein */
+var ALDATE = '';
+function alInr(n) { return '₹' + Math.abs(Math.round(n)).toLocaleString('en-IN'); }
+function alQt(d) { return d.v.reduce(function (a, r) { return a + r[1]; }, 0); }
+function alMk(h) { var c = document.createElement('canvas'); c.width = 1080; c.height = h || 7000; return c; }
+function alCtx() { return document.createElement('canvas').getContext('2d'); }
+function alFin(c, y) { var o = document.createElement('canvas'); o.width = 1080; o.height = y; o.getContext('2d').drawImage(c, 0, 0); return o; }
+function alFn(x, n, b) { x.font = (b ? 'bold ' : '') + n + 'px Arial,"Noto Sans Devanagari",sans-serif'; }
+function alWrp(x, s, max) { var out = [], l = ''; String(s).split(' ').forEach(function (w) { var t = l ? l + ' ' + w : w; if (l && x.measureText(t).width > max) { out.push(l); l = w; } else l = t; }); out.push(l); return out; }
+function alDrawInfo(d) {
+  var W = 1080, P = 40, m = alCtx(); alFn(m, 40, 1); var name = alWrp(m, d.p, W - 2 * P), top = 150 + name.length * 50;
+  var c = alMk(top + 90 + d.v.length * 70 + 260), x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, c.height); x.fillStyle = '#1e3a8a'; x.fillRect(0, 0, W, top);
+  x.fillStyle = '#fff'; alFn(x, 34, 1); x.fillText('Shree Siddhi Enterprises', P, 60); alFn(x, 30); x.fillText('Aaj ka Allocation - ' + ALDATE, P, 108);
+  alFn(x, 40, 1); name.forEach(function (l, i) { x.fillText(l, P, 170 + i * 50); });
+  var y = top + 48; x.fillStyle = '#111'; alFn(x, 32, 1); x.fillText('Model', P, y); x.textAlign = 'right'; x.fillText('Qty', W - P, y); x.textAlign = 'left'; y = top + 70;
+  d.v.forEach(function (r) { x.fillStyle = '#ddd'; x.fillRect(P, y, W - 2 * P, 2); x.fillStyle = '#111'; alFn(x, 34); x.fillText(r[0], P, y + 47, W - 2 * P - 100); x.textAlign = 'right'; x.fillText(r[1], W - P, y + 47); x.textAlign = 'left'; y += 70; });
+  x.fillStyle = '#e8edfb'; x.fillRect(0, y + 10, W, 90); x.fillStyle = '#111'; alFn(x, 40, 1); x.fillText('Total Qty', P, y + 70); x.textAlign = 'right'; x.fillText(alQt(d), W - P, y + 70); x.textAlign = 'left';
+  alFn(x, 28); x.fillText('Dhanyavaad', P, y + 150); return alFin(c, y + 190);
+}
+function alDrawHold(d) {
+  var W = 1080, P = 40, m = alCtx(); alFn(m, 50, 1); var name = alWrp(m, d.p.toUpperCase(), W - 2 * P), hh = 100 + name.length * 60;
+  var c = alMk(hh + 1500 + d.v.length * 64), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, c.height);
+  x.fillStyle = '#14614a'; x.fillRect(0, 0, W, hh); x.fillStyle = '#fff'; alFn(x, 26); x.fillText('ALLOCATION DETAILS / एलोकेशन विवरण', P, 50);
+  alFn(x, 50, 1); name.forEach(function (l, i) { x.fillText(l, P, 112 + i * 60); });
+  var y = hh + 20;
+  [['Total OD / कुल बकाया', (d.od < 0 ? '-' : '') + alInr(d.od)], ['Stock OD Difference / स्टॉक OD अंतर', (d.df < 0 ? '-' : '') + alInr(d.df)], ['OD Days / OD के दिन', d.odd + ' days / दिन']].forEach(function (r) {
+    x.fillStyle = '#111'; alFn(x, 30); x.fillText(r[0], P, y + 52); alFn(x, 34, 1); x.textAlign = 'right'; x.fillText(r[1], W - P, y + 52); x.textAlign = 'left'; y += 84; x.fillStyle = '#e5e5e5'; x.fillRect(P, y, W - 2 * P, 2);
+  });
+  y += 34; x.fillStyle = '#fdf3d0'; x.strokeStyle = '#e0b43a'; x.lineWidth = 4; x.fillRect(P, y, W - 2 * P, 170); x.strokeRect(P, y, W - 2 * P, 170);
+  x.fillStyle = '#7a5200'; alFn(x, 27, 1); x.fillText('Fund needed to bill allocation / बिलिंग के लिए आवश्यक फंड', P + 24, y + 48);
+  x.fillStyle = '#8b1a1a'; alFn(x, 76, 1); x.fillText(alInr(d.f), P + 24, y + 138); y += 170 + 50;
+  x.fillStyle = '#14614a'; alFn(x, 32, 1); x.fillText('Allocated Models / आवंटित मॉडल', P, y); y += 24;
+  x.fillRect(P, y, W - 2 * P, 64); x.fillStyle = '#fff'; alFn(x, 28, 1); x.fillText('#', P + 22, y + 42); x.fillText('Model', P + 160, y + 42); x.textAlign = 'right'; x.fillText('Qty', W - P - 24, y + 42); x.textAlign = 'left'; y += 64;
+  d.v.forEach(function (r, i) { x.fillStyle = '#111'; alFn(x, 29); x.textAlign = 'center'; x.fillText(i + 1, P + 50, y + 42); x.textAlign = 'left'; x.fillText(r[0], P + 160, y + 42, W - 2 * P - 300); x.textAlign = 'right'; alFn(x, 30, 1); x.fillText(r[1], W - P - 24, y + 42); x.textAlign = 'left'; y += 64; x.fillStyle = '#e5e5e5'; x.fillRect(P, y, W - 2 * P, 2); });
+  x.fillStyle = '#e8f1ec'; x.fillRect(P, y, W - 2 * P, 64); x.fillStyle = '#111'; alFn(x, 29, 1); x.fillText('Total / कुल', P + 160, y + 42); x.textAlign = 'right'; x.fillText(alQt(d), W - P - 24, y + 42); x.textAlign = 'left'; y += 64 + 40;
+  var why = d.df < 0 ? 'Stock OD difference minus me hai' : 'OD ' + d.odd + ' din se pending hai';
+  alFn(x, 28); var nt = alWrp(x, 'Hold ka karan: ' + why + '. सर, ये models आपको आपकी sale के अनुसार allocate किए गए हैं। कृपया required fund transfer कर दीजिये ताकि आपकी billing सुनिश्चित हो सके। धन्यवाद', W - 2 * P - 60), nh = nt.length * 42 + 36;
+  x.fillStyle = '#eef3ef'; x.fillRect(P, y, W - 2 * P, nh); x.fillStyle = '#14614a'; x.fillRect(P, y, 10, nh); x.fillStyle = '#222'; nt.forEach(function (l, i) { x.fillText(l, P + 34, y + 46 + i * 42); }); y += nh + 40; return alFin(c, y);
+}
+/* Group cards (Final / Hold) aur Backend Billing card: lambi list ko pages me todta hai */
+function alPages(list, head, sub, rowH, bandCol, foot) {
+  /* rowH(x,d) -> {h, draw(x,y)} ; list = [{band:'TL ..', d:..}] */
+  var W = 1080, P = 40, pages = [], cur = null, MAXH = 3300, lastBand = null, mctx = alCtx();
+  var start = function () {
+    var c = alMk(MAXH + 900), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, c.height);
+    x.fillStyle = head[1]; x.fillRect(0, 0, W, 150); x.fillStyle = '#fff'; alFn(x, 36, 1); x.fillText('Shree Siddhi Enterprises', P, 62); alFn(x, 30); x.fillText(head[0] + ' - ' + ALDATE, P, 112);
+    x.fillStyle = '#e8edfb'; x.fillRect(0, 150, W, 56); x.fillStyle = '#111'; alFn(x, 26, 1); sub(x, 150);
+    cur = { c: c, x: x, y: 206 }; pages.push(cur); lastBand = null;
+  };
+  start();
+  list.forEach(function (it) {
+    var r = rowH(mctx, it.d), need = r.h + (it.band !== lastBand ? 64 : 0);
+    if (cur.y + need > MAXH) start();
+    var x = cur.x;
+    if (it.band !== lastBand) { x.fillStyle = bandCol; x.fillRect(0, cur.y, W, 56); x.fillStyle = '#fff'; alFn(x, 28, 1); x.fillText(it.band, P, cur.y + 38); cur.y += 64; lastBand = it.band; }
+    r.draw(x, cur.y); cur.y += r.h; x.fillStyle = '#ddd'; x.fillRect(P, cur.y - 2, W - 2 * P, 2);
+  });
+  var last = pages[pages.length - 1]; last.y = foot(last.x, last.y);
+  return pages.map(function (p, i) {
+    var o = alFin(p.c, p.y + 30);
+    if (pages.length > 1) { var q = o.getContext('2d'); q.fillStyle = '#fff'; alFn(q, 24); q.textAlign = 'right'; q.fillText('Page ' + (i + 1) + '/' + pages.length, 1080 - 40, 100); }
+    return o;
+  });
+}
+/* kind: 'f' = Final Allocation (Yes + Check), 'h' = Hold Allocation (No + Blank, fund ke saath) */
+function alDrawGroup(rows, kind) {
+  var W = 1080, P = 40, hold = kind === 'h';
+  var L = rows.filter(function (r) { return hold ? (r.s === 'n' || r.s === 'b') : (r.s === 'y' || r.s === 'c'); });
+  var cnt = L.length, tq = 0, tf = 0; L.forEach(function (r) { tq += alQt(r); tf += r.f || 0; });
+  var tls = []; L.forEach(function (r) { var t = r.tl || '(TL nahi)'; if (tls.indexOf(t) < 0) tls.push(t); });
+  var items = []; tls.forEach(function (t) { L.forEach(function (r) { if ((r.tl || '(TL nahi)') === t) items.push({ band: 'TL ' + t, d: r }); }); });
+  var rowH = function (x, d) {
+    alFn(x, 28, 1); var nl = alWrp(x, d.p, 380), n = Math.max(nl.length + (hold ? 1 : 0), d.v.length); alFn(x, 25);
+    var ml = []; d.v.forEach(function (m) { alWrp(x, m[0], 470).forEach(function (s, i) { ml.push([s, i === 0 ? m[1] : null]); }); });
+    var lines = Math.max(nl.length + (hold ? 1 : 0), ml.length);
+    return { h: lines * 36 + 28, draw: function (c, y) {
+      c.fillStyle = '#111'; alFn(c, 28, 1); nl.forEach(function (s, i) { c.fillText(s, P, y + 40 + i * 36); });
+      if (hold) { c.fillStyle = '#8b1a1a'; alFn(c, 25, 1); c.fillText('Fund ' + alInr(d.f || 0), P, y + 40 + nl.length * 36); }
+      c.fillStyle = '#333'; alFn(c, 25); ml.forEach(function (m, i) { c.fillText(m[0], 450, y + 40 + i * 36); if (m[1] != null) { c.textAlign = 'right'; alFn(c, 25, 1); c.fillText('×' + m[1], 985, y + 40 + i * 36); c.textAlign = 'left'; alFn(c, 25); } });
+      c.fillStyle = '#111'; alFn(c, 32, 1); c.textAlign = 'right'; c.fillText(alQt(d), W - P, y + 42); c.textAlign = 'left';
+    } };
+  };
+  var sub = function (x) { x.fillText('Outlet', P, 188); x.fillText('Model', 450, 188); x.textAlign = 'right'; x.fillText('Qty', W - P, 188); x.textAlign = 'left'; };
+  var foot = function (x, y) {
+    y += 14; x.fillStyle = hold ? '#fef3c7' : '#e8edfb'; x.fillRect(0, y, W, hold ? 170 : 110); x.fillStyle = '#111'; alFn(x, 34, 1);
+    x.fillText('Total: ' + cnt + ' outlet · ' + tq + ' pcs', P, y + 62);
+    if (hold) x.fillText('Total Fund: ' + alInr(tf), P, y + 122);
+    alFn(x, 26); x.fillText('Dhanyavaad', P, y + (hold ? 215 : 160)); return y + (hold ? 240 : 190);
+  };
+  return alPages(items, [hold ? 'Aaj ka Hold Allocation' : 'Aaj ka Final Allocation', hold ? '#92400e' : '#1e3a8a'], sub, rowH, hold ? '#92400e' : '#1e3a8a', foot);
+}
+/* Backend ke liye Billing card: rang se pata chale kya bill karna hai */
+function alDrawBill(rows) {
+  var W = 1080, P = 40, TAG = { y: ['BILL KAREIN', '#1e3a8a'], b: ['BILL - THODA RUK KE', '#b91c1c'], c: ['CHECK - APPROVAL KE BAAD', '#6d28d9'], n: ['HOLD - BILL NAHI', '#6b7280'] };
+  var items = rows.map(function (r) { return { band: 'Allocation sequence', d: r }; });
+  var rowH = function (x, d) {
+    alFn(x, 29, 1); var nl = alWrp(x, d.p, 560), lines = nl.length + d.v.length + 1;
+    return { h: lines * 36 + 26, draw: function (c, y) {
+      var t = TAG[d.s] || TAG.y; c.fillStyle = t[1]; c.fillRect(0, y, 14, lines * 36 + 22);
+      c.fillStyle = '#111'; alFn(c, 29, 1); nl.forEach(function (s, i) { c.fillText(s, P, y + 38 + i * 36); });
+      c.fillStyle = t[1]; alFn(c, 24, 1); c.textAlign = 'right'; c.fillText(t[0], W - P, y + 38); c.textAlign = 'left';
+      c.fillStyle = '#666'; alFn(c, 22); c.fillText('TL ' + (d.tl || '-'), P, y + 38 + nl.length * 36);
+      c.fillStyle = '#333'; alFn(c, 25); d.v.forEach(function (m, i) { c.fillText('• ' + m[0], P + 20, y + 38 + (nl.length + 1 + i) * 36, 780); c.textAlign = 'right'; alFn(c, 25, 1); c.fillText(m[1], W - P, y + 38 + (nl.length + 1 + i) * 36); c.textAlign = 'left'; alFn(c, 25); });
+    } };
+  };
+  var cnt = { y: 0, b: 0, c: 0, n: 0 }, qq = { y: 0, b: 0, c: 0, n: 0 };
+  rows.forEach(function (r) { cnt[r.s]++; qq[r.s] += alQt(r); });
+  var sub = function (x) { alFn(x, 21, 1); x.fillText('Neela=bill · Laal=bill (thoda ruk ke) · Baingani=check · Dhoosar=hold', P, 186); };
+  var foot = function (x, y) {
+    y += 14; x.fillStyle = '#e8edfb'; x.fillRect(0, y, W, 270); x.fillStyle = '#111'; alFn(x, 30, 1);
+    x.fillText('Bill karein (neela): ' + cnt.y + ' outlet · ' + qq.y + ' pcs', P, y + 52); x.fillText('Bill karein, thoda ruk ke (laal): ' + cnt.b + ' outlet · ' + qq.b + ' pcs', P, y + 104);
+    x.fillText('Check, approval ke baad (baingani): ' + cnt.c + ' outlet · ' + qq.c + ' pcs', P, y + 156); x.fillText('Hold, bill nahi (dhoosar): ' + cnt.n + ' outlet · ' + qq.n + ' pcs', P, y + 208);
+    return y + 300;
+  };
+  return alPages(items, ['Billing Allocation', '#1e3a8a'], sub, rowH, '#3b4a6b', foot);
+}
+/* Retailer ko jaane wala text. Yes/Check = jaankari; No/Blank = Hold ka message (TL ko dono Hold hi dikhte hain) */
+function alMsg(d) {
+  var L = d.v.map(function (r, i) { return (i + 1) + '. ' + r[0] + ' – ' + r[1] + ' pcs'; }).join('\n');
+  if (d.s === 'h') return 'प्रिय ' + d.p + ',\n\nकृपया ' + alInr(d.f) + ' ट्रांसफर कर दीजिए, क्योंकि आपकी ' + alQt(d) + ' pcs की allocation अभी hold पर है।\n\nAllocated models:\n' + L + '\n\nFund मिलते ही आपकी billing हो सकेगी। धन्यवाद 🙏\n\n— Shree Siddhi Enterprises';
+  return 'Namaste *' + d.p + '* ji,\n\nAaj (' + ALDATE + ') aapko yeh allocation mila hai:\n\n' + L + '\n\n*Total Qty: ' + alQt(d) + '*\n\nDhanyavaad,\nShree Siddhi Enterprises';
+}
+function alToFile(cv, name) { return new Promise(function (r) { cv.toBlob(function (b) { r(new File([b], name + '.png', { type: 'image/png' })); }, 'image/png'); }); }
+/* cvs = ek canvas ya canvas ki list. Share menu; na chale to download + (num ho to) WhatsApp chat */
+function alShare(cvs, name, txt, num) {
+  if (!Array.isArray(cvs)) cvs = [cvs];
+  return Promise.all(cvs.map(function (c, i) { return alToFile(c, name + (cvs.length > 1 ? ' ' + (i + 1) : '')); })).then(function (fs) {
+    if (navigator.canShare && navigator.canShare({ files: fs })) {
+      return navigator.share({ files: fs, text: txt || '' }).catch(function (e) { if (e && e.name === 'AbortError') return; throw e; });
+    }
+    try { navigator.clipboard.writeText(txt || ''); } catch (e) {}
+    fs.forEach(function (f) { var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); });
+    alert('Is browser me card+text ek saath share nahi ho sakta. Card download hua aur text copy ho gaya hai. Chat me card attach karke text paste karein.');
+    if (num) window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(txt || ''), '_blank');
+  }).catch(function (e) { alert('Share nahi ho paya: ' + (e && e.message || e)); });
+}
+
+/* ================= Allocation: HTML files (TL / Backend / ALL hold) ================= */
+function alJ(o) { return JSON.stringify(o).replace(/</g, '\\u003c').split(String.fromCharCode(8232)).join('').split(String.fromCharCode(8233)).join(''); }
+function alH(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+function alDmy(iso) { var p = String(iso).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : String(iso); }
+function alFnm(s) { return String(s || '').replace(/[^A-Za-z0-9ऀ-ॿ .\-_]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 50) || 'file'; }
+/* TL ko: No aur Blank dono ek jaise 'h' (Hold) dikhte hain. Blank ka koi nishaan file me nahi jata. */
+function alTlRows(rows) {
+  return rows.map(function (r) { return {p: r.p, n: r.m, tl: r.tl, fos: r.fos, s: r.s === 'y' ? 'y' : r.s === 'c' ? 'c' : 'h', f: r.f, od: r.od, df: r.df, odd: r.odd, v: r.v}; });
+}
+/* Ye function HTML file ke andar chalta hai (toString se copy hota hai) - inme app ke variable na vaparein */
+function alTlMain() {
+  var ST = {y: 'Allocation', h: 'Hold', c: 'Allocation'}, flt = {tl: '', st: '', q: ''};
+  function nmf(d) { return d.p.replace(/[^A-Za-z0-9]+/g, '_'); }
+  function cvOf(d) { return d.s === 'h' ? alDrawHold(d) : alDrawInfo(d); }
+  function build() {
+    var h = '';
+    D.forEach(function (d, i) {
+      var cl = d.s === 'h' ? ' hold' : d.s === 'c' ? ' conf' : '';
+      h += '<div class="o' + cl + '" data-i="' + i + '"><div class="top"><label><input type="checkbox" data-k="' + i + '"> <b>' + alHtml(d.p) + '</b></label><span class="ph">' + (d.n ? '+' + d.n + ' · ' : '') + 'TL: ' + alHtml(d.tl) + ' · FOS: ' + alHtml(d.fos) + '</span></div><span class="tg t' + d.s + '">' + ST[d.s] + (d.s === 'h' ? ' · Fund ' + alInr(d.f) : '') + '</span><img alt="" data-i="' + i + '"><pre>' + alHtml(alMsg(d)) + '</pre><a class="s" href="#" data-i="' + i + '">WhatsApp pe Card + Text bhejo</a></div>';
+    });
+    document.getElementById('list').innerHTML = h;
+    var paint = function (im) { if (im.src) return; var d = D[+im.dataset.i]; im.src = cvOf(d).toDataURL('image/png'); };
+    var ims = [].slice.call(document.querySelectorAll('img[data-i]'));
+    if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { paint(e.target); io.unobserve(e.target); } }); }, {rootMargin: '600px'}); ims.forEach(function (im) { io.observe(im); }); }
+    else ims.forEach(paint);
+    [].forEach.call(document.querySelectorAll('a.s'), function (a) { a.onclick = function (e) { e.preventDefault(); var d = D[+a.dataset.i]; alShare(cvOf(d), nmf(d), alMsg(d), d.n); }; });
+    [].forEach.call(document.querySelectorAll('input[type=checkbox]'), function (x) {
+      try { x.checked = localStorage.getItem(KEY + x.dataset.k) === '1'; } catch (e) {}
+      x.onchange = function () { try { localStorage.setItem(KEY + x.dataset.k, x.checked ? '1' : '0'); } catch (e) {} upd(); };
+    });
+    upd();
+  }
+  function upd() {
+    var cb = [].slice.call(document.querySelectorAll('input[type=checkbox]'));
+    document.getElementById('c').textContent = cb.filter(function (x) { return x.checked; }).length + ' / ' + cb.length + ' bheje gaye';
+    [].forEach.call(document.querySelectorAll('.o'), function (o) { o.classList.toggle('done', o.querySelector('input').checked); });
+  }
+  function apply() {
+    [].forEach.call(document.querySelectorAll('.o'), function (o) { var d = D[+o.dataset.i]; o.style.display = ((!flt.tl || d.tl === flt.tl) && (!flt.st || d.s === flt.st) && d.p.toLowerCase().indexOf(flt.q) > -1) ? '' : 'none'; });
+  }
+  function chips() {
+    var h = '<button class="chip on" data-g="st" data-v="">Sab (' + D.length + ')</button>';
+    ['y', 'h'].forEach(function (s) { var n = D.filter(function (d) { return d.s === s || (s === 'y' && d.s === 'c'); }).length; if (n) h += '<button class="chip" data-g="st" data-v="' + s + '">' + (s === 'h' ? 'Hold' : 'Allocation') + ' (' + n + ')</button>'; });
+    if (BK) {
+      var t = []; D.forEach(function (d) { if (t.indexOf(d.tl) < 0) t.push(d.tl); });
+      h += '<span class="sep"></span><button class="chip on" data-g="tl" data-v="">Sab TL</button>';
+      t.forEach(function (x) { h += '<button class="chip" data-g="tl" data-v="' + alHtml(x) + '">' + alHtml(x) + ' (' + D.filter(function (d) { return d.tl === x; }).length + ')</button>'; });
+    }
+    document.getElementById('chips').innerHTML = h;
+    [].forEach.call(document.querySelectorAll('.chip'), function (b) {
+      b.onclick = function () {
+        var v = b.dataset.v; flt[b.dataset.g] = v;
+        [].forEach.call(document.querySelectorAll('.chip[data-g="' + b.dataset.g + '"]'), function (c) { c.classList.toggle('on', c === b); });
+        apply();
+      };
+    });
+  }
+  document.getElementById('q').oninput = function () { flt.q = this.value.toLowerCase(); apply(); };
+  build(); chips();
+}
+function alHtml(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+var AL_TLCSS = 'body{margin:0;font-family:system-ui,sans-serif;background:#eef3f1;color:#1d2b27}header{position:sticky;top:0;background:#0f5c4d;color:#fff;padding:10px 14px;z-index:2}header small{display:block;opacity:.85}main{padding:10px;max-width:560px;margin:auto}p.h{font-size:13px}input[type=search]{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #bcd;margin:6px 0 10px;font-size:15px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}.chip{border:1px solid #0f5c4d;background:#fff;color:#0f5c4d;border-radius:16px;padding:6px 11px;font-size:13px}.chip.on{background:#0f5c4d;color:#fff}.sep{width:100%;height:0}.o{background:#fff;border-radius:12px;padding:10px;margin-bottom:12px;border:1px solid #d5e0dc}.o.hold{border:2px solid #c2410c}.o.conf{border:2px solid #1e3a8a}.o.done{opacity:.45}.top{font-size:14px;display:flex;justify-content:space-between;gap:8px}.ph{color:#666;font-size:12px;text-align:right}.tg{display:inline-block;margin:6px 0 0;border-radius:10px;padding:3px 10px;font-size:12px;font-weight:bold}.ty,.tc{background:#dbe6ff;color:#1e3a8a}.th{background:#fef3c7;color:#92400e}img{width:100%;border-radius:8px;margin:8px 0}pre{white-space:pre-wrap;font-family:inherit;font-size:13px;background:#f1f6f4;border-left:4px solid #0f5c4d;padding:8px 10px;border-radius:6px;margin:0 0 8px}a.s{display:block;text-align:center;padding:13px 6px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:15px;background:#25d366;color:#fff}@media print{.chips,input[type=search],a.s{display:none!important}}';
+var AL_FNS = function () { return [alInr, alQt, alMk, alCtx, alFin, alFn, alWrp, alDrawInfo, alDrawHold, alMsg, alToFile, alShare, alHtml, alTlMain].map(function (f) { return f.toString(); }).join('\n'); };
+/* title: header ka naam; sub: chhoti line; bk: true = sab TL ka mix file (TL chips) */
+function alTlHtml(rows, title, sub, bk, date) {
+  var dmy = alDmy(date);
+  return '<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + alH(title) + ' ' + dmy + '</title><style>' + AL_TLCSS + '</style></head><body><header><b>' + alH(title) + ' — ' + dmy + '</b><small id="c"></small><small>' + alH(sub) + '</small></header><main><p class="h"><b>WhatsApp pe Card + Text bhejo</b> dabao: share menu khulega, usme WhatsApp aur wahi outlet chuno. Card aur poora text ek saath jayega.</p><input type="search" id="q" placeholder="Outlet search karo..."><div class="chips" id="chips"></div><div id="list"></div></main><script>' + AL_FNS() + '\nvar ALDATE=' + alJ(dmy) + ',D=' + alJ(rows) + ',BK=' + (bk ? 'true' : 'false') + ',KEY=' + alJ('al' + date + (bk ? 'bk' : title)) + ';\nalTlMain();\n<\/script></body></html>';
+}
+/* Backend combined file: aapki Allocation_13-12-2026.html jaisa. Neela=Yes, Laal=Blank, Baingani=Check, Dhoosar=No */
+function alBackHtml(rows, date) {
+  var dmy = alDmy(date), cnt = {y: 0, b: 0, c: 0, n: 0}, tq = 0; ALDATE = dmy;
+  rows.forEach(function (r) { cnt[r.s]++; tq += alQt(r); });
+  var css = 'body{font-family:Arial,sans-serif;background:#f3f4f6;color:#111;margin:0;padding:12px}main{max-width:640px;margin:auto}h1{font-size:20px;margin:4px 0}p{margin:4px 0 12px}input{width:100%;box-sizing:border-box;padding:10px;font-size:16px;margin-bottom:12px}section{background:#fff;border:1px solid #ccc;border-radius:8px;overflow:hidden;margin-bottom:12px;break-inside:avoid}h2{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin:0;padding:10px;background:#1e3a8a;color:#fff}h2 b{white-space:nowrap}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 10px;border-top:1px solid #ddd;text-align:left}th:last-child,td:last-child{text-align:right;width:50px}details{padding:8px 10px;border-top:1px solid #ddd;font-size:14px}pre{white-space:pre-wrap;font-family:inherit}.card{display:block;width:calc(100% - 20px);margin:10px;padding:12px;border:0;border-radius:6px;background:#1e3a8a;color:#fff;font-size:15px;font-weight:bold}.num{text-align:center;font-size:13px;margin:-4px 0 10px}section.red{border:2px solid #b91c1c}section.red h2{background:#b91c1c}section.red .card{background:#b91c1c}section.chk{border:2px solid #6d28d9}section.chk h2{background:#6d28d9}section.chk .card{background:#6d28d9}section.hold{border:2px solid #6b7280;opacity:.85}section.hold h2{background:#6b7280}.tg{padding:8px 10px;font-size:13px;font-weight:bold;border-top:1px solid #ddd}.tg.r{color:#b91c1c;background:#fef2f2}.tg.c{color:#6d28d9;background:#f5f3ff}.tg.h{color:#374151;background:#f3f4f6}small.tl{font-weight:normal;opacity:.9}@media print{details,.card,.num,input{display:none!important}body{background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
+  var body = rows.map(function (r, i) {
+    var cl = r.s === 'b' ? 'red' : r.s === 'c' ? 'chk' : r.s === 'n' ? 'hold' : '', t = alQt(r);
+    var tag = r.s === 'b' ? '<div class="tg r">Laal = Blank: bill karna hai, thoda ruk ke (TL ko ye Hold dikh raha hai)</div>' : r.s === 'c' ? '<div class="tg c">Baingani = Check: PO confirm/approval ke baad bill</div>' : r.s === 'n' ? '<div class="tg h">Dhoosar = Hold: bill NAHI karna' + (r.f ? ' · Fund maanga: ' + alInr(r.f) : '') + '</div>' : '';
+    var msg = alMsg({p: r.p, v: r.v, s: 'y'});
+    var btn = (r.s === 'y' || r.s === 'c') ? '<button class="card" data-c="' + alH(alJ({p: r.p, v: r.v, t: msg, n: r.m})) + '" onclick="card(this)">WhatsApp par bhejein (Card + Message)</button>' + (r.m ? '<div class="num">Number: +' + alH(r.m) + '</div>' : '') : '';
+    return '<section class="' + cl + '"><h2><span>' + (i + 1) + '. ' + alH(r.p) + (r.tl ? ' <small class="tl">(TL ' + alH(r.tl) + ')</small>' : '') + '</span><b>Qty ' + t + '</b></h2><table><tr><th>Model</th><th>Qty</th></tr>' + r.v.map(function (v) { return '<tr><td>' + alH(v[0]) + '</td><td>' + v[1] + '</td></tr>'; }).join('') + '</table>' + tag + ((r.s === 'y' || r.s === 'c') ? '<details><summary>Message dekhein</summary><pre>' + alH(msg) + '</pre></details>' : '') + btn + '</section>';
+  }).join('');
+  var js = 'var ALDATE=' + alJ(dmy) + ';\n' + AL_FNS() + '\nfunction card(btn){var d=JSON.parse(btn.dataset.c);alShare(alDrawInfo(d),d.p.replace(/[^A-Za-z0-9]+/g," ").trim()+" ' + dmy.replace(/\//g, '-') + '",d.t,d.n)}';
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Allocation ' + dmy + '</title><style>' + css + '</style></head><body><main><h1>Shree Siddhi Enterprises - Allocation ' + dmy + '</h1><p>Neela = Yes (' + cnt.y + ') | Laal = Blank, bill karna hai thoda ruk ke (' + cnt.b + ') | Baingani = Check (' + cnt.c + ') | Dhoosar = Hold, bill nahi (' + cnt.n + ') | Parties: ' + rows.length + ' | Total Qty: ' + tq + '</p><input placeholder="Party ya model search karein" oninput="var q=this.value.toLowerCase();document.querySelectorAll(\'section\').forEach(function(s){s.style.display=s.textContent.toLowerCase().includes(q)?\'\':\'none\'})">' + body + '</main><script>' + js + '<\/script></body></html>';
+}
+
+/* ================= Allocation: screens (sirf Admin) ================= */
+var AL = {pr: null, pe: null, d: null, tab: 0, f: {}, q: '', al: {}, sel: {}, rem: {}, fund: {}, today: null, fp: null, cv: null, perr: ''};
+var AL_VIEWS = ['alhome', 'alprio', 'alsheet', 'alrev', 'alres'];
+var AL_REM = {y: 'Yes', n: 'No', b: 'Blank', c: 'Check'};
+function alOpen() {
+  AL.pe = null; AL.perr = '';
+  call('getPrio', [token], function (r) { AL.pr = r.rows; call('getAllocToday', [token], function (t) { AL.today = t; if (view === 'alhome') render(); }); });
+}
+function alInr0(n) { return n == null ? '-' : (n < 0 ? '-' : '') + '₹' + Math.abs(Math.round(n)).toLocaleString('en-IN'); }
+function alTile() { return '<div class="hero2" data-go="alhome" style="margin-bottom:12px"><div class="hn" style="font-size:34px">🎯</div><div style="flex:1"><b style="font-size:19px">Allocation</b><div class="sub">Retailer ko priority se allocation (Admin)</div></div></div>'; }
+function alHomeHtml() {
+  var n = AL.pr ? AL.pr.length : 0, w = AL.pr ? AL.pr.filter(function (r) { return r.p > 0; }).length : 0, t = AL.today;
+  var h = backbar('Allocation') + (AL.pr === null ? '<div class="fnote">Load ho raha hai...</div>' : '');
+  h += '<div class="led" style="cursor:default"><b>1️⃣ Priority list</b><div class="mute" style="margin:3px 0 8px">' + (n ? n + ' outlet · ' + w + ' me priority (1 sabse upar)' : 'Abhi list nahi bani') + '</div><button class="bt p" style="width:100%" data-a="al_prio">' + (n ? '✏️ List badlein / Excel upload' : '📁 Excel se list banayein') + '</button></div>';
+  h += '<div class="led" style="cursor:default"><b>2️⃣ Nayi allocation</b><div class="mute" style="margin:3px 0 8px">Shree Siddhi (MD) godown ka stock, priority ke hisaab se retailers me baantein.</div><button class="bt p" style="width:100%" data-a="al_new"' + (n ? '' : ' disabled') + '>➕ Allocation shuru karein</button></div>';
+  if (t) h += '<div class="led" style="cursor:default"><b>3️⃣ Aaj ki allocation</b><div class="mute" style="margin:3px 0 8px">' + t.rows.length + ' outlet · ' + esc(t.at || '') + ' · ' + esc(t.by || '') + '<br>Ye data sirf aaj ke liye hai, kal apne-aap hat jayega.</div><button class="bt w" style="width:100%" data-a="al_res">📤 Files aur cards</button></div>';
+  return h + '<div style="height:20px"></div>';
+}
+/* ---- Priority list ---- */
+function alPrioHtml() {
+  var rows = AL.pe || [], h = backbar('Priority list');
+  h += '<div class="fnote">Excel me 2 column: <b style="cursor:default">Outlet</b> aur <b style="cursor:default">Priority</b> (1 = sabse upar … 6 = sabse neeche; khali ya 0 = allocation me nahi). Allocation me outlet isi Excel ke row-order me dikhenge.</div>';
+  if (AL.perr) h += '<div class="msgb m-r">' + esc(AL.perr) + '</div>';
+  h += '<div style="padding:10px 16px 0"><label class="bt p" style="display:block"><input type="file" id="alfile" accept=".xlsx,.xls" hidden>⬆️ Excel upload</label></div>';
+  if (rows.length) {
+    h += '<div style="padding:10px 16px 0"><input class="in" id="alps" placeholder="Outlet search karein"></div><div class="fnote" id="alpc"></div>';
+    h += '<div style="padding:6px 16px 0">' + rows.map(function (r, i) { return '<div class="alpr" data-n="' + esc(r[0].toLowerCase()) + '"><span class="alpn">' + (i + 1) + '. ' + esc(r[0]) + '</span><input class="alpi" type="number" inputmode="numeric" min="0" max="99" data-alp="' + i + '" value="' + (r[1] || '') + '" placeholder="-"></div>'; }).join('') + '</div>';
+    h += '<div style="padding:0 14px"><button class="big" data-a="al_psave">Priority list save karein</button></div>';
+  }
+  return h + '<div style="height:24px"></div>';
+}
+function alPrioParse(file) {
+  if (!file) return; AL.perr = '';
+  loadLib(XLSX_URL, function () { return window.XLSX; }, function () {
+    var rd = new FileReader();
+    rd.onload = function (e) {
+      try {
+        var wb = XLSX.read(new Uint8Array(e.target.result), {type: 'array'}), rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1, defval: null, raw: true}), out = [], seen = {};
+        rows.forEach(function (r, i) {
+          var n = String(r[0] == null ? '' : r[0]).trim(); if (!n) return;
+          var p = r[1] == null || r[1] === '' ? NaN : Number(r[1]);
+          if (i === 0 && isNaN(p) && r[1] != null && /[a-z]/i.test(String(r[1]))) return;
+          var k = n.toLowerCase().replace(/[^a-z0-9]/g, ''); if (seen[k]) return; seen[k] = 1;
+          out.push([n, p >= 1 && p <= 99 ? Math.round(p) : 0]);
+        });
+        if (!out.length) throw new Error('File me outlet ka naam nahi mila. Pehla column Outlet, doosra Priority hona chahiye.');
+        if (out.length > 3000) throw new Error('3000 se zyada outlet nahi le sakte.');
+        AL.pe = out;
+      } catch (er) { AL.perr = er.message; }
+      render();
+    };
+    rd.readAsArrayBuffer(file);
+  }, function () { AL.perr = 'Excel padhne ka tool load nahi hua. Internet check karke dobara try karein.'; render(); });
+}
+/* ---- Allocation sheet ---- */
+function alDraftKey() { return 'alDraft'; }
+function alSaveDraft() { try { localStorage.setItem(alDraftKey(), JSON.stringify({t: AL.d.today, u: AL.d.upd, no: AL.d.outlets.length, nm: AL.d.models.length, al: AL.al, rem: AL.rem, fund: AL.fund})); } catch (e) {} }
+function alLoadDraft() {
+  try {
+    var j = JSON.parse(localStorage.getItem(alDraftKey()) || 'null');
+    if (j && j.t === AL.d.today && j.u === AL.d.upd && j.no === AL.d.outlets.length && j.nm === AL.d.models.length) { AL.al = j.al || {}; AL.rem = j.rem || {}; AL.fund = j.fund || {}; return true; }
+  } catch (e) {}
+  return false;
+}
+function alStart() {
+  call('getAllocData', [token], function (d) {
+    AL.d = d; AL.al = {}; AL.rem = {}; AL.fund = {}; AL.tab = 0; AL.f = {}; AL.q = ''; AL.sel = {};
+    var dr = alLoadDraft(); view = 'alsheet'; render(); window.scrollTo(0, 0);
+    if (dr) toast('<b>Pichhla adhoora kaam wapas aa gaya.</b>');
+    if (d.nmiss) say(d.nmiss + ' outlet ka Report/Stock data nahi mila (naam match nahi hua), unme stock/OD khali dikhega.');
+  });
+}
+function alStockDays(st, sl) { return st <= 0 ? 0 : sl > 0 ? Math.floor(st * 30 / sl) : null; }
+function alCell(oi, mi) {
+  var o = AL.d.outlets[oi], m = AL.d.models[mi], ms = o.ms[m.mk] || [0, 0], st = ms[0], sl = ms[1];
+  return {st: st, sl: sl, sd: alStockDays(st, sl), a: AL.al[oi + '|' + mi] || 0};
+}
+function alVal(oi, mi, c) {
+  var o = AL.d.outlets[oi]; if (c === 'p') return String(o.p); if (c === 'n') return o.n;
+  var x = alCell(oi, mi); if (c === 'sd') return x.sd == null ? 'No sale' : String(x.sd);
+  return String(c === 'st' ? x.st : c === 'sl' ? x.sl : x.a);
+}
+function alVis(mi) {
+  var f = AL.f[mi] || {}, q = AL.q.toLowerCase(), out = [];
+  AL.d.outlets.forEach(function (o, oi) {
+    if (q && o.n.toLowerCase().indexOf(q) < 0) return;
+    for (var c in f) if (!f[c][alVal(oi, mi, c)]) return;
+    out.push(oi);
+  });
+  return out;
+}
+function alTot(mi) { var t = 0; AL.d.outlets.forEach(function (o, oi) { t += AL.al[oi + '|' + mi] || 0; }); return t; }
+var AL_COLS = [['p', 'Pri', 'alc-p'], ['n', 'Retailer', 'alc-n'], ['sl', 'Sale/mah', 'alc-s'], ['st', 'Stock', 'alc-s'], ['sd', 'Stock days', 'alc-s'], ['a', 'Allocate', 'alc-a']];
+function alSheetHtml() {
+  var d = AL.d, h = backbar('Allocation') + '<div class="fnote">Stock/Sale: ' + esc(fdate(d.date)) + ' ka data · Sale 30 din ki (sirf Admin ko dikhti hai)</div>';
+  h += '<div class="altabs">' + d.models.map(function (m, i) { var t = alTot(i); return '<div class="alt' + (i === AL.tab ? ' on' : '') + '" data-a="al_tab" data-i="' + i + '">' + esc(m.n) + ' <span>' + (m.av - t) + '/' + m.av + '</span></div>'; }).join('') + '</div>';
+  h += '<div class="alcnt" id="alcnt"></div>';
+  h += '<div style="padding:8px 16px 0;display:flex;gap:8px"><input class="in" id="alqs" placeholder="Retailer search" style="margin:0" value="' + esc(AL.q) + '"><button class="bt" style="flex:0 0 auto;padding:0 12px" data-a="al_fclr">✕ Filter hatayein</button></div><div id="altags"></div>';
+  h += '<div class="albulk"><span id="alsc" class="mute"></span><input class="in" id="albn" type="number" inputmode="numeric" min="1" placeholder="har ek ko N pcs" style="width:120px;margin:0"><button class="bt p" style="flex:0 0 auto;padding:10px" data-a="al_bulk">Lagayein</button><button class="bt w" style="flex:0 0 auto;padding:10px" data-a="al_auto">Priority se bharo</button><button class="bt" style="flex:0 0 auto;padding:10px" data-a="al_clear">Allocation saaf</button></div>';
+  h += '<div class="alwrap"><table class="altb"><thead><tr><th class="alc-c"><span data-a="al_all" id="alallb">☐</span></th>' + AL_COLS.map(function (c) { return '<th class="' + c[2] + '" data-a="al_fo" data-c="' + c[0] + '">' + c[1] + ' <i class="alfi" id="alfi-' + c[0] + '">▾</i></th>'; }).join('') + '</tr></thead><tbody id="algrid"></tbody></table></div>';
+  h += '<div style="padding:0 14px"><button class="big" data-a="al_review">Aage: Review ➜</button></div><div style="height:30px"></div>';
+  return h;
+}
+function alFill() {
+  if (view !== 'alsheet' || !AL.d) return;
+  var mi = AL.tab, vis = alVis(mi), m = AL.d.models[mi], f = AL.f[mi] || {}, allOn = vis.length && vis.every(function (oi) { return AL.sel[oi]; });
+  $('algrid').innerHTML = vis.map(function (oi) {
+    var o = AL.d.outlets[oi], x = alCell(oi, mi), a = AL.al[oi + '|' + mi] || '';
+    return '<tr' + (AL.sel[oi] ? ' class="alsl"' : '') + '><td class="alc-c" data-a="al_sel" data-i="' + oi + '">' + (AL.sel[oi] ? '☑' : '☐') + '</td><td class="alc-p">' + o.p + '</td><td class="alc-n">' + esc(o.n) + '</td><td class="alc-s">' + x.sl + '</td><td class="alc-s">' + x.st + '</td><td class="alc-s">' + (x.sd == null ? '—' : x.sd) + '</td><td class="alc-a"><input class="alq" type="number" inputmode="numeric" min="0" data-alq="' + oi + '" value="' + a + '"></td></tr>';
+  }).join('') || '<tr><td colspan="7" class="mute" style="padding:16px">Koi outlet nahi dikh raha (filter check karein).</td></tr>';
+  $('alallb').textContent = allOn ? '☑' : '☐';
+  AL_COLS.forEach(function (c) { var e = $('alfi-' + c[0]); if (e) e.className = 'alfi' + (f[c[0]] ? ' on' : ''); });
+  var tg = Object.keys(f).map(function (c) { var nm2 = AL_COLS.filter(function (z) { return z[0] === c; })[0][1]; return '<span class="altg" data-a="al_fo" data-c="' + c + '">' + nm2 + ': ' + Object.keys(f[c]).length + ' chune ✕</span>'; }).join('');
+  $('altags').innerHTML = tg ? '<div class="altags">' + tg + '<span class="altg r" data-a="al_fclr">✕ Sab filter hatayein</span></div>' : '';
+  alCnt();
+}
+function alCnt() {
+  var mi = AL.tab, m = AL.d.models[mi], t = alTot(mi), vis = alVis(mi).length;
+  $('alcnt').innerHTML = '<div><b>' + m.av + '</b>Hamare paas</div><div><b>' + t + '</b>Allocate hue</div><div class="' + (m.av - t < 0 ? 'bad' : '') + '"><b>' + (m.av - t) + '</b>Bacha hua</div><div><b>' + vis + '</b>Dikh rahe outlet</div>';
+  var s = 0; Object.keys(AL.sel).forEach(function (k) { s++; }); $('alsc').textContent = s ? s + ' chune' : '';
+  var ts = document.querySelectorAll('.alt'); if (ts[mi]) ts[mi].lastElementChild.textContent = (m.av - t) + '/' + m.av;
+}
+/* qty lagao: model ke bache hue stock se zyada nahi ja sakta */
+function alSet(oi, mi, q) {
+  var k = oi + '|' + mi, cur = AL.al[k] || 0, left = AL.d.models[mi].av - alTot(mi) + cur;
+  q = Math.max(0, Math.round(q) || 0); var cl = false;
+  if (q > left) { q = left; cl = true; }
+  if (q) AL.al[k] = q; else delete AL.al[k];
+  return cl;
+}
+function alAuto() {
+  var mi = AL.tab, m = AL.d.models[mi], n = 0;
+  alVis(mi).forEach(function (oi) {
+    if (AL.al[oi + '|' + mi]) return;
+    var x = alCell(oi, mi), left = m.av - alTot(mi); if (left <= 0) return;
+    var need = Math.max(0, x.sl - x.st), q = Math.min(need, Math.ceil(x.sl / 6), left);
+    if (q > 0) { alSet(oi, mi, q); n++; }
+  });
+  return n;
+}
+function alFilterOv(c) {
+  var mi = AL.tab, vals = {}, cur = (AL.f[mi] || {})[c];
+  AL.d.outlets.forEach(function (o, oi) { var v = alVal(oi, mi, c); vals[v] = (vals[v] || 0) + 1; });
+  var ks = Object.keys(vals).sort(function (a, b) { var x = Number(a), y = Number(b); return isNaN(x) || isNaN(y) ? (a < b ? -1 : a > b ? 1 : 0) : x - y; });
+  var sel = {}; ks.forEach(function (k) { if (!cur || cur[k]) sel[k] = 1; });
+  AL.fp = {c: c, ks: ks, vals: vals, sel: sel, q: ''};
+  alFilterDraw(true);
+}
+function alFilterDraw(first) {
+  var p = AL.fp, q = p.q.toLowerCase(), shown = p.ks.filter(function (k) { return !q || k.toLowerCase().indexOf(q) > -1; });
+  var all = shown.length && shown.every(function (k) { return p.sel[k]; });
+  var body = '<div class="alfl">' + '<div class="alfo" data-a="al_fall">' + (all ? '☑' : '☐') + ' (Sab chunein)</div>' + shown.map(function (k, i) { return '<div class="alfo" data-a="al_fpick" data-i="' + p.ks.indexOf(k) + '">' + (p.sel[k] ? '☑' : '☐') + ' ' + esc(k) + ' <span>(' + p.vals[k] + ')</span></div>'; }).join('') + '</div>';
+  if (first) overlay('<h3>' + AL_COLS.filter(function (c) { return c[0] === p.c; })[0][1] + ' filter</h3><input class="in" id="alfsq" placeholder="Search" autocomplete="off"><div id="alfb">' + body + '</div><div class="row g8" style="margin-top:10px"><button class="bt" data-a="al_fclr1">Filter hatayein</button><button class="bt p" data-a="al_fok">OK</button></div>');
+  else $('alfb').innerHTML = body;
+}
+/* ---- Review ---- */
+function alRows() {
+  var d = AL.d, out = [];
+  d.outlets.forEach(function (o, oi) {
+    var v = []; d.models.forEach(function (m, mi) { var q = AL.al[oi + '|' + mi]; if (q > 0) v.push([m.n, q, mi]); });
+    if (v.length) out.push({oi: oi, o: o, v: v, s: AL.rem[oi] || 'y', f: AL.fund[oi] || ''});
+  });
+  return out;
+}
+function alRevHtml() {
+  var rs = alRows(), h = backbar('Review');
+  if (!rs.length) return h + '<div class="fnote">Abhi koi allocation nahi lagi. Pehle sheet me qty daalein.</div>';
+  h += '<div class="alcnt" id="alrc"></div><div class="fnote">Har retailer ka remark chunein. <b style="cursor:default">No</b> aur <b style="cursor:default">Blank</b> me Fund likhna zaroori hai.</div>';
+  h += rs.map(function (r) {
+    var o = r.o, tq = r.v.reduce(function (a, b) { return a + b[1]; }, 0);
+    return '<div class="led alrv" data-oi="' + r.oi + '" style="cursor:default"><div class="row"><b>' + o.p + '. ' + esc(o.n) + '</b><b>' + tq + ' pcs</b></div><div class="mute" style="margin:4px 0">' + r.v.map(function (x) { return esc(x[0]) + ' × ' + x[1]; }).join('<br>') + '</div>' +
+      '<div class="alrd"><span>Stock−OD <b class="' + (o.df < 0 ? 'neg' : '') + '">' + alInr0(o.df) + '</b></span><span>OD <b>' + alInr0(o.od) + '</b></span><span>OD din <b>' + (o.odd == null ? '-' : o.odd) + '</b></span><span>18+ din ka ₹ <b>' + alInr0(o.o18) + '</b></span></div>' +
+      '<div class="row g8" style="margin-top:8px"><select class="in alsel" data-alr="' + r.oi + '" style="margin:0">' + ['y', 'n', 'b', 'c'].map(function (k) { return '<option value="' + k + '"' + (r.s === k ? ' selected' : '') + '>' + AL_REM[k] + '</option>'; }).join('') + '</select><input class="in" type="number" inputmode="numeric" data-alf="' + r.oi + '" placeholder="Fund ₹" value="' + r.f + '" style="margin:0"></div></div>';
+  }).join('');
+  return h + '<div style="padding:0 14px"><button class="big" data-a="al_make">OK, allocation file banayein</button></div><div style="height:30px"></div>';
+}
+function alRevCnt() {
+  var rs = alRows(), c = {y: 0, n: 0, b: 0, c: 0}, tq = 0, tf = 0;
+  rs.forEach(function (r) { c[r.s]++; tq += r.v.reduce(function (a, b) { return a + b[1]; }, 0); tf += Number(r.f) || 0; });
+  var e = $('alrc'); if (e) e.innerHTML = '<div><b>' + c.y + '</b>Yes</div><div><b>' + c.n + '</b>No (Hold)</div><div><b>' + c.b + '</b>Blank</div><div><b>' + c.c + '</b>Check</div><div><b>' + tq + '</b>Total pcs</div><div><b>' + alInr0(tf) + '</b>Total fund</div>';
+}
+function alMake() {
+  var rs = alRows(), bad = null, out = [];
+  rs.forEach(function (r) { if ((r.s === 'n' || r.s === 'b') && !(Number(r.f) > 0) && !bad) bad = r.o.n; });
+  if (bad) return say('"' + bad + '" ka Fund likhein (No/Blank me zaroori hai).');
+  rs.forEach(function (r) { var o = r.o; out.push({p: o.n, m: o.m, tl: o.tl, fos: o.fos, s: r.s, f: Number(r.f) || 0, od: o.od, df: o.df, odd: o.odd, o18: o.o18, v: r.v.map(function (x) { return [x[0], x[1]]; })}); });
+  call('saveAlloc', [token, {rows: out}], function () { call('getAllocToday', [token], function (t) { AL.today = t; try { localStorage.removeItem(alDraftKey()); } catch (e) {} AL.cv = null; view = 'alres'; render(); window.scrollTo(0, 0); }); });
+}
+/* ---- Aaj ke output ---- */
+function alResHtml() {
+  var t = AL.today, h = backbar('Aaj ki allocation');
+  if (!t) return h + '<div class="fnote">Aaj ki allocation nahi hai.</div>';
+  var tls = alTls(t.rows), c = {y: 0, n: 0, b: 0, c: 0}; t.rows.forEach(function (r) { c[r.s]++; });
+  h += '<div class="fnote">' + alDmy(t.date) + ' · ' + t.rows.length + ' outlet · Yes ' + c.y + ' · No ' + c.n + ' · Blank ' + c.b + ' · Check ' + c.c + '<br>Ye data kal apne-aap hat jayega. Files aaj hi share/download kar lein.</div>';
+  h += '<div class="dh">TL KE HISAAB SE FILE</div>';
+  h += tls.map(function (n, i) { return '<div class="led" style="cursor:default"><div class="row"><b>' + esc(n) + '</b><span class="mute">' + t.rows.filter(function (r) { return (r.tl || '(TL nahi)') === n; }).length + ' outlet</span></div><div class="row g8" style="margin-top:8px"><button class="bt w" data-a="al_ftl" data-i="' + i + '">📤 Share</button><button class="bt" data-a="al_ftl" data-i="' + i + '" data-dl="1">⬇️ Download</button></div></div>'; }).join('');
+  h += '<div class="dh">BACKEND / SAB TL</div>';
+  var fb = function (title, sub, k) { return '<div class="led" style="cursor:default"><b>' + title + '</b><div class="mute" style="margin:3px 0 8px">' + sub + '</div><div class="row g8"><button class="bt w" data-a="' + k + '">📤 Share</button><button class="bt" data-a="' + k + '" data-dl="1">⬇️ Download</button></div></div>'; };
+  h += fb('Backend Allocation file', 'Sab party, rang ke saath (neela Yes, laal Blank, baingani Check, dhoosar No)', 'al_fback');
+  h += fb('Sab TL ka Hold file', 'No + Blank wali sab parties, TL chips ke saath', 'al_fhold');
+  h += '<div class="dh">CARD (IMAGE)</div>';
+  var cb = function (title, sub, k) { return '<div class="led" style="cursor:default"><b>' + title + '</b><div class="mute" style="margin:3px 0 8px">' + sub + '</div><button class="bt p" style="width:100%" data-a="al_card" data-k="' + k + '">🖼️ Card banayein</button></div>'; };
+  h += cb('Final Allocation card', 'Outlet | Models | Final qty (Yes + Check). Front-end group ke liye.', 'f');
+  h += cb('Hold Allocation card', 'No + Blank wali parties, fund ke saath', 'h');
+  h += cb('Backend Billing card', 'Kisko bill karna hai: rang ke saath', 'b');
+  h += '<div style="padding:10px 16px 0"><button class="bt" style="width:100%" data-a="al_del">🗑️ Aaj ki allocation hataayein</button></div><div style="height:30px"></div>';
+  return h;
+}
+function alTls(rows) { var o = []; rows.forEach(function (r) { var t = r.tl || '(TL nahi)'; if (o.indexOf(t) < 0) o.push(t); }); return o; }
+function alSaveFile(name, html, dl) {
+  var f = new File([html], name, {type: 'text/html'});
+  if (!dl && navigator.canShare && navigator.canShare({files: [f]})) return navigator.share({files: [f]}).catch(function (e) { if (!e || e.name !== 'AbortError') alDownload(f); });
+  alDownload(f); toast('<b>⬇️ File download ho gayi:</b> ' + esc(name));
+}
+function alDownload(f) { var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); URL.revokeObjectURL(a.href); }, 4000); }
+function alCardShow(cvs, name) {
+  AL.cv = {c: cvs, n: name};
+  overlay('<h3>' + esc(name) + '</h3><div style="max-height:60vh;overflow:auto">' + cvs.map(function (c) { return '<img src="' + c.toDataURL('image/png') + '" style="width:100%;border:1px solid #ddd;margin-bottom:8px">'; }).join('') + '</div><div class="row g8" style="margin-top:10px"><button class="bt w" data-a="al_cshare">📤 Share</button><button class="bt" data-a="al_cdl">⬇️ Download</button></div>');
+}
+function alAct(a, btn) {
+  var t = AL.today, dl = btn.getAttribute('data-dl') === '1', i = Number(btn.getAttribute('data-i')), day;
+  if (a === 'al_prio') { AL.pe = AL.pr.map(function (r) { return [r.n, r.p]; }); AL.perr = ''; view = 'alprio'; return render(); }
+  if (a === 'al_new') return alStart();
+  if (a === 'al_res') { view = 'alres'; return render(); }
+  if (a === 'al_psave') {
+    var pe = AL.pe.map(function (r) { return [r[0], Number(r[1]) >= 1 ? Math.round(Number(r[1])) : 0]; });
+    return call('setPrio', [token, pe], function (r) { AL.pr = pe.map(function (x) { return {n: x[0], p: x[1]}; }); AL.pe = null; toast('<b>✔ Priority list save ho gayi:</b> ' + r.n + ' outlet, ' + r.withP + ' me priority.'); view = 'alhome'; render(); });
+  }
+  if (a === 'al_tab') { AL.tab = i; AL.sel = {}; return render(); }
+  if (a === 'al_sel') { if (AL.sel[i]) delete AL.sel[i]; else AL.sel[i] = 1; return alFill(); }
+  if (a === 'al_all') { var vis = alVis(AL.tab), on = vis.length && vis.every(function (oi) { return AL.sel[oi]; }); vis.forEach(function (oi) { if (on) delete AL.sel[oi]; else AL.sel[oi] = 1; }); return alFill(); }
+  if (a === 'al_fo') return alFilterOv(btn.getAttribute('data-c'));
+  if (a === 'al_fclr') { delete AL.f[AL.tab]; AL.q = ''; return render(); }
+  if (a === 'al_fclr1') { delete (AL.f[AL.tab] || {})[AL.fp.c]; $('overlay').hidden = true; return alFill(); }
+  if (a === 'al_fall') { var q = AL.fp.q.toLowerCase(), sh = AL.fp.ks.filter(function (k) { return !q || k.toLowerCase().indexOf(q) > -1; }), on2 = sh.every(function (k) { return AL.fp.sel[k]; }); sh.forEach(function (k) { if (on2) delete AL.fp.sel[k]; else AL.fp.sel[k] = 1; }); return alFilterDraw(false); }
+  if (a === 'al_fpick') { var k = AL.fp.ks[i]; if (AL.fp.sel[k]) delete AL.fp.sel[k]; else AL.fp.sel[k] = 1; return alFilterDraw(false); }
+  if (a === 'al_fok') {
+    var f = AL.f[AL.tab] = AL.f[AL.tab] || {}, nsel = Object.keys(AL.fp.sel).length;
+    if (!nsel) return say('Kam se kam ek value chunein.');
+    if (nsel === AL.fp.ks.length) delete f[AL.fp.c]; else f[AL.fp.c] = AL.fp.sel;
+    $('overlay').hidden = true; return alFill();
+  }
+  if (a === 'al_bulk') {
+    var n = Math.round(Number($('albn').value)), ks = Object.keys(AL.sel).map(Number), cl = false;
+    if (!(n > 0)) return say('Kitne pcs lagane hain, number likhein.');
+    if (!ks.length) return say('Pehle retailer chunein (☐).');
+    alVis(AL.tab).forEach(function (oi) { if (AL.sel[oi] && alSet(oi, AL.tab, n)) cl = true; });
+    alSaveDraft(); alFill(); return cl ? toast('<b>Stock kam tha, jitna bacha utna hi laga.</b>') : null;
+  }
+  if (a === 'al_auto') { var c = alAuto(); alSaveDraft(); alFill(); return toast(c ? '<b>' + c + ' retailer ko priority se allocation lagi.</b>' : 'Koi naya retailer nahi mila jisko lagana ho.'); }
+  if (a === 'al_clear') { if (!confirm('Is model ki poori allocation saaf karein?')) return; AL.d.outlets.forEach(function (o, oi) { delete AL.al[oi + '|' + AL.tab]; }); alSaveDraft(); return render(); }
+  if (a === 'al_review') { var rs = alRows(); if (!rs.length) return say('Abhi koi allocation nahi lagi.'); AL.d.models.forEach(function (m, mi) { if (alTot(mi) > m.av) say('Stock se zyada allocation: ' + m.n); }); view = 'alrev'; render(); alRevCnt(); return window.scrollTo(0, 0); }
+  if (a === 'al_make') return alMake();
+  if (!t) return;
+  ALDATE = alDmy(t.date); day = t.date;
+  if (a === 'al_ftl') { var tn = alTls(t.rows)[i], rs2 = alTlRows(t.rows.filter(function (r) { return (r.tl || '(TL nahi)') === tn; })); return alSaveFile('TL ' + alFnm(tn) + ' Allocation ' + ALDATE.replace(/\//g, '-') + '.html', alTlHtml(rs2, 'TL ' + tn + ' - Allocation', 'Sirf aapke outlet · Hold aur Allocation', false, day), dl); }
+  if (a === 'al_fback') return alSaveFile('Backend Allocation ' + ALDATE.replace(/\//g, '-') + '.html', alBackHtml(t.rows, day), dl);
+  if (a === 'al_fhold') { var hr = alTlRows(t.rows.filter(function (r) { return r.s === 'n' || r.s === 'b'; })); if (!hr.length) return say('Aaj koi Hold allocation nahi hai.'); return alSaveFile('ALL hold whatsapp ' + ALDATE.replace(/\//g, '-') + '.html', alTlHtml(hr, 'ALL TL - Hold Allocation', 'Sab TL ke hold outlet', true, day), dl); }
+  if (a === 'al_card') {
+    var kd = btn.getAttribute('data-k'); busyCard(function () {
+      if (kd === 'f') { if (!t.rows.some(function (r) { return r.s === 'y' || r.s === 'c'; })) return say('Final allocation me koi outlet nahi.'); alCardShow(alDrawGroup(t.rows, 'f'), 'Final Allocation'); }
+      else if (kd === 'h') { if (!t.rows.some(function (r) { return r.s === 'n' || r.s === 'b'; })) return say('Aaj koi Hold allocation nahi hai.'); alCardShow(alDrawGroup(t.rows, 'h'), 'Hold Allocation'); }
+      else alCardShow(alDrawBill(t.rows), 'Backend Billing');
+    }); return;
+  }
+  if (a === 'al_cshare') return AL.cv && alShare(AL.cv.c, AL.cv.n + ' ' + ALDATE.replace(/\//g, '-'), AL.cv.n + ' ' + ALDATE + ' - Shree Siddhi Enterprises', '');
+  if (a === 'al_cdl') return AL.cv && AL.cv.c.forEach(function (c, j) { alToFile(c, AL.cv.n + ' ' + ALDATE.replace(/\//g, '-') + (AL.cv.c.length > 1 ? ' ' + (j + 1) : '')).then(alDownload); });
+  if (a === 'al_del') { if (!confirm('Aaj ki allocation app se hata dein? (Banayi hui files aapke paas rahengi.)')) return; return call('clearAlloc', [token], function () { AL.today = null; view = 'alhome'; render(); }); }
+}
+function busyCard(fn) { try { ALDATE = alDmy(AL.today.date); fn(); } catch (e) { say('Card nahi ban paya: ' + e.message); } }
+/* input / change hooks */
+function alInput(t) {
+  if (t.id === 'alps') { var s = t.value.toLowerCase(), n = 0; [].forEach.call(document.querySelectorAll('.alpr'), function (e) { var on = e.getAttribute('data-n').indexOf(s) > -1; e.style.display = on ? '' : 'none'; if (on) n++; }); $('alpc').textContent = s ? n + ' mile' : ''; return true; }
+  if (t.hasAttribute('data-alp')) { AL.pe[Number(t.getAttribute('data-alp'))][1] = t.value === '' ? 0 : Number(t.value); return true; }
+  if (t.id === 'alqs') { AL.q = t.value; alFill(); return true; }
+  if (t.hasAttribute('data-alq')) { var oi = Number(t.getAttribute('data-alq')), cl = alSet(oi, AL.tab, Number(t.value)); if (cl) { t.value = AL.al[oi + '|' + AL.tab] || ''; toast('<b>Stock kam hai, jitna bacha utna hi laga.</b>'); } alSaveDraft(); alCnt(); return true; }
+  if (t.hasAttribute('data-alf')) { AL.fund[Number(t.getAttribute('data-alf'))] = t.value; alSaveDraft(); alRevCnt(); return true; }
+  return false;
+}
+function alChange(t) {
+  if (t.id === 'alfile') { alPrioParse(t.files[0]); return true; }
+  if (t.hasAttribute('data-alr')) { AL.rem[Number(t.getAttribute('data-alr'))] = t.value; alSaveDraft(); alRevCnt(); return true; }
+  return false;
+}
+
 restore();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>
