@@ -238,7 +238,7 @@ function uaShort() {
 function isBack() { return data && (data.user.role === 'backend' || data.user.role === 'admin'); }
 function out() {
   try { localStorage.removeItem('srn_tok'); } catch (e) {}
-  token = ''; data = null; sel = {}; view = 'home'; $('toast').hidden = true; $('msg').hidden = true; $('app').hidden = true; $('loginv').hidden = false; $('overlay').hidden = true;
+  lastV = null; token = ''; data = null; sel = {}; view = 'home'; $('toast').hidden = true; $('msg').hidden = true; $('app').hidden = true; $('loginv').hidden = false; $('overlay').hidden = true;
   $('pin').value = ''; pinDraw(); $('lbtn').disabled = false;
 }
 
@@ -925,7 +925,23 @@ function render() {
   $('nav').hidden = view === 'work';
   $('nav').innerHTML = (inRep ? [['work', '🏢', 'Work Place'], ['brep', '📊', 'Report'], ['profile', '👤', 'Profile']] : [[data.user.rep ? 'work' : 'home', '🏠', 'Home'], ['srn', '📦', 'Sab SRN'], ['profile', '👤', 'Profile']]).map(function (n) { return '<div class="' + ((n[0] === (inRep ? 'brep' : nv) || (n[0] === 'work' && nv === 'home')) ? 'on' : '') + '" data-go="' + n[0] + '" data-nav="1"><i>' + n[1] + '</i>' + n[2] + '</div>'; }).join('');
   $('fab').hidden = !((view === 'srn' || view === 'home' || view === 'open') && data.user.role !== 'backend');
+  try {
+    var hs = {v: view, cur: cur, bk: bk};
+    if (!histInit) { history.replaceState(hs, ''); histInit = true; }
+    else if (view !== lastV && !popping) history.pushState(hs, '');
+  } catch (e) {}
+  lastV = view;
 }
+var histInit = false, lastV = null, popping = false;
+window.addEventListener('popstate', function (ev) {
+  if (!data) return;
+  if (!$('overlay').hidden) { $('overlay').hidden = true; try { history.pushState({v: view, cur: cur, bk: bk}, ''); } catch (e) {} return; }
+  var s = ev.state;
+  if (!s || !s.v || s.v === view) return;
+  popping = true; view = s.v; if (s.cur) cur = s.cur; if (s.bk) bk = s.bk; sel = {}; say('');
+  try { render(); } finally { popping = false; }
+  window.scrollTo(0, 0);
+});
 function go(v, el) {
   if (v === 'filter') return filterSheet();
   if (v === 'back') { v = backTo || 'srn'; if (v === 'bucket') backTo = 'open'; else if (v === 'open') backTo = 'home'; }
