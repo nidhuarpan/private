@@ -38,6 +38,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* top bars / chips */
 .top2{padding:16px 16px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .top2 h2{font-size:20px}.back{cursor:pointer;padding:0 8px 0 0;color:var(--acc)}
+.rbt{display:flex;gap:6px;margin-top:10px}.rb{flex:1;text-align:center;font-size:13px;font-weight:700;padding:10px 2px;border-radius:10px;background:#eef0ff;color:#4338ca;border:0;font-family:inherit;text-decoration:none;cursor:pointer;display:block}.rb.g{background:#dcfce7;color:#166534}.rb.k{background:#16a34a;color:#fff}
+.nbx{background:#f3f4f6;border-radius:10px;padding:7px 10px;margin-top:8px;font-size:13px}.nbx small{display:block;color:var(--mute);font-size:11px;margin-bottom:2px}.nbx.od{background:#fee2e2}.nbx.od small{color:#b91c1c;font-weight:700}
+.fsec{font-size:13px;font-weight:800;margin:14px 16px 6px}.fsec.r{color:#b91c1c}.fsec.a{color:#b45309}.fsec.m{color:var(--mute)}
 .chips{display:flex;gap:8px;margin:12px 16px 0}.chip{flex:1;text-align:center;padding:9px 0;border-radius:20px;background:#fff;border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--mute);cursor:pointer}
 .chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .search{display:block;width:calc(100% - 32px);margin:12px 16px 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:14px}
@@ -132,11 +135,13 @@ details.opt{margin:8px 0;font-size:13px;color:var(--mute)}details.opt summary{cu
 .msgb{border-radius:14px;padding:12px 14px;font-size:13px;text-align:left;margin-top:14px}.m-r{background:#fee2e2;color:#991b1b}.m-a{background:#fef3c7;color:#92400e}
 .foot{margin-top:26px;font-size:12px;color:#9ca3af}
 /* Report: card images + group summaries */
-.rc{width:360px;background:#fff;color:#14233b;font:14px/1.5 "Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",system-ui,sans-serif;border:1px solid #d8e2f0}
+.rc{position:relative;overflow:hidden;width:360px;background:#fff;color:#14233b;font:14px/1.5 "Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",system-ui,sans-serif;border:1px solid #d8e2f0}
 .rc .rch{background:#1856b8;color:#fff;padding:13px 16px;border-bottom:4px solid #f28a1f}.rc .rch p{margin:0;font-size:12px;opacity:.9}.rc .rch h2{margin:4px 0 2px;font-size:19px;line-height:1.3;font-weight:800}
 .rc .rcd{background:#fff1e3;padding:12px 16px;border-bottom:1px solid #d8e2f0}.rc .rcd span{display:block;font-size:12.5px;color:#c2570c}.rc .rcd b{display:block;font-size:27px;line-height:1.2;color:#c2570c}
 .rc table{width:100%;border-collapse:collapse}.rc td{padding:8px 16px;border-bottom:1px solid #d8e2f0;font-size:14px;vertical-align:top}.rc td:first-child{color:#5d6e87;width:55%}.rc td:last-child{text-align:right;font-weight:600}
 .rc tr.df td{background:#fff1e3;color:#c2570c;font-weight:800}.rc .rcf{padding:8px 16px 11px;font-size:11.5px;color:#5d6e87;border-top:1px solid #d8e2f0}
+.rc table{position:relative;z-index:2}.rc .rcf{position:relative;z-index:2}.rc .wm{position:absolute;left:-40px;right:-40px;top:150px;bottom:30px;z-index:1;overflow:hidden}.rc .wm div{position:absolute;left:0;right:0;white-space:nowrap;text-align:center;transform:rotate(-24deg);font-weight:800;letter-spacing:2px;color:rgba(24,86,184,.09);font-size:17px}
+.rc .band{background:#f4f6fb;border-top:1px solid #d8e2f0;padding:7px 16px;font-size:11.5px;color:#374b6b;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2}.rc .band b{color:#1856b8}
 .fsin{--brand:#1856b8;--accent:#f28a1f;--due:#c2570c;--due-bg:#fff1e3;--surface:#fff;--ink:#14233b;--muted:#5d6e87;--line:#d8e2f0;position:relative;width:max-content;background:#fff;color:#14233b;overflow:hidden;font:14px/1.5 "Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",system-ui,sans-serif}
 .fsin.k-stock{min-width:880px}.fsin.k-over{min-width:640px}
 .fsh{background:var(--brand);color:#fff;padding:13px 16px;border-bottom:4px solid var(--accent)}.fsh .co{font-size:12px;font-weight:600;opacity:.9}.fsh h2{margin:4px 0 2px;font-size:18px;line-height:1.3;font-weight:800}.fsh p{margin:0;font-size:12.5px;opacity:.9}
@@ -196,9 +201,10 @@ details.opt{margin:8px 0;font-size:13px;color:var(--mute)}details.opt summary{cu
 })();
 </script>
 <script>
+
 var CONTACT = '7000793937';   // retailer ko sampark ke liye number
 var LATE = 2;                 // itne din se purani pending entry laal dikhegi
-var bk = '', token = '', data = null, view = 'home', backTo = 'srn', cur = '', tab = 'open', ttab = 'open', q = '';
+var hv = 'outlet', hst = 'all', alimit = 40, bk = '', token = '', data = null, view = 'home', backTo = 'srn', cur = '', tab = 'open', ttab = 'open', q = '';
 var filt = {d: 'all', p: '', m: ''}, sel = {}, rep = 'week', formType = 'cash';
 var actv = {r: 'today', u: '', res: null, n: 200};
 var MODE = {courier: 'Courier', transport: 'Transport', bus: 'Bus parcel', hand: 'Haath se'};
@@ -238,7 +244,7 @@ function uaShort() {
 function isBack() { return data && (data.user.role === 'backend' || data.user.role === 'admin'); }
 function out() {
   try { localStorage.removeItem('srn_tok'); } catch (e) {}
-  lastV = null; token = ''; data = null; sel = {}; view = 'home'; $('toast').hidden = true; $('msg').hidden = true; $('app').hidden = true; $('loginv').hidden = false; $('overlay').hidden = true;
+  lastV = null; N.list = null; N.loading = false; token = ''; data = null; sel = {}; view = 'home'; $('toast').hidden = true; $('msg').hidden = true; $('app').hidden = true; $('loginv').hidden = false; $('overlay').hidden = true;
   $('pin').value = ''; pinDraw(); $('lbtn').disabled = false;
 }
 
@@ -497,7 +503,7 @@ function filtered() {
   });
 }
 function hit(e, s) {
-  return [e.srn, e.imei, e.imei2, e.from, e.to, e.by, e.model, e.colour, e.colour2, e.tDocket, e.tCarrier, e.tDocket2, e.tCarrier2].join(' ').toLowerCase().indexOf(s) > -1;
+  return [e.srn, e.imei, e.imei2, e.from, e.to, e.by, e.model, e.colour, e.colour2, e.tDocket, e.tCarrier, e.tDocket2, e.tCarrier2, e.cn, e.invoice, new Date(e.date).toLocaleDateString('en-IN')].join(' ').toLowerCase().indexOf(s) > -1;
 }
 function filtActive() { return filt.d !== 'all' || filt.p || filt.m; }
 function filtText() {
@@ -795,9 +801,23 @@ function formHtml() {
 
 /* hisaab */
 function hisaabHtml() {
-  return backbar('Outlet Hisaab') + '<input class="search" id="hsearch" placeholder="🔍  Outlet ka naam"><div id="hlist"></div>';
+  var tabs = '<div class="chips">' + [['outlet', 'Outlet hisaab'], ['all', isBack() ? 'Sab SRN' : 'Meri sab SRN']].map(function (t) { return '<div class="chip ' + (hv === t[0] ? 'on' : '') + '" data-hv="' + t[0] + '">' + t[1] + '</div>'; }).join('') + '</div>';
+  if (hv === 'all') {
+    var cnt = {all: data.entries.length, open: data.entries.filter(pending).length, closed: data.entries.filter(function (e) { return e.status === 'closed'; }).length, rejected: data.entries.filter(function (e) { return e.status === 'rejected'; }).length};
+    return backbar('Hisaab') + tabs + '<input class="search" id="asearch" placeholder="🔍  Outlet, IMEI, SRN, model, tareekh (15/12/2026)">' +
+      '<div class="fs">' + [['all', 'Sab'], ['open', 'Open'], ['closed', 'Closed'], ['rejected', 'Rejected']].map(function (t) { return '<span class="' + (hst === t[0] ? 'on' : '') + '" data-hs="' + t[0] + '">' + t[1] + ' ' + cnt[t[0]] + '</span>'; }).join('') + '</div><div id="alist"></div>';
+  }
+  return backbar('Hisaab') + tabs + '<input class="search" id="hsearch" placeholder="🔍  Outlet ka naam"><div id="hlist"></div>';
+}
+function fillA() {
+  var s = ($('asearch').value || '').toLowerCase(), l = data.entries.filter(function (e) {
+    return (hst === 'all' || (hst === 'open' ? pending(e) : e.status === hst)) && hit(e, s);
+  });
+  $('alist').innerHTML = '<div class="fnote">' + l.length + ' SRN mili</div>' + (l.slice(0, alimit).map(function (e) { return cardHtml(e, 'srn'); }).join('') || '<div class="card mute">Koi SRN nahi mili.</div>') +
+    (l.length > alimit ? '<div class="btn" style="margin:12px 16px 0"><button class="bt" data-a="amore">Aur dikhayein (' + (l.length - alimit) + ' baaki)</button></div>' : '');
 }
 function fillH() {
+  if (hv === 'all') return fillA();
   var s = ($('hsearch').value || '').toLowerCase(), m = {};
   data.entries.filter(pending).forEach(function (e) {
     [e.from, e.to].forEach(function (n) {
@@ -911,19 +931,20 @@ function filterSheet() {
 /* ---------- render / navigation ---------- */
 function render() {
   if (!data) return;
-  if (!data.user.rep && ['work', 'brep', 'bupload', 'baccess'].indexOf(view) > -1) view = 'home';
+  if (!data.user.rep && ['work', 'brep', 'bupload', 'baccess', 'bfu'].indexOf(view) > -1) view = 'home';
+  if (data.user.rep && N.list === null && !N.loading) loadNotes(true);
   if (data.user.role !== 'admin' && view === 'baccess') view = 'brep';
   if (data.user.role !== 'admin' && data.user.role !== 'backend' && view === 'bupload') view = 'brep';
-  var h = {work: workHtml, brep: brepHtml, bupload: buploadHtml, baccess: baccessHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
+  var h = {work: workHtml, bfu: bfuHtml, brep: brepHtml, bupload: buploadHtml, baccess: baccessHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
   $('screen').innerHTML = h;
   if (view === 'srn') fillList();
   if (view === 'bucket') fillBucket();
   if (view === 'hisaab') fillH();
   if (view === 'brep') fillRep();
   var nv = {home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'srn', profile: 'profile', report: 'profile', activity: 'profile'}[view];
-  var inRep = ['brep', 'bupload', 'baccess'].indexOf(view) > -1;
+  var inRep = ['brep', 'bupload', 'baccess', 'bfu'].indexOf(view) > -1;
   $('nav').hidden = view === 'work';
-  $('nav').innerHTML = (inRep ? [['work', '🏢', 'Work Place'], ['brep', '📊', 'Report'], ['profile', '👤', 'Profile']] : [[data.user.rep ? 'work' : 'home', '🏠', 'Home'], ['srn', '📦', 'Sab SRN'], ['profile', '👤', 'Profile']]).map(function (n) { return '<div class="' + ((n[0] === (inRep ? 'brep' : nv) || (n[0] === 'work' && nv === 'home')) ? 'on' : '') + '" data-go="' + n[0] + '" data-nav="1"><i>' + n[1] + '</i>' + n[2] + '</div>'; }).join('');
+  $('nav').innerHTML = (inRep ? [['work', '🏢', 'Work Place'], ['brep', '📊', 'Report'], ['profile', '👤', 'Profile']] : [[data.user.rep ? 'work' : 'home', '🏠', 'Home'], ['srn', '📦', 'Sab SRN'], ['profile', '👤', 'Profile']]).map(function (n) { return '<div class="' + ((n[0] === (inRep ? (view === 'bfu' ? 'work' : 'brep') : nv) || (n[0] === 'work' && nv === 'home')) ? 'on' : '') + '" data-go="' + n[0] + '" data-nav="1"><i>' + n[1] + '</i>' + n[2] + '</div>'; }).join('');
   $('fab').hidden = !((view === 'srn' || view === 'home' || view === 'open') && data.user.role !== 'backend');
   try {
     var hs = {v: view, cur: cur, bk: bk};
@@ -949,9 +970,10 @@ function go(v, el) {
   if (v === 'srn') { if (st) tab = st; if (nav) q = ''; }
   if (v === 'open') backTo = 'home';
   if (['form', 'hisaab', 'report', 'activity'].indexOf(v) > -1 && ['home', 'srn', 'open', 'bucket', 'profile'].indexOf(view) > -1) backTo = view;
-  var fromRep = ['brep', 'bupload', 'baccess'].indexOf(view) > -1;
+  var fromRep = ['brep', 'bupload', 'baccess', 'bfu'].indexOf(view) > -1;
   view = v; sel = {}; say('');
   if (v === 'brep') { if (!fromRep) { R.tab = 'sod'; R.tl = ''; R.fos = ''; R.q = ''; } R.up = null; render(); loadRep(true); return window.scrollTo(0, 0); }
+  if (v === 'bfu') { N.tab = 'mine'; N.err = ''; render(); loadNotes(true); if (!R.d) loadRep(true); return window.scrollTo(0, 0); }
   if (v === 'baccess') { R.au = ''; R.ac = null; R.err = ''; render(); loadAcc(); return window.scrollTo(0, 0); }
   if (v === 'bupload') R.up = null;
   if (v === 'form') formType = 'cash';
@@ -1025,12 +1047,16 @@ function doClick(ev) {
   if ((el = t.closest('[data-tab]'))) { tab = el.getAttribute('data-tab'); sel = {}; return render(); }
   if ((el = t.closest('[data-ttab]'))) { ttab = el.getAttribute('data-ttab'); return render(); }
   if ((el = t.closest('[data-t]'))) return setFormType(el.getAttribute('data-t'));
+  if ((el = t.closest('[data-hv]'))) { hv = el.getAttribute('data-hv'); alimit = 40; return render(); }
+  if ((el = t.closest('[data-hs]'))) { hst = el.getAttribute('data-hs'); alimit = 40; return render(); }
   if ((el = t.closest('[data-rep]'))) { rep = el.getAttribute('data-rep'); return render(); }
   if ((el = t.closest('[data-ar]'))) { actv.r = el.getAttribute('data-ar'); return loadAct(); }
   if (t.closest('[data-au]')) { actv.u = t.closest('[data-au]').getAttribute('data-au'); return loadAct(); }
   if ((el = t.closest('[data-rtab]'))) { R.tab = el.getAttribute('data-rtab'); return render(); }
   if (t.closest('[data-rtl]')) { R.tl = t.closest('[data-rtl]').getAttribute('data-rtl'); return render(); }
   if (t.closest('[data-rfos]')) { R.fos = t.closest('[data-rfos]').getAttribute('data-rfos'); return render(); }
+  if ((el = t.closest('[data-rnote]'))) return noteSheet2(el.getAttribute('data-nn'), el.getAttribute('data-nm'));
+  if ((el = t.closest('[data-ftab]'))) { N.tab = el.getAttribute('data-ftab'); return render(); }
   if ((el = t.closest('[data-rwa]'))) return rshare(el);
   if ((el = t.closest('[data-rsum]'))) return rsummary(el);
   if ((el = t.closest('[data-rgrp]'))) { var gp = el.getAttribute('data-rgrp').split('|'); R.tl = ''; R.fos = ''; R[gp[0]] = gp.slice(1).join('|'); R.tab = 'sod'; return render(); }
@@ -1053,6 +1079,7 @@ $('screen').addEventListener('input', function (ev) {
   var t = ev.target;
   if (t.id === 'search') { q = t.value; return fillList(); }
   if (t.id === 'tsearch') { q = t.value; var s = q.toLowerCase(), live = data.entries.filter(function (e) { return e.status !== 'rejected'; }); return ($('tlist').innerHTML = tlistHtml(live.filter(function (e) { return (ttab === 'open' ? !allDel(e) : allDel(e)) && hit(e, s); }))); }
+  if (t.id === 'asearch') { alimit = 40; return fillA(); }
   if (t.id === 'hsearch') return fillH();
   if (t.id === 'rsearch') { R.q = t.value; return fillRep(); }
   if (t.hasAttribute('data-ac')) return showDD(t);
@@ -1114,6 +1141,22 @@ function doAct(btn) {
     return sendFile('file', fi.files[0], rb.getAttribute('data-srn'), 1);
   }
   if (a === 'closeov') { $('overlay').hidden = true; return; }
+  if (a === 'bfrefresh') { N.err = ''; N.list = null; render(); return loadNotes(true); }
+  if (a === 'notesave') {
+    var tx = ($('ntt').value || '').trim(), dt = $('ncd').value || '';
+    if (!tx) return nerr('Kya baat hui, ye likhna zaroori hai.');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) return nerr('Commitment ki date chunein.');
+    if (dt < todayS()) return nerr('Purani date nahi chalegi.');
+    return call('addNote', [token, {outlet: NS.n, mobile: NS.m, text: tx, date: dt}], function () { $('overlay').hidden = true; N.list = null; loadNotes(true); say('✅ Note save ho gaya. Follow-up me ' + dmy(dt) + ' ko dikhega.'); });
+  }
+  if (a === 'notedone') return call('doneNote', [token, btn.getAttribute('data-id')], function () { N.list = null; render(); loadNotes(true); say('✅ Follow-up ho gaya.'); });
+  if (a === 'notemove') return dateSheet(btn.getAttribute('data-id'), btn.getAttribute('data-nn'));
+  if (a === 'notemovego') {
+    var d2 = $('ncd').value || '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d2)) return nerr('Nayi date chunein.');
+    if (d2 < todayS()) return nerr('Purani date nahi chalegi.');
+    return call('moveNote', [token, NS.id, d2], function () { $('overlay').hidden = true; N.list = null; render(); loadNotes(true); say('✅ Nayi date: ' + dmy(d2)); });
+  }
   if (a === 'brefresh') { R.err = ''; return loadRep(true); }
   if (a === 'acback') { R.au = ''; return render(); }
   if (a === 'acsave') return call('setAccess', [token, R.au, accString()], function (r) {
@@ -1171,6 +1214,7 @@ function doAct(btn) {
     });
   }
   if (a === 'qapprove') { var sq = btn.getAttribute('data-srn') || btn.closest('[data-srn]').getAttribute('data-srn'); return call('act', [token, sq, 'approve', {}], function () { load(null, '<b>✅ ' + sq + ' approve ho gayi.</b> <b data-gd="' + esc(sq) + '" style="text-decoration:underline;cursor:pointer">📤 WhatsApp bhejein</b>'); }); }
+  if (a === 'amore') { alimit += 40; return fillA(); }
   if (a === 'csv') return exportCsv();
   if (a === 'pdf') { try { window.print(); } catch (x) { say('Print is phone mein nahi khula. Excel button use karein.'); } return; }
   if (a === 'repwa') { noteWa('', 'report'); window.open('https://wa.me/?text=' + encodeURIComponent(repText()), '_blank'); return; }
@@ -1253,7 +1297,7 @@ function workHtml() {
   var u = data.user, p = data.entries.filter(pending), late = 0, m = data.rpt || {};
   bkeys().forEach(function (k) { bitems(k).forEach(function (i) { if (isLate(i, k) && k !== 'market') late++; }); });
   var h = '<div class="hd"><div class="row"><small>SHREE SIDDHI ENTERPRISES</small><div class="row g8"><button class="ic2" data-a="refresh">↻</button><div class="av2" data-go="profile">' + esc(u.name.charAt(0).toUpperCase()) + '</div></div></div><h1>Namaste, ' + esc(u.name) + ' 👋</h1><small>Shree Siddhi Enterprises ke Work Place me aapka swagat hai</small></div>';
-  h += '<div class="wrap"><div class="hero2" data-go="home" style="margin-bottom:12px"><div class="hn">' + p.length + '</div><div style="flex:1"><b style="font-size:20px">SRN</b><div class="sub">' + (late ? '<span class="late">⏰ ' + late + ' kaam atke hue hain</span>' : p.length ? 'Pending SRN dekhein' : 'Handset transfer aur adjustment') + '</div></div><div class="arr">›</div></div>';
+  h += '<div class="wrap">' + fuTile() + '<div class="hero2" data-go="home" style="margin-bottom:12px"><div class="hn">' + p.length + '</div><div style="flex:1"><b style="font-size:20px">SRN</b><div class="sub">' + (late ? '<span class="late">⏰ ' + late + ' kaam atke hue hain</span>' : p.length ? 'Pending SRN dekhein' : 'Handset transfer aur adjustment') + '</div></div><div class="arr">›</div></div>';
   h += '<div class="hero2" data-go="brep"><div class="hn" style="font-size:38px">📊</div><div style="flex:1"><b style="font-size:20px">Report</b><div class="sub">' + (m.date ? 'Outlet ka bakaya · data: ' + esc(m.date) : (u.role === 'admin' ? 'Abhi data upload nahi hua' : 'Outlet ka bakaya aur 18 din')) + '</div></div><div class="arr">›</div></div></div>';
   return h;
 }
@@ -1319,7 +1363,7 @@ function fillSearch(box) {
     var det = e.s ? tr('Stock', rm(b.st)) + tr('Total OD', rm(b.od)) + tr('Difference', rm(b.df)) + tr('OD ke din', rdy(b.odd)) : '';
     var sodRow = e.s && b.df != null && b.df < 0 ? b : null;
     return '<div class="card"><div class="n">' + esc(e.n) + '</div><div class="sub">' + who + '</div>' +
-      '<table style="width:100%;font-size:13px;border-collapse:collapse;margin-top:6px">' + det + tr('Aakhri payment', lp) + '</table>' +
+      '<table style="width:100%;font-size:13px;border-collapse:collapse;margin-top:6px">' + det + tr('Aakhri payment', lp) + '</table>' + noteBoxFor(e.n, b.m || o.m) + '<div class="rbt">' + callBtn(b.m || o.m) + noteBtn(e.n, b.m || o.m) + '</div>' +
       line('Stock vs OD ka repayment pending', sodRow ? pend(sodRow) : 0, 'sod', sodRow, 'Stock vs OD me pending nahi') +
       line('18 din se upar ki bakaya rashi', e.o ? e.o.a : 0, 'o18', e.o || null, '18 din se upar pending nahi') + '</div>';
   }).join('');
@@ -1336,9 +1380,9 @@ function rcard(r, kind, i) {
     : tr('Aakhri payment', lp) + tr('Stock vs OD', r.sod == null ? '—' : rm(r.sod));
   return '<div class="card"><div class="n">' + esc(r.n) + '</div><div class="sub">' + who + '</div>' +
     '<div class="sub" style="margin-top:8px">' + (kind === 'sod' ? 'Sold stock ka repayment pending' : '18 din se upar ki bakaya rashi') + '</div>' +
-    '<div class="cn2" style="color:#c2570c">' + rm(ramt(r, kind)) + '</div>' +
+    '<div class="cn2" style="color:#c2570c">' + rm(ramt(r, kind)) + '</div>' + noteBoxFor(r.n, r.m) +
     '<details class="opt"><summary>Poora hisaab</summary><table style="width:100%;font-size:13px;border-collapse:collapse;margin-top:6px">' + det + '</table></details>' +
-    '<button class="wa" data-rwa="' + kind + '|' + i + '">WhatsApp pe bhejein</button></div>';
+    '<div class="rbt">' + callBtn(r.m) + '<button class="rb g" data-rwa="' + kind + '|' + i + '">WhatsApp</button>' + noteBtn(r.n, r.m) + '</div></div>';
 }
 function rgroups(f) {
   var m = {};
@@ -1358,7 +1402,7 @@ function rgroupHtml(f) {
 }
 function loadRep(silent) {
   google.script.run
-    .withSuccessHandler(function (d) { R.d = d; R.err = ''; if (view === 'brep') { var keep = R.q; render(); if (keep && $('rsearch')) $('rsearch').value = keep; } })
+    .withSuccessHandler(function (d) { R.d = d; R.err = ''; if (view === 'brep') { var keep = R.q; render(); if (keep && $('rsearch')) $('rsearch').value = keep; } else if (view === 'bfu') render(); })
     .withFailureHandler(function (er) {
       if (/LOGIN$/.test(er.message)) { out(); return say('Dobara login karein.'); }
       if (!silent || !R.d) { R.err = er.message.replace(/^Error: /, ''); R.d = null; if (view === 'brep') render(); }
@@ -1378,7 +1422,7 @@ function rcardHtml(r, kind) {
   var body = kind === 'sod'
     ? row('Stock in hand / हाथ में स्टॉक', rm(r.st)) + row('Total OD / कुल OD', rm(r.od)) + row('Difference (Stock − OD)', rm(r.df), 1) + row('OD above 18 days / 18 din se upar OD', rm(r.o18)) + row('OD days / OD ke din', rdy(r.odd)) + row('Last payment / aakhri payment', r.lpa == null ? '—' : rm(r.lpa)) + row('Last payment kitne din pehle', rdy(r.lpd))
     : row('Status / स्थिति', '18 din se upar') + row('Request / निवेदन', 'Aaj hi bhugtan') + (r.lpa == null ? '' : row('Last payment / आखिरी भुगतान', rm(r.lpa))) + (r.lpd == null ? '' : row('Kitne din pehle', rdy(r.lpd)));
-  return '<div class="rc"><div class="rch"><p>Shree Siddhi Enterprises</p><h2>' + esc(r.n) + '</h2><p>' + (r.m ? '+' + esc(r.m) : '') + '</p></div><div class="rcd"><span>' + (kind === 'sod' ? 'Sold stock ka repayment pending / बिके स्टॉक का बकाया' : '18 din se upar ki bakaya rashi / 18 दिन से ऊपर की बकाया राशि') + '</span><b>' + rm(ramt(r, kind)) + '</b></div><table>' + body + '</table><div class="rcf">Shree Siddhi Enterprises · ' + esc(rdate()) + '</div></div>';
+  return '<div class="rc"><div class="rch"><p>Shree Siddhi Enterprises</p><h2>' + esc(r.n) + '</h2><p>' + (r.m ? '+' + esc(r.m) : '') + '</p></div><div class="rcd"><span>' + (kind === 'sod' ? 'Sold stock ka repayment pending / बिके स्टॉक का बकाया' : '18 din se upar ki bakaya rashi / 18 दिन से ऊपर की बकाया राशि') + '</span><b>' + rm(ramt(r, kind)) + '</b></div><div class="wm"><div style="top:10px">SHREE SIDDHI ENTERPRISES · VIVO</div><div style="top:70px">SHREE SIDDHI ENTERPRISES · VIVO</div><div style="top:130px">SHREE SIDDHI ENTERPRISES · VIVO</div><div style="top:190px">SHREE SIDDHI ENTERPRISES · VIVO</div><div style="top:250px">SHREE SIDDHI ENTERPRISES · VIVO</div><div style="top:310px">SHREE SIDDHI ENTERPRISES · VIVO</div></div><table>' + body + '</table><div class="band"><span><b>Shree Siddhi Enterprises</b> · Authorised Distributor</span><span><b>vivo</b></span></div><div class="rcf">Shree Siddhi Enterprises · ' + esc(rdate()) + '</div></div>';
 }
 function waNum(m) { m = String(m || '').replace(/\D/g, ''); return m.length === 10 ? '91' + m : m; }
 function sendImg(blob, name, text, mobile, fin) {
@@ -1552,6 +1596,101 @@ function accString() {
   return Object.keys(s.tl).map(function (k) { return 'TL:' + s.tl[k]; }).concat(Object.keys(s.fos).map(function (k) { return 'FOS:' + s.fos[k]; })).join('|');
 }
 
+
+/* ---------- Notes / Commitment follow-up ---------- */
+var N = {list: null, tab: 'mine', loading: false, err: ''}, NS = null;
+function p2(n) { return (n < 10 ? '0' : '') + n; }
+function ymd(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+function todayS() { return ymd(new Date()); }
+function addDays(s, n) { var d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); return ymd(d); }
+function dmy(s) { return String(s || '').slice(8, 10) + '/' + String(s || '').slice(5, 7); }
+function dayGap(a, b) { return Math.round((new Date(a + 'T00:00:00') - new Date(b + 'T00:00:00')) / 864e5); }
+function m10(v) { var s = String(v || '').replace(/\D/g, '').slice(-10); return s.length === 10 ? s : ''; }
+function loadNotes(silent) {
+  if (!token || N.loading) return; N.loading = true;
+  google.script.run
+    .withSuccessHandler(function (r) { N.loading = false; N.list = r.list; N.err = ''; noteRefresh(); })
+    .withFailureHandler(function (er) {
+      N.loading = false; if (N.list === null) N.list = [];
+      if (/LOGIN$/.test(er.message)) { out(); return say('Dobara login karein.'); }
+      N.err = er.message.replace(/^Error: /, ''); noteRefresh();
+    }).getNotes(token);
+}
+function noteRefresh() { if (view === 'work' || view === 'bfu') render(); else if (view === 'brep') fillRep(); }
+function notesFor(n, m) {
+  var k = nm(n), t = m10(m);
+  return (N.list || []).filter(function (x) { return x.st === 'open' && (nm(x.n) === k || (t && x.m === t)); }).sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+}
+function nline(x) {
+  var od = x.d < todayS();
+  return '<div class="nbx' + (od ? ' od' : '') + '"><small>' + esc(x.by) + ' · ' + dmy(x.at) + ' · Commitment: ' + dmy(x.d) + (od ? ' · ' + dayGap(todayS(), x.d) + ' din se pending' : '') + '</small>' + esc(x.t) + '</div>';
+}
+function noteBoxFor(n, m) {
+  var l = notesFor(n, m); if (!l.length) return '';
+  return nline(l[0]) + (l.length > 1 ? '<div class="mute" style="font-size:12px;margin-top:4px">+ ' + (l.length - 1) + ' aur commitment</div>' : '');
+}
+function callBtn(m) { var t = m10(m); return t ? '<a class="rb" href="tel:+91' + t + '">📞 Call</a>' : ''; }
+function noteBtn(n, m) { return '<button class="rb" data-rnote="1" data-nn="' + esc(n) + '" data-nm="' + esc(m || '') + '">📝 Note</button>'; }
+function noteSheet2(n, m) {
+  NS = {n: n, m: m10(m) || String(m || '')};
+  overlay('<div class="row"><b>Note · ' + esc(n) + '</b><button class="ic2" data-a="closeov">✕</button></div>' +
+    '<div style="font-size:13px;font-weight:700;margin-top:12px">Kya baat hui?</div>' +
+    '<textarea class="in" id="ntt" rows="3" maxlength="300" placeholder="Jaise: Kal 2 lakh dega, baaki Shanivar ko" style="margin-top:6px"></textarea>' +
+    '<div style="font-size:13px;font-weight:700;margin-top:10px">Commitment date (zaroori)</div>' +
+    '<input class="in" type="date" id="ncd" min="' + todayS() + '" value="' + addDays(todayS(), 1) + '" style="margin-top:6px">' +
+    '<div class="late" id="nte" hidden style="margin-top:6px;font-size:13px"></div>' +
+    '<button class="big" data-a="notesave">💾 Save karein</button>');
+}
+function dateSheet(id, n) {
+  NS = {id: id};
+  overlay('<div class="row"><b>Nayi date · ' + esc(n) + '</b><button class="ic2" data-a="closeov">✕</button></div>' +
+    '<div style="font-size:13px;font-weight:700;margin-top:12px">Nayi commitment date (zaroori)</div>' +
+    '<input class="in" type="date" id="ncd" min="' + todayS() + '" value="' + addDays(todayS(), 1) + '" style="margin-top:6px">' +
+    '<div class="late" id="nte" hidden style="margin-top:6px;font-size:13px"></div>' +
+    '<button class="big" data-a="notemovego">📅 Date badlein</button>');
+}
+function nerr(t) { var e = $('nte'); if (e) { e.textContent = t; e.hidden = false; } }
+function fuInfo(x) {
+  var d = R.d; if (!d) return null;
+  var ok = function (r) { return nm(r.n) === nm(x.n) || (x.m && m10(r.m) === x.m); };
+  var s = d.stock.filter(ok)[0]; if (s && s.df != null && s.df < 0) return {a: -s.df, k: 'Stock vs OD'};
+  var o = d.over.filter(ok)[0]; if (o && o.a > 0) return {a: o.a, k: '18 din se upar'};
+  return null;
+}
+function fuCount() {
+  var l = (N.list || []).filter(function (x) { return x.st === 'open' && x.by === data.user.name; }), t = todayS();
+  return {od: l.filter(function (x) { return x.d < t; }).length, td: l.filter(function (x) { return x.d === t; }).length};
+}
+function fuTile() {
+  if (!data.user.rep) return '';
+  var c = fuCount(), tot = c.od + c.td, sub = N.list === null ? 'Roz ke commitment dekhein' : tot ? 'Aaj ' + c.td + (c.od ? ' · <span class="late">' + c.od + ' follow-up pending</span>' : '') : 'Aaj koi follow-up nahi';
+  return '<div class="hero2" data-go="bfu" style="margin-bottom:12px"><div class="hn" style="font-size:38px">🔔</div><div style="flex:1"><b style="font-size:20px">Follow-up</b><div class="sub">' + sub + '</div></div>' +
+    (tot ? '<span class="late" style="font-weight:800;font-size:16px;margin-right:6px">' + tot + '</span>' : '') + '<div class="arr">›</div></div>';
+}
+function fucard(x) {
+  var t = m10(x.m), i = fuInfo(x), od = x.d < todayS();
+  var msg = 'नमस्ते, श्री सिद्धि इंटरप्राइजेस की ओर से। ' + (i ? 'आपका ' + rm(i.a) + ' बकाया है, ' : '') + 'कृपया जल्द भुगतान करें। धन्यवाद।';
+  return '<div class="card"><div class="n">' + esc(x.n) + '</div>' + (i ? '<div class="sub">' + i.k + '</div><div class="cn2" style="color:#c2570c;margin:4px 0">' + rm(i.a) + '</div>' : '') +
+    nline(x) +
+    '<div class="rbt">' + callBtn(x.m) + (t ? '<a class="rb g" target="_blank" rel="noopener" href="https://wa.me/91' + t + '?text=' + encodeURIComponent(msg) + '">WhatsApp</a>' : '') + '</div>' +
+    '<div class="rbt"><button class="rb k" data-a="notedone" data-id="' + esc(x.id) + '">✅ Ho gaya</button><button class="rb" data-a="notemove" data-id="' + esc(x.id) + '" data-nn="' + esc(x.n) + '">📅 Nayi date</button></div></div>';
+}
+function bfuHtml() {
+  var u = data.user, wide = u.role === 'admin' || u.role === 'backend';
+  var h = '<div class="top2"><div class="row"><h2><span class="back" data-go="work">‹</span>Follow-up</h2><div class="row g8"><button class="ic2" data-a="bfrefresh">↻</button></div></div></div>';
+  if (N.list === null) return h + '<div class="led" style="cursor:default">Follow-up aa raha hai…</div>';
+  if (N.err) h += '<div class="fnote"><span class="late">' + esc(N.err) + '</span></div>';
+  if (wide) h += '<div class="chips"><div class="chip ' + (N.tab === 'mine' ? 'on' : '') + '" data-ftab="mine">Mere</div><div class="chip ' + (N.tab === 'all' ? 'on' : '') + '" data-ftab="all">Sabke</div></div>';
+  var t = todayS(), l = N.list.filter(function (x) { return x.st === 'open' && (!wide || N.tab === 'all' ? (wide || x.by === u.name) : x.by === u.name); })
+    .sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+  if (!wide) l = l.filter(function (x) { return x.by === u.name; });
+  var od = l.filter(function (x) { return x.d < t; }), td = l.filter(function (x) { return x.d === t; }), up = l.filter(function (x) { return x.d > t; });
+  var sec = function (cls, title, a) { return a.length ? '<div class="fsec ' + cls + '">' + title + ' · ' + a.length + '</div>' + a.map(fucard).join('') : ''; };
+  h += sec('r', '⚠ Pending follow-up', od) + sec('a', 'Aaj ka follow-up', td) + sec('m', 'Aane wale din', up);
+  if (!l.length) h += '<div class="card"><div class="n">Abhi koi follow-up nahi</div><div class="mute" style="margin-top:4px">Report me outlet ke card par 📝 Note dabakar commitment date ke saath note likhein. Wo yahan dikhega.</div></div>';
+  return h + '<div style="height:20px"></div>';
+}
+
 /* ---------- Auto update: har 15 second mein halka check ---------- */
 var SYNC_MS = 15000, syncing = false;
 function typing() {
@@ -1569,7 +1708,8 @@ function autoSync() {
       done();
       if (!token || typing() || !$('overlay').hidden || view === 'form') return;
       var keep = {}; Object.keys(sel).forEach(function (k) { if (d.entries.some(function (e) { return e.srn === k.split('|')[0]; })) keep[k] = 1; });
-      var oldAt = (data.rpt || {}).at; data = d; sel = keep; render();
+      var oldAt = (data.rpt || {}).at, oldNv = data.nv; data = d; sel = keep; render();
+      if (d.user.rep && d.nv !== oldNv) loadNotes(true);
       if (view === 'brep' && (d.rpt || {}).at !== oldAt) loadRep(true);
     }).getData(token);
   }).ver(token);
