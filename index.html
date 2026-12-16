@@ -38,6 +38,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* top bars / chips */
 .top2{padding:16px 16px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .top2 h2{font-size:20px}.back{cursor:pointer;padding:0 8px 0 0;color:var(--acc)}
+.rb.x{background:#fee2e2;color:#991b1b}.lockv{padding:70px 24px 20px;text-align:center}.lockv .ic{font-size:60px}.lockv h2{font-size:21px;margin:12px 0 8px}.lockv p{color:var(--mute);line-height:1.6;font-size:14.5px;margin:0}.dvb{margin:-6px 14px 12px;background:#f7f8fc;border-radius:0 0 14px 14px;padding:10px 12px}.dvb .sub{margin-bottom:6px}.dvb .rbt{margin-top:6px}
 .rbt{display:flex;gap:6px;margin-top:10px}.rb{flex:1;text-align:center;font-size:13px;font-weight:700;padding:10px 2px;border-radius:10px;background:#eef0ff;color:#4338ca;border:0;font-family:inherit;text-decoration:none;cursor:pointer;display:block}.rb.g{background:#dcfce7;color:#166534}.rb.k{background:#16a34a;color:#fff}
 .nbx{background:#f3f4f6;border-radius:10px;padding:7px 10px;margin-top:8px;font-size:13px}.nbx small{display:block;color:var(--mute);font-size:11px;margin-bottom:2px}.nbx.od{background:#fee2e2}.nbx.od small{color:#b91c1c;font-weight:700}
 .fsec{font-size:13px;font-weight:800;margin:14px 16px 6px}.fsec.r{color:#b91c1c}.fsec.a{color:#b45309}.fsec.m{color:var(--mute)}
@@ -201,6 +202,7 @@ details.opt{margin:8px 0;font-size:13px;color:var(--mute)}details.opt summary{cu
     </form>
     <div class="foot">PIN bhool gaye? Admin se PIN reset karwayein</div>
   </div>
+  <div class="lockv" id="lockv" hidden></div>
 </div>
 
 <div id="app" hidden>
@@ -269,6 +271,11 @@ function uaShort() {
   var s = navigator.userAgent, os = /Android/.test(s) ? 'Android' : /iPhone|iPad/.test(s) ? 'iPhone' : /Windows/.test(s) ? 'Windows' : /Mac/.test(s) ? 'Mac' : /Linux/.test(s) ? 'Linux' : 'Phone';
   var b = /Edg/.test(s) ? 'Edge' : /SamsungBrowser/.test(s) ? 'Samsung Browser' : /Firefox/.test(s) ? 'Firefox' : /Chrome/.test(s) ? 'Chrome' : /Safari/.test(s) ? 'Safari' : 'Browser';
   return os + ' ' + b;
+}
+function showLock(kind, title, text) {
+  $('lockv').innerHTML = '<div class="ic">' + (kind === 'BLOCKED' ? '⛔' : '📵') + '</div><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p><a class="big" style="display:block;text-decoration:none;margin-top:22px;text-align:center" href="tel:+91' + CONTACT + '">📞 Call karein</a><button class="big" style="margin-top:10px;background:#eef0ff;color:#4338ca" id="lockback" type="button">‹ Wapas</button>';
+  $('lockv').hidden = false; document.querySelector('#loginv .lg').hidden = true;
+  $('lockback').onclick = function () { $('lockv').hidden = true; document.querySelector('#loginv .lg').hidden = false; };
 }
 function isBack() { return data && (data.user.role === 'backend' || data.user.role === 'admin'); }
 function out() {
@@ -960,12 +967,12 @@ function filterSheet() {
 /* ---------- render / navigation ---------- */
 function render() {
   if (!data) return;
-  if (!data.user.rep && ['work', 'brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bstkup'].indexOf(view) > -1) view = 'home';
+  if (!data.user.rep && ['work', 'brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bzero', 'bstkup'].indexOf(view) > -1) view = 'home';
   if (data.user.rep && N.list === null && !N.loading) loadNotes(true);
   if (data.user.role !== 'admin' && view === 'baccess') view = 'brep';
   if (data.user.role !== 'admin' && data.user.role !== 'backend' && view === 'bupload') view = 'brep';
   if (data.user.role !== 'admin' && data.user.role !== 'backend' && view === 'bstkup') view = 'bstk';
-  var h = {work: workHtml, bfu: bfuHtml, brep: brepHtml, bstk: bstkHtml, bmod: bmodHtml, bstkup: bstkupHtml, bupload: buploadHtml, baccess: baccessHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
+  var h = {work: workHtml, bfu: bfuHtml, brep: brepHtml, bstk: bstkHtml, bmod: bmodHtml, bzero: bzeroHtml, bstkup: bstkupHtml, bupload: buploadHtml, baccess: baccessHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
   $('screen').innerHTML = h;
   if (view === 'srn') fillList();
   if (view === 'bucket') fillBucket();
@@ -973,8 +980,9 @@ function render() {
   if (view === 'brep') fillRep();
   if (view === 'bstk') fillStk();
   if (view === 'bmod') fillMod();
+  if (view === 'bzero') fillZero();
   var nv = {home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'srn', profile: 'profile', report: 'profile', activity: 'profile'}[view];
-  var inRep = ['brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bstkup'].indexOf(view) > -1;
+  var inRep = ['brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bzero', 'bstkup'].indexOf(view) > -1;
   $('nav').hidden = view === 'work' && !isDesk();
   if (isDesk()) { $('nav').innerHTML = deskNav(); $('fab').hidden = !((view === 'srn' || view === 'home' || view === 'open') && data.user.role !== 'backend'); return afterNav(); }
   $('nav').innerHTML = (inRep ? [['work', '🏢', 'Work Place'], ['profile', '👤', 'Profile']] : [[data.user.rep ? 'work' : 'home', '🏠', 'Home'], ['srn', '📦', 'Sab SRN'], ['profile', '👤', 'Profile']]).map(function (n) { return '<div class="' + ((n[0] === (inRep ? 'work' : nv) || (n[0] === 'work' && nv === 'home')) ? 'on' : '') + '" data-go="' + n[0] + '" data-nav="1"><i>' + n[1] + '</i>' + n[2] + '</div>'; }).join('');
@@ -994,7 +1002,7 @@ document.addEventListener('keydown', function (ev) {
   if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey || !data) return;
   var a = document.activeElement, tn = a && a.tagName;
   if (tn === 'INPUT' || tn === 'TEXTAREA' || tn === 'SELECT' || !$('overlay').hidden) return;
-  var ids = ['rsearch', 'ksearch', 'msearch', 'search', 'hsearch', 'asearch', 'tsearch'], el = null;
+  var ids = ['rsearch', 'ksearch', 'zsearch', 'msearch', 'search', 'hsearch', 'asearch', 'tsearch'], el = null;
   for (var i = 0; i < ids.length && !el; i++) el = $(ids[i]);
   if (el) { ev.preventDefault(); el.focus(); }
 });
@@ -1016,13 +1024,13 @@ function go(v, el) {
   if (v === 'srn') { if (st) tab = st; if (nav) q = ''; }
   if (v === 'open') backTo = 'home';
   if (['form', 'hisaab', 'report', 'activity'].indexOf(v) > -1 && ['home', 'srn', 'open', 'bucket', 'profile'].indexOf(view) > -1) backTo = view;
-  var fromRep = ['brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bstkup'].indexOf(view) > -1;
+  var fromRep = ['brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bzero', 'bstkup'].indexOf(view) > -1;
   var rg = el && el.getAttribute && el.getAttribute('data-rgo');
   if (rg) { R.only = rg; R.tab = rg; R.tl = ''; R.fos = ''; R.q = ''; R.sort = null; R.keep = true; v = 'brep'; }
   if (v === 'work') R.only = '';
   view = v; sel = {}; say('');
   if (v === 'brep') { if (!fromRep && !R.keep) { R.tab = 'sod'; R.tl = ''; R.fos = ''; R.q = ''; } R.keep = false; R.up = null; render(); loadRep(true); return window.scrollTo(0, 0); }
-  if (v === 'bstk' || v === 'bmod') { K.q = ''; K.mq = ''; K.msel = ''; K.mc = ''; K.mnoauto = false; K.mo = ''; K.tl = ''; K.fos = ''; K.o30 = false; K.tab = 'out'; render(); loadStk(true); return window.scrollTo(0, 0); }
+  if (v === 'bstk' || v === 'bmod' || v === 'bzero') { K.zt = 'mod'; K.zq = ''; K.zopen = {}; K.q = ''; K.mq = ''; K.msel = ''; K.mc = ''; K.mnoauto = false; K.mo = ''; K.tl = ''; K.fos = ''; K.o30 = false; K.tab = 'out'; render(); loadStk(true); return window.scrollTo(0, 0); }
   if (v === 'bstkup') { K.fs = null; K.ss = null; K.err2 = ''; render(); if (!K.d) loadStk(true); return window.scrollTo(0, 0); }
   if (v === 'bfu') { N.tab = 'mine'; N.err = ''; render(); loadNotes(true); if (!R.d) loadRep(true); return window.scrollTo(0, 0); }
   if (v === 'baccess') { R.au = ''; R.ac = null; R.err = ''; render(); loadAcc(); return window.scrollTo(0, 0); }
@@ -1056,7 +1064,7 @@ $('login').onsubmit = function (ev) {
   busy(true); say('');
   google.script.run
     .withSuccessHandler(function (r) { busy(false); token = r.token; try { localStorage.setItem('srn_tok', token); } catch (e) {} $('pin').value = ''; pinDraw(); view = 'work'; tab = 'open'; q = ''; filt = {d: 'all', p: '', m: ''}; load(); })
-    .withFailureHandler(function (er) { busy(false); $('pin').value = ''; pinDraw(); $('pins').className = 'pins err'; say(er.message.replace(/^Error: /, '')); })
+    .withFailureHandler(function (er) { busy(false); $('pin').value = ''; pinDraw(); var mm = er.message.replace(/^Error: /, '').match(/^(DEVLOCK|BLOCKED)\|([^|]*)\|(.*)$/); if (mm) return showLock(mm[1], mm[2], mm[3]); $('pins').className = 'pins err'; say(er.message.replace(/^Error: /, '')); })
     .login($('lname').value, $('pin').value, dev(), uaShort());
 };
 $('nav').onclick = function (ev) { var el = ev.target.closest('[data-go]'); if (el) go(el.getAttribute('data-go'), el); };
@@ -1103,6 +1111,8 @@ function doClick(ev) {
   if ((el = t.closest('[data-rep]'))) { rep = el.getAttribute('data-rep'); return render(); }
   if ((el = t.closest('[data-ar]'))) { actv.r = el.getAttribute('data-ar'); return loadAct(); }
   if (t.closest('[data-au]')) { actv.u = t.closest('[data-au]').getAttribute('data-au'); return loadAct(); }
+  if ((el = t.closest('[data-zt]'))) { K.zt = el.getAttribute('data-zt'); return render(); }
+  if ((el = t.closest('[data-zopen]'))) { var zk = el.getAttribute('data-zopen'); K.zopen[zk] = !K.zopen[zk]; return fillZero(); }
   if ((el = t.closest('[data-ktab]'))) { K.tab = el.getAttribute('data-ktab'); return render(); }
   if ((el = t.closest('[data-ktl]'))) { K.tl = el.getAttribute('data-ktl'); return render(); }
   if ((el = t.closest('[data-kfos]'))) { K.fos = el.getAttribute('data-kfos'); return render(); }
@@ -1145,6 +1155,7 @@ $('screen').addEventListener('input', function (ev) {
   if (t.id === 'hsearch') return fillH();
   if (t.id === 'rsearch') { R.q = t.value; return fillRep(); }
   if (t.id === 'ksearch') { K.q = t.value; return fillStk(); }
+  if (t.id === 'zsearch') { K.zq = t.value; return fillZero(); }
   if (t.id === 'msearch') { K.mq = t.value; K.msel = ''; K.mc = ''; K.mnoauto = false; K.mo = ''; return fillMod(); }
   if (t.id === 'mosearch') { K.mo = t.value; return fillMo(); }
   if (t.hasAttribute('data-ac')) return showDD(t);
@@ -1227,8 +1238,19 @@ function doAct(btn) {
     return call('moveNote', [token, NS.id, d2], function () { $('overlay').hidden = true; N.list = null; render(); loadNotes(true); say('✅ Nayi date: ' + dmy(d2)); });
   }
   if (a === 'rexcel') return rexcel();
+  if (a === 'zxl') return zxl();
   if (a === 'brefresh') { R.err = ''; return loadRep(true); }
   if (a === 'acback') { R.au = ''; return render(); }
+  if (a === 'devreset') {
+    var dn = btn.getAttribute('data-dn');
+    if (!confirm(dn + ' ka juda hua phone / PC hata dein? Agla sahi login naya device ban jayega.')) return;
+    return call('resetDevice', [token, dn], function () { R.ac = null; render(); loadAcc(); toast('<b>✔ ' + esc(dn) + ' ka device reset ho gaya.</b>'); });
+  }
+  if (a === 'devblock') {
+    var bn = btn.getAttribute('data-dn'), on = btn.getAttribute('data-on') === '1';
+    if (on && !confirm(bn + ' ka login band kar dein?')) return;
+    return call('setBlock', [token, bn, on], function () { R.ac = null; render(); loadAcc(); toast('<b>' + (on ? '⛔ ' + esc(bn) + ' ka login band.' : '✔ ' + esc(bn) + ' ka login chalu.') + '</b>'); });
+  }
   if (a === 'acsave') return call('setAccess', [token, R.au, accString()], function (r) {
     var uu = R.ac.users.filter(function (x) { return x.name === R.au; })[0]; if (uu) uu.acc = r.acc;
     toast('<b>✔ ' + esc(R.au) + ' ka access save ho gaya.</b>'); R.au = ''; render();
@@ -1329,7 +1351,7 @@ function doAct(btn) {
   }
 }
 /* ================= Report (Bakaya): Work Place, Report, Upload, Access ================= */
-var K = {mc: '', msel: '', mnoauto: false, mo: '', d: null, err: '', q: '', mq: '', tl: '', fos: '', tab: 'out', o30: false, fs: null, ss: null, err2: '', days: '', note: ''};
+var K = {mc: '', msel: '', mnoauto: false, mo: '', d: null, err: '', q: '', mq: '', tl: '', fos: '', tab: 'out', zt: 'mod', zq: '', zopen: {}, o30: false, fs: null, ss: null, err2: '', days: '', note: ''};
 var R = {only: '', keep: false, d: null, tab: 'sod', tl: '', fos: '', q: '', err: '', up: null, ac: null, au: '', as: null, cur: null};
 var XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 var H2C_URL = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
@@ -1383,6 +1405,7 @@ function workHtml() {
     tile('data-go="brep" data-rgo="sod"', '💰', 'Stock vs OD Report', 'Outlet wise') +
     tile('data-go="brep" data-rgo="o18"', '⏳', 'Above 18 Days Report', 'Above 18 Days ki payment') +
     tile('data-go="bstk"', '📱', 'Stock Report', 'Model wise kitne din ka stock') +
+    tile('data-go="bzero"', '🚫', '0 Days Stock Report', 'Kahan kaun sa model khatam') +
     tile('data-go="bmod"', '🔍', 'Model Search', 'Kaun sa model kahan rakha hai') + '</div>';
   return h;
 }
@@ -1645,10 +1668,10 @@ function ddp(d, z) { if (z) return '<span class="dy z">0 din</span>'; return '<s
 function fdate(s) { var m = String(s || '').match(/(\d{4})-(\d{2})-(\d{2})/); return m ? +m[3] + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m[2] - 1] + ' ' + m[1] : ''; }
 function loadStk(silent) {
   google.script.run
-    .withSuccessHandler(function (d) { K.d = d; K.err = ''; if (view === 'bstk' || view === 'bmod' || view === 'bstkup') render(); })
+    .withSuccessHandler(function (d) { K.d = d; K.err = ''; if (view === 'bstk' || view === 'bmod' || view === 'bzero' || view === 'bstkup') render(); })
     .withFailureHandler(function (er) {
       if (/LOGIN$/.test(er.message)) { out(); return say('Dobara login karein.'); }
-      if (!silent || !K.d) { K.err = er.message.replace(/^Error: /, ''); K.d = null; if (view === 'bstk' || view === 'bmod') render(); }
+      if (!silent || !K.d) { K.err = er.message.replace(/^Error: /, ''); K.d = null; if (view === 'bstk' || view === 'bmod' || view === 'bzero') render(); }
     }).getStock(token);
 }
 function stkNames(f) {
@@ -1731,6 +1754,76 @@ function fillStk() {
     return;
   }
   box.innerHTML = rows.slice(0, 60).map(stkCard).join('') + (rows.length > 60 ? '<div class="fnote">Pehle 60 dikha rahe hain. Search ya filter se chhota karein.</div>' : '') + (rows.length ? '' : '<div class="card"><div class="mute">Koi outlet nahi mila.</div></div>');
+}
+
+/* ---- 0 Days Stock Report: jis outlet par model khatam (pichhle 30 din me bika tha) ---- */
+function zAgo(ls) {
+  if (!ls) return '';
+  var g = dayGap(todayS(), ls); if (isNaN(g)) return '';
+  return 'Akhri bikri ' + (g <= 0 ? 'aaj' : g === 1 ? 'kal' : g + ' din pehle');
+}
+function zRows() {
+  var s = nm(K.zq);
+  return stkBase().map(function (r) { return {r: r, z: r.ms.filter(function (x) { return x.z; })}; }).filter(function (o) {
+    if (!o.z.length) return false;
+    return !s || nm(o.r.n).indexOf(s) > -1 || String(o.r.m).indexOf(s) > -1 || o.z.some(function (x) { return nm(x.n).indexOf(s) > -1; });
+  }).sort(function (a, b) { return b.z.length - a.z.length || (a.r.n < b.r.n ? -1 : 1); });
+}
+function zMods(rows) {
+  var m = {}, s = nm(K.zq);
+  rows.forEach(function (o) { o.z.forEach(function (x) { (m[x.n] = m[x.n] || {n: x.n, l: []}).l.push({r: o.r, ls: x.ls}); }); });
+  return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.l.length - a.l.length || (a.n < b.n ? -1 : 1); });
+}
+function zModMsg(g) {
+  var l = g.l.slice(0, 30).map(function (i, k) { return (k + 1) + '. ' + i.r.n + (i.r.fos ? ' – FOS: ' + i.r.fos : ''); }).join('\n');
+  return '*0 Days Stock – ' + g.n + '*\nइन आउटलेट पर ऊपर दिए मॉडल का स्टॉक खत्म हो गया है (कुल ' + g.l.length + '):\n\n' + l + (g.l.length > 30 ? '\n...और ' + (g.l.length - 30) + ' आउटलेट' : '') + '\n\nजल्द से जल्द अरेंज कराएँ, ताकि हमारी सेल बढ़े।\nश्री सिद्धि इंटरप्राइजेस';
+}
+function zOutMsg(o) {
+  return 'आदरणीय *' + o.r.n + '*,\nनमस्कार,\n\nआपके पास इन मॉडल का स्टॉक खत्म हो गया है:\n\n' + o.z.map(function (x) { return '🔴 *' + x.n + '* – 0 pcs'; }).join('\n') + '\n\nइन मॉडल की बिक्री चल रही है। कृपया ऑर्डर दें, हम जल्दी भिजवाते हैं।\nधन्यवाद,\nश्री सिद्धि इंटरप्राइजेस';
+}
+function bzeroHtml() {
+  var top = stkTop('0 Days Stock Report', 'work');
+  if (!K.d || !K.d.rows.length) return stkEmpty(top);
+  var rows = zRows(), n = rows.reduce(function (t, o) { return t + o.z.length; }, 0), up = data.user.role === 'admin' || data.user.role === 'backend';
+  return top + stkInfo() +
+    '<div class="stats2"><div class="st"><b style="color:#dc2626;font-size:19px">' + n + '</b><span>Model par khatam</span></div><div class="st"><b style="color:#dc2626;font-size:19px">' + rows.length + '</b><span>Outlet</span></div></div>' +
+    '<input class="search" id="zsearch" placeholder="🔎 Outlet / mobile / model" value="' + esc(K.zq) + '">' +
+    '<div class="fs"><span class="' + (K.zt === 'mod' ? 'on' : '') + '" data-zt="mod">Model wise</span><span class="' + (K.zt === 'out' ? 'on' : '') + '" data-zt="out">Outlet wise</span>' + (up ? '<span data-a="zxl">⬇️ Excel</span>' : '') + '</div>' +
+    stkFilters() + '<div id="zlist"></div><div style="height:20px"></div>';
+}
+function fillZero() {
+  var box = $('zlist'); if (!box || !K.d) return;
+  var rows = zRows(), none = '<div class="card"><div class="mute">Koi outlet nahi mila. Is report me wahi outlet aate hain jahan pichhle 30 din me bikri hui aur ab stock 0 hai.</div></div>';
+  if (!rows.length) { box.innerHTML = none; return; }
+  if (K.zt === 'out') {
+    box.innerHTML = rows.slice(0, 60).map(function (o) {
+      var r = o.r, who = [r.fos ? 'FOS: ' + esc(r.fos) : '', r.tl ? 'TL: ' + esc(r.tl) : ''].filter(Boolean).join(' · ') || '<span class="late">TL / FOS tay nahi</span>', t = m10(r.m);
+      return '<div class="card"><div class="row"><div style="flex:1"><div class="n">' + esc(r.n) + '</div><div class="sub">' + who + '</div></div><span class="pill rd">' + o.z.length + ' model 0 days</span></div>' +
+        '<div style="margin-top:8px">' + o.z.map(function (x) { return '<div class="mrow"><div class="mn">' + esc(x.n) + (x.ls ? '<div class="sub">' + esc(zAgo(x.ls)) + '</div>' : '') + '</div>' + ddp(0, 1) + '</div>'; }).join('') + '</div>' +
+        '<div class="rbt">' + callBtn(r.m) + (t ? '<a class="rb g" target="_blank" rel="noopener" href="https://wa.me/91' + t + '?text=' + encodeURIComponent(zOutMsg(o)) + '">WhatsApp</a>' : '<a class="rb g" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(zOutMsg(o)) + '">WhatsApp</a>') + '</div></div>';
+    }).join('') + (rows.length > 60 ? '<div class="fnote">Pehle 60 dikha rahe hain. Search ya filter se chhota karein.</div>' : '');
+    return;
+  }
+  box.innerHTML = zMods(rows).map(function (g) {
+    var open = !!K.zopen[g.n], l = open ? g.l.slice(0, 80) : g.l.slice(0, 3);
+    return '<div class="card"><div class="row"><div style="flex:1"><div class="n">' + esc(g.n) + '</div><div class="sub">' + g.l.length + ' outlet par 0 days</div></div>' + ddp(0, 1) + '</div>' +
+      '<div style="margin-top:6px">' + l.map(function (i) {
+        var r = i.r;
+        return '<div class="mrow"><div class="mn">' + esc(r.n) + '<div class="sub">' + [r.fos ? 'FOS: ' + esc(r.fos) : '', r.tl ? 'TL: ' + esc(r.tl) : '', i.ls ? esc(zAgo(i.ls)) : ''].filter(Boolean).join(' · ') + '</div></div>' + (m10(r.m) ? '<a href="tel:+91' + m10(r.m) + '" aria-label="Call" style="text-decoration:none;font-size:18px">📞</a>' : '') + '</div>';
+      }).join('') + '</div>' +
+      (g.l.length > 3 ? '<div class="fnote" style="margin:6px 0 0"><span data-zopen="' + esc(g.n) + '" style="color:#4f46e5;font-weight:700;cursor:pointer">' + (open ? 'Kam dikhayein' : '+ ' + (g.l.length - 3) + ' aur outlet dekhein') + '</span></div>' : '') +
+      '<div class="rbt"><a class="rb g" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(zModMsg(g)) + '">📤 WhatsApp list</a></div></div>';
+  }).join('');
+}
+function zxl() {
+  var rows = zRows(); if (!rows.length) return say('Koi data nahi hai.');
+  var aoa = [['Model', 'Outlet', 'TL', 'FOS', 'Mobile', 'Akhri bikri', 'Stock']];
+  zMods(rows).forEach(function (g) { g.l.forEach(function (i) { aoa.push([g.n, i.r.n, i.r.tl || '', i.r.fos || '', m10(i.r.m), i.ls || '', '0 days']); }); });
+  say('Excel ban rahi hai…');
+  loadLib(XLSX_URL, function () { return window.XLSX; }, function () {
+    var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), '0 Days Stock');
+    XLSX.writeFile(wb, '0_Days_Stock_' + todayS().replace(/-/g, '_') + '.xlsx'); say('');
+  }, function () { say('Excel tool load nahi hua. Internet check karein.'); });
 }
 
 /* ---- Model Search ---- */
@@ -1902,11 +1995,19 @@ function baccessHtml() {
     }
     return h + '<div class="flat"><button class="big" data-a="acsave">Save karein</button></div><div style="height:20px"></div>';
   }
-  h += '<div class="fnote">Kis user ko kiska data dikhna chahiye, yahan se tay karein.</div>';
+  h += '<div class="fnote">Kis user ko kiska data dikhna chahiye, yahan se tay karein. Neeche har user ka phone / PC aur Block bhi.</div>';
+  var devBar = function (u) {
+    if (u.role === 'admin') return '<div class="dvb"><div class="sub">Admin par device lock nahi hai.</div></div>';
+    var dv = u.dv || [], m = dv.filter(function (d) { return d.k === 'm'; }), p = dv.filter(function (d) { return d.k === 'p'; });
+    var tag = u.role === 'backend' ? '<span class="pill ' + (m.length ? 'gr' : 'am') + '">📱 ' + m.length + '/1</span> <span class="pill ' + (p.length ? 'gr' : 'am') + '">💻 ' + p.length + '/1</span>' : '<span class="pill ' + (dv.length ? 'gr' : 'am') + '">📱 ' + dv.length + '/1</span>';
+    var det = dv.length ? dv.map(function (d) { return (d.k === 'p' ? '💻 ' : '📱 ') + esc(d.u) + ' · ' + esc(d.a); }).join('<br>') : 'Koi phone nahi juda. Pehli baar login karne wala phone juda jayega.';
+    return '<div class="dvb"><div>' + tag + (u.bl ? ' <span class="pill rd">⛔ Blocked</span>' : '') + '</div><div class="sub" style="margin-top:6px">' + det + '</div>' +
+      '<div class="rbt"><button class="rb" data-a="devreset" data-dn="' + esc(u.name) + '">Device reset</button>' + (u.bl ? '<button class="rb g" data-a="devblock" data-on="0" data-dn="' + esc(u.name) + '">Unblock</button>' : '<button class="rb x" data-a="devblock" data-on="1" data-dn="' + esc(u.name) + '">Block</button>') + '</div></div>';
+  };
   return h + R.ac.users.map(function (u) {
-    if (u.role !== 'market') return '<div class="led" style="cursor:default"><div class="row"><div><b>' + esc(u.name) + '</b><div class="sub">' + (u.role === 'admin' ? 'Admin' : 'Backend') + '</div></div><span class="pill gr">Sab data</span></div></div>';
+    if (u.role !== 'market') return '<div class="led" style="cursor:default;margin-bottom:0"><div class="row"><div><b>' + esc(u.name) + '</b><div class="sub">' + (u.role === 'admin' ? 'Admin' : 'Backend') + '</div></div><span class="pill gr">Sab data</span></div></div>' + devBar(u);
     var g = accParse(u.acc), cnt = Object.keys(g.tl).length + Object.keys(g.fos).length;
-    return '<div class="led" data-acu="' + esc(u.name) + '"><div class="row"><div><b>' + esc(u.name) + '</b><div class="sub">Market</div></div><div class="row g8"><span class="pill ' + (g.all ? 'gr' : cnt ? 'bl' : 'am') + '">' + (g.all ? 'Sab data' : cnt ? Object.keys(g.tl).length + ' TL · ' + Object.keys(g.fos).length + ' FOS' : 'Koi access nahi') + '</span><span class="arr">›</span></div></div></div>';
+    return '<div class="led" data-acu="' + esc(u.name) + '" style="margin-bottom:0"><div class="row"><div><b>' + esc(u.name) + '</b><div class="sub">Market</div></div><div class="row g8"><span class="pill ' + (g.all ? 'gr' : cnt ? 'bl' : 'am') + '">' + (g.all ? 'Sab data' : cnt ? Object.keys(g.tl).length + ' TL · ' + Object.keys(g.fos).length + ' FOS' : 'Koi access nahi') + '</span><span class="arr">›</span></div></div></div>' + devBar(u);
   }).join('') + '<div style="height:20px"></div>';
 }
 function accParse(acc) {
@@ -2043,10 +2144,10 @@ function bfuHtml() {
 
 
 function isDesk() { try { return window.matchMedia('(min-width: 900px)').matches; } catch (e) { return false; } }
-var navKey = {work: 'work', bfu: 'bfu', home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'hisaab', brep: 'brep', bupload: 'brep', baccess: 'brep', bstk: 'bstk', bstkup: 'bstk', bmod: 'bmod', profile: 'profile', report: 'profile', activity: 'profile'};
+var navKey = {work: 'work', bfu: 'bfu', home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'hisaab', brep: 'brep', bupload: 'brep', baccess: 'brep', bstk: 'bstk', bstkup: 'bstk', bmod: 'bmod', bzero: 'bzero', profile: 'profile', report: 'profile', activity: 'profile'};
 function deskNav() {
   var u = data.user, rep = u.rep, c = rep ? fuCount() : {od: 0, td: 0}, tot = c.od + c.td;
-  var items = rep ? [['work', '🏠', 'Work Place'], ['bfu', '🔔', 'Follow-up', tot], ['home', '📦', 'SRN'], ['srn', '📋', 'Sab SRN'], ['brep:sod', '💰', 'Stock vs OD'], ['brep:o18', '⏳', 'Above 18 Days'], ['bstk', '📱', 'Stock Report'], ['bmod', '🔍', 'Model Search'], ['hisaab', '📒', 'Outlet Hisaab'], ['profile', '👤', 'Profile']]
+  var items = rep ? [['work', '🏠', 'Work Place'], ['bfu', '🔔', 'Follow-up', tot], ['home', '📦', 'SRN'], ['srn', '📋', 'Sab SRN'], ['brep:sod', '💰', 'Stock vs OD'], ['brep:o18', '⏳', 'Above 18 Days'], ['bstk', '📱', 'Stock Report'], ['bzero', '🚫', '0 Days Stock Report'], ['bmod', '🔍', 'Model Search'], ['hisaab', '📒', 'Outlet Hisaab'], ['profile', '👤', 'Profile']]
     : [['home', '📦', 'SRN'], ['srn', '📋', 'Sab SRN'], ['hisaab', '📒', 'Outlet Hisaab'], ['profile', '👤', 'Profile']];
   var on = view === 'brep' && R.only ? 'brep:' + R.only : navKey[view];
   return '<div class="sbh"><small>SHREE SIDDHI ENTERPRISES</small><b>Namaste, ' + esc(u.name) + '</b></div>' + items.map(function (n) {
