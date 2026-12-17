@@ -194,6 +194,8 @@ details.opt{margin:8px 0;font-size:13px;color:var(--mute)}details.opt summary{cu
 .alfl{max-height:42vh;overflow:auto;margin-top:8px}.alfo{padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px}.alfo span{color:var(--mute);font-size:12px}
 .alpr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.alpn{flex:1}.alpi{width:64px;padding:6px;border:1px solid var(--line);border-radius:8px;font-size:15px;text-align:center}
 .alrd{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute)}.alrd b{color:var(--ink)}.alrd .neg{color:#dc2626}
+.alfz{position:sticky;top:0;z-index:6;background:var(--bg);box-shadow:0 2px 6px rgba(0,0,0,.08)}.alfz .altabs{padding:6px 12px}.alone{display:flex;justify-content:space-around;padding:4px 8px 5px;font-size:12px;color:var(--mute)}.alone b{color:var(--ink);font-size:15px}.alone .bad b{color:#dc2626}
+.alwrap{overflow:visible!important;max-height:none!important;margin:10px 0 0!important;border-radius:0!important;border-left:0!important;border-right:0!important}.altb th{top:var(--alh,120px)!important;z-index:4!important;padding:8px 4px!important}.altb td{padding:7px 4px!important;vertical-align:middle}.altb .alc-c{width:28px!important;font-size:18px!important;padding:0 2px!important}.altb .alc-n{min-width:0!important}.altb .alc-n b{display:block;font-size:14px;line-height:1.2}.altb .alc-n small{color:var(--mute);font-size:11px}.altb .alc-s{width:40px!important;font-size:12px}.altb .alc-a{width:60px;text-align:center}.alq{width:52px!important;padding:9px 2px!important;font-size:17px!important;border-radius:10px!important}.alz{color:#dc2626;font-weight:700}
 </style>
 </head>
 <body>
@@ -2623,13 +2625,13 @@ function alVis(mi) {
 function alTot(mi) { var t = 0; AL.d.outlets.forEach(function (o, oi) { t += AL.al[oi + '|' + mi] || 0; }); return t; }
 var AL_COLS = [['p', 'Pri', 'alc-p'], ['n', 'Retailer', 'alc-n'], ['sl', 'Sale/mah', 'alc-s'], ['st', 'Stock', 'alc-s'], ['sd', 'Stock days', 'alc-s'], ['a', 'Allocate', 'alc-a']];
 function alSheetHtml() {
-  var d = AL.d, h = backbar('Allocation') + '<div class="fnote">Stock/Sale: ' + esc(fdate(d.date)) + ' ka data · Sale 30 din ki (sirf Admin ko dikhti hai)</div>';
+  var d = AL.d, h = '<div class="alfz" id="alfz"><div class="top2" style="position:static;padding:10px 16px"><div class="row"><h2 style="font-size:17px"><span class="back" data-go="back">\u2039</span>Allocation <small style="font-weight:400;font-size:11px;color:var(--mute)">\u00b7 ' + esc(fdate(d.date)) + ' ka data \u00b7 Sale 30 din ki</small></h2></div></div>';
   h += '<div class="altabs">' + d.models.map(function (m, i) { var t = alTot(i); return '<div class="alt' + (i === AL.tab ? ' on' : '') + '" data-a="al_tab" data-i="' + i + '">' + esc(m.n) + ' <span>' + (m.av - t) + '/' + m.av + '</span></div>'; }).join('') + '</div>';
-  h += '<div class="alcnt" id="alcnt"></div>';
-  h += '<div style="padding:8px 16px 0;display:flex;gap:8px"><input class="in" id="alqs" placeholder="Retailer search" style="margin:0" value="' + esc(AL.q) + '"><button class="bt" style="flex:0 0 auto;padding:0 12px" data-a="al_fclr">✕ Filter hatayein</button></div><div id="altags"></div>';
-  h += '<div class="albulk"><span id="alsc" class="mute"></span><input class="in" id="albn" type="number" inputmode="numeric" min="1" placeholder="har ek ko N pcs" style="width:120px;margin:0"><button class="bt p" style="flex:0 0 auto;padding:10px" data-a="al_bulk">Lagayein</button><button class="bt w" style="flex:0 0 auto;padding:10px" data-a="al_auto">Priority se bharo</button><button class="bt" style="flex:0 0 auto;padding:10px" data-a="al_clear">Allocation saaf</button></div>';
-  h += '<div class="alwrap"><table class="altb"><thead><tr><th class="alc-c"><span data-a="al_all" id="alallb">☐</span></th>' + AL_COLS.map(function (c) { return '<th class="' + c[2] + '" data-a="al_fo" data-c="' + c[0] + '">' + c[1] + ' <i class="alfi" id="alfi-' + c[0] + '">▾</i></th>'; }).join('') + '</tr></thead><tbody id="algrid"></tbody></table></div>';
-  h += '<div style="padding:0 14px"><button class="big" data-a="al_review">Aage: Review ➜</button></div><div style="height:30px"></div>';
+  h += '<div class="alone" id="alcnt"></div></div>';
+  h += '<div style="padding:8px 12px 0;display:flex;gap:8px"><input class="in" id="alqs" placeholder="Retailer search" style="margin:0" value="' + esc(AL.q) + '"></div><div id="altags"></div>';
+  h += '<div class="albulk"><button class="bt" style="flex:0 0 auto;padding:10px" data-a="al_fmenu">\u25be Filter</button><button class="bt" style="flex:0 0 auto;padding:10px" data-a="al_fclr">\u2715 Hatayein</button><input class="in" id="albn" type="number" inputmode="numeric" min="1" placeholder="N pcs" style="width:84px;margin:0"><button class="bt p" style="flex:0 0 auto;padding:10px" data-a="al_bulk">Bulk <span id="alsc"></span></button><button class="bt w" style="flex:0 0 auto;padding:10px" data-a="al_auto">Priority se bharo</button><button class="bt" style="flex:0 0 auto;padding:10px" data-a="al_clear">Saaf</button></div>';
+  h += '<div class="alwrap"><table class="altb"><thead><tr><th class="alc-c"><span data-a="al_all" id="alallb">\u2610</span></th><th class="alc-n" data-a="al_fo" data-c="n">Retailer <i class="alfi" id="alfi-n">\u25be</i></th><th class="alc-s" data-a="al_fo" data-c="sl">Sale <i class="alfi" id="alfi-sl">\u25be</i></th><th class="alc-s" data-a="al_fo" data-c="st">Stock <i class="alfi" id="alfi-st">\u25be</i></th><th class="alc-s" data-a="al_fo" data-c="sd">Din <i class="alfi" id="alfi-sd">\u25be</i></th><th class="alc-a">Allocate</th></tr></thead><tbody id="algrid"></tbody></table></div>';
+  h += '<div style="padding:0 14px"><button class="big" data-a="al_review">Aage: Review \u279c</button></div><div style="height:30px"></div>';
   return h;
 }
 function alFill() {
@@ -2637,18 +2639,19 @@ function alFill() {
   var mi = AL.tab, vis = alVis(mi), m = AL.d.models[mi], f = AL.f[mi] || {}, allOn = vis.length && vis.every(function (oi) { return AL.sel[oi]; });
   $('algrid').innerHTML = vis.map(function (oi) {
     var o = AL.d.outlets[oi], x = alCell(oi, mi), a = AL.al[oi + '|' + mi] || '';
-    return '<tr' + (AL.sel[oi] ? ' class="alsl"' : '') + '><td class="alc-c" data-a="al_sel" data-i="' + oi + '">' + (AL.sel[oi] ? '☑' : '☐') + '</td><td class="alc-p">' + o.p + '</td><td class="alc-n">' + esc(o.n) + '</td><td class="alc-s">' + x.sl + '</td><td class="alc-s">' + x.st + '</td><td class="alc-s">' + (x.sd == null ? '—' : x.sd) + '</td><td class="alc-a"><input class="alq" type="number" inputmode="numeric" min="0" data-alq="' + oi + '" value="' + a + '"></td></tr>';
-  }).join('') || '<tr><td colspan="7" class="mute" style="padding:16px">Koi outlet nahi dikh raha (filter check karein).</td></tr>';
+    return '<tr' + (AL.sel[oi] ? ' class="alsl"' : '') + '><td class="alc-c" data-a="al_sel" data-i="' + oi + '">' + (AL.sel[oi] ? '\u2611' : '\u2610') + '</td><td class="alc-n"><b>' + esc(o.n) + '</b><small>Priority ' + o.p + '</small></td><td class="alc-s"><b>' + x.sl + '</b></td><td class="alc-s">' + x.st + '</td><td class="alc-s' + (x.sd === 0 ? ' alz' : '') + '">' + (x.sd == null ? '\u2014' : x.sd) + '</td><td class="alc-a"><input class="alq" type="number" inputmode="numeric" min="0" data-alq="' + oi + '" value="' + a + '"></td></tr>';
+  }).join('') || '<tr><td colspan="6" class="mute" style="padding:16px">Koi outlet nahi dikh raha (filter check karein).</td></tr>';
   $('alallb').textContent = allOn ? '☑' : '☐';
   AL_COLS.forEach(function (c) { var e = $('alfi-' + c[0]); if (e) e.className = 'alfi' + (f[c[0]] ? ' on' : ''); });
   var tg = Object.keys(f).map(function (c) { var nm2 = AL_COLS.filter(function (z) { return z[0] === c; })[0][1]; return '<span class="altg" data-a="al_fo" data-c="' + c + '">' + nm2 + ': ' + Object.keys(f[c]).length + ' chune ✕</span>'; }).join('');
   $('altags').innerHTML = tg ? '<div class="altags">' + tg + '<span class="altg r" data-a="al_fclr">✕ Sab filter hatayein</span></div>' : '';
   alCnt();
+  var fz = $('alfz'); if (fz) document.documentElement.style.setProperty('--alh', fz.offsetHeight + 'px');
 }
 function alCnt() {
   var mi = AL.tab, m = AL.d.models[mi], t = alTot(mi), vis = alVis(mi).length;
-  $('alcnt').innerHTML = '<div><b>' + m.av + '</b>Hamare paas</div><div><b>' + t + '</b>Allocate hue</div><div class="' + (m.av - t < 0 ? 'bad' : '') + '"><b>' + (m.av - t) + '</b>Bacha hua</div><div><b>' + vis + '</b>Dikh rahe outlet</div>';
-  var s = 0; Object.keys(AL.sel).forEach(function (k) { s++; }); $('alsc').textContent = s ? s + ' chune' : '';
+  $('alcnt').innerHTML = '<span>Paas <b>' + m.av + '</b></span><span>Laga <b>' + t + '</b></span><span class="' + (m.av - t < 0 ? 'bad' : '') + '">Bacha <b>' + (m.av - t) + '</b></span><span>Dikh <b>' + vis + '</b></span>';
+  var s = 0; Object.keys(AL.sel).forEach(function (k) { s++; }); $('alsc').textContent = s ? '(' + s + ')' : '';
   var ts = document.querySelectorAll('.alt'); if (ts[mi]) ts[mi].lastElementChild.textContent = (m.av - t) + '/' + m.av;
 }
 /* qty lagao: model ke bache hue stock se zyada nahi ja sakta */
@@ -2757,9 +2760,10 @@ function alAct(a, btn) {
     var pe = AL.pe.map(function (r) { return [r[0], Number(r[1]) >= 1 ? Math.round(Number(r[1])) : 0]; });
     return call('setPrio', [token, pe], function (r) { AL.pr = pe.map(function (x) { return {n: x[0], p: x[1]}; }); AL.pe = null; toast('<b>✔ Priority list save ho gayi:</b> ' + r.n + ' outlet, ' + r.withP + ' me priority.'); view = 'alhome'; render(); });
   }
-  if (a === 'al_tab') { AL.tab = i; AL.sel = {}; return render(); }
+  if (a === 'al_tab') { var tb = document.querySelector('.altabs'), sx = tb ? tb.scrollLeft : 0, sy = window.scrollY; AL.tab = i; AL.sel = {}; render(); tb = document.querySelector('.altabs'); if (tb) tb.scrollLeft = sx; window.scrollTo(0, sy); return; }
   if (a === 'al_sel') { if (AL.sel[i]) delete AL.sel[i]; else AL.sel[i] = 1; return alFill(); }
   if (a === 'al_all') { var vis = alVis(AL.tab), on = vis.length && vis.every(function (oi) { return AL.sel[oi]; }); vis.forEach(function (oi) { if (on) delete AL.sel[oi]; else AL.sel[oi] = 1; }); return alFill(); }
+  if (a === 'al_fmenu') return overlay('<h3>Kis column ka filter?</h3>' + AL_COLS.map(function (c) { return '<div class="alfo" data-a="al_fo" data-c="' + c[0] + '">' + (c[0] === 'sd' ? 'Stock days' : c[1]) + ' \u25b8</div>'; }).join(''));
   if (a === 'al_fo') return alFilterOv(btn.getAttribute('data-c'));
   if (a === 'al_fclr') { delete AL.f[AL.tab]; AL.q = ''; return render(); }
   if (a === 'al_fclr1') { delete (AL.f[AL.tab] || {})[AL.fp.c]; $('overlay').hidden = true; return alFill(); }
@@ -2779,7 +2783,7 @@ function alAct(a, btn) {
     alSaveDraft(); alFill(); return cl ? toast('<b>Stock kam tha, jitna bacha utna hi laga.</b>') : null;
   }
   if (a === 'al_auto') { var c = alAuto(); alSaveDraft(); alFill(); return toast(c ? '<b>' + c + ' retailer ko priority se allocation lagi.</b>' : 'Koi naya retailer nahi mila jisko lagana ho.'); }
-  if (a === 'al_clear') { if (!confirm('Is model ki poori allocation saaf karein?')) return; AL.d.outlets.forEach(function (o, oi) { delete AL.al[oi + '|' + AL.tab]; }); alSaveDraft(); return render(); }
+  if (a === 'al_clear') { if (!confirm('Is model ki poori allocation saaf karein?')) return; AL.d.outlets.forEach(function (o, oi) { delete AL.al[oi + '|' + AL.tab]; }); alSaveDraft(); var tb2 = document.querySelector('.altabs'), sx2 = tb2 ? tb2.scrollLeft : 0; render(); tb2 = document.querySelector('.altabs'); if (tb2) tb2.scrollLeft = sx2; return; }
   if (a === 'al_review') { var rs = alRows(); if (!rs.length) return say('Abhi koi allocation nahi lagi.'); AL.d.models.forEach(function (m, mi) { if (alTot(mi) > m.av) say('Stock se zyada allocation: ' + m.n); }); view = 'alrev'; render(); alRevCnt(); return window.scrollTo(0, 0); }
   if (a === 'al_make') return alMake();
   if (!t) return;
