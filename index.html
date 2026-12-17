@@ -1657,11 +1657,11 @@ function parseWb(wb) {
   var over = [], unm = 0, s2 = sheetRows(wb, 'Above 18 days'), found = false;
   if (s2) {
     var hi = -1;
-    for (var i = 0; i < s2.length; i++) { if (nm(s2[i][0]) === 'party name' && nm(s2[i][1]) === 'outstanding amount') { hi = i; break; } }
+    for (var i = 0; i < s2.length; i++) { var hn = (s2[i] || []).map(nm); if (hn.indexOf('party name') > -1 && hn.indexOf('outstanding amount') > -1) { hi = i; break; } }
     if (hi >= 0) {
       found = true; var d = colMap(s2[hi]);
       s2.slice(hi + 1).forEach(function (r) {
-        var name = cleanParty(r[0]), amt = numv(r[d['outstanding amount']]), sod = numv(r[d['stock od']]); if (!name || !(amt > 0) || !(sod > 0)) return;
+        var name = cleanParty(r[d['party name']]), amt = numv(r[d['outstanding amount']]), sod = numv(r[d['stock od']]); if (!name || !(amt > 0) || !(sod > 0)) return;
         var mob = S(r[d['mobile no']]).replace(/\D/g, ''), fos = S(r[d.fos]), mp = byMob[mob.slice(-10)] || byName[nm(name)] || {}, tl = mp.tl || '';
         fos = fos || mp.fos || '';
         if (!tl && fos) { var t = fosTl[nm(fos)], ks = t ? Object.keys(t) : []; if (ks.length === 1) tl = t[ks[0]]; }
@@ -2006,7 +2006,8 @@ function kparse(file, kind) {
     rd.onload = function (e) {
       try {
         var wb = XLSX.read(new Uint8Array(e.target.result), {type: 'array'}), rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1, defval: null, raw: true});
-        var c = colMap(rows[0]); ['imei', 'business status', 'product model (spu)', 'account name', 'latest operation time'].forEach(function (k) { if (c[k] == null) throw new Error('"' + k + '" column nahi mila. Vivo portal ki "Export all IMEI info" file chunein.'); });
+        var c = colMap(rows[0]); if (c['latest operation time'] == null && c['background activation time'] != null) c['latest operation time'] = c['background activation time'];
+        ['imei', 'business status', 'product model (spu)', 'account name'].concat(kind === 'sale' ? ['latest operation time'] : []).forEach(function (k) { if (c[k] == null) throw new Error('"' + k + '" column nahi mila. Vivo portal ki "Export all IMEI info" file chunein.'); });
         var agg = {}, accts = {}, ni = 0, ns = 0, minD = '9999', maxD = '', cut = addDays(todayS(), -120);
         rows.slice(1).forEach(function (r) {
           var stt = nm(r[c['business status']]), a = String(r[c['account name']] == null ? '' : r[c['account name']]).trim(), mdl = kmodel(r[c['product model (spu)']]);
