@@ -302,7 +302,7 @@ function showLock(kind, title, text) {
 }
 function isBack() { return data && (data.user.role === 'backend' || data.user.role === 'admin'); }
 function out() {
-  DR = {f: '', t: ''}; aq = ''; SC.mine = null; SC.html = ''; SC.idx = null; SC.cur = null; SC.msg = ''; DY.d = null; DY.off = null; DY.loading = false; DY.q = '';
+  DR = {f: '', t: ''}; aq = ''; EXP.d = null; EXP.m = ''; SC.mine = null; SC.html = ''; SC.idx = null; SC.cur = null; SC.msg = ''; DY.d = null; DY.off = null; DY.loading = false; DY.q = '';
   try { localStorage.removeItem('srn_tok'); } catch (e) {}
   lastV = null; N.list = null; N.loading = false; TK.d = null; TK.loading = false; TK.to = {}; TK.err = ''; ADH.d = null; ADH.loading = false; R.d = null; K.d = null; AL.d = null; AL.today = null; AL.pr = null; token = ''; data = null; sel = {}; view = 'home'; $('toast').hidden = true; $('msg').hidden = true; $('app').hidden = true; $('loginv').hidden = false; $('overlay').hidden = true;
   $('pin').value = ''; pinDraw(); $('lbtn').disabled = false;
@@ -1019,12 +1019,13 @@ function render() {
   if (data.user.role === 'admin' && ADH.d === null && !ADH.loading && view === 'work') adhLoad();
   if (data.user.role !== 'admin' && view === 'adh') view = 'work';
   if (!schMgr() && view === 'sch') view = 'schv';
+  if (!schMgr() && view === 'exp') view = 'work';
   if (data.user.rep && N.list === null && !N.loading) loadNotes(true);
   if (data.user.role !== 'admin' && view === 'baccess') view = 'brep';
   if (AL_VIEWS.indexOf(view) > -1) { var okA = data.user.role === 'admin' || (view === 'alcards' && data.user.area === 'J'); if (!okA || ((view === 'alsheet' || view === 'alrev' || view === 'almod') && !AL.d) || (view === 'alres' && !AL.today) || (view === 'alprio' && !AL.pe)) view = (data.user.role === 'admin' && view !== 'alhome' && view !== 'alcards') ? 'alhome' : 'work'; }
   if (data.user.role !== 'admin' && data.user.role !== 'backend' && view === 'bupload') view = 'brep';
   if (data.user.role !== 'admin' && data.user.role !== 'backend' && view === 'bstkup') view = 'bstk';
-  var h = {schv: schvHtml, sch: schAdmHtml, bdays: bdaysHtml, almod: alModHtml, adh: adhHtml, task: taskHtml, alhome: alHomeHtml, alprio: alPrioHtml, alsheet: alSheetHtml, alrev: alRevHtml, alres: alResHtml, alcards: alcHtml, work: workHtml, bfu: bfuHtml, brep: brepHtml, bstk: bstkHtml, bmod: bmodHtml, bzero: bzeroHtml, bstkup: bstkupHtml, bupload: buploadHtml, baccess: baccessHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
+  var h = {exp: expHtml, schv: schvHtml, sch: schAdmHtml, bdays: bdaysHtml, almod: alModHtml, adh: adhHtml, task: taskHtml, alhome: alHomeHtml, alprio: alPrioHtml, alsheet: alSheetHtml, alrev: alRevHtml, alres: alResHtml, alcards: alcHtml, work: workHtml, bfu: bfuHtml, brep: brepHtml, bstk: bstkHtml, bmod: bmodHtml, bzero: bzeroHtml, bstkup: bstkupHtml, bupload: buploadHtml, baccess: baccessHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
   $('screen').innerHTML = h;
   if (view === 'srn') fillList();
   if (view === 'bucket') fillBucket();
@@ -1082,6 +1083,8 @@ function go(v, el) {
   if (v === 'alcards' && (data.user.role === 'admin' || data.user.area === 'J')) { view = 'alcards'; AL.sh = undefined; render(); alcLoad(); return window.scrollTo(0, 0); }
   if (v === 'back' && view === 'task') v = data.user.rep ? 'work' : 'home';
   if (v === 'back' && view === 'adh') v = 'work';
+  if (v === 'back' && view === 'exp') { if (EXP.m) { EXP.m = ''; return render(); } v = 'work'; }
+  if (v === 'exp' && schMgr()) { view = 'exp'; EXP.d = null; EXP.m = ''; EXP.form = false; EXP.err = ''; render(); expLoad(); return window.scrollTo(0, 0); }
   if (v === 'back' && view === 'schv') v = 'work';
   if (v === 'back' && view === 'sch') v = 'schv';
   if (v === 'schv') { view = 'schv'; SC.cur = null; SC.html = ''; SC.err = ''; SC.mine = null; render(); schLoadMine(); return window.scrollTo(0, 0); }
@@ -1292,6 +1295,7 @@ function doAct(btn) {
   if (a === 'ar_area') return arSwitch(btn.getAttribute('data-v'));
   if (a.indexOf('alc_') === 0) return alcAct(a, btn);
   if (a.indexOf('sc_') === 0) return scAct(a, btn);
+  if (a.indexOf('ex_') === 0) return exAct(a, btn);
   if (a.indexOf('adh_') === 0) { if (data.user.role !== 'admin') return; return adhAct(a, btn); }
   if (a.indexOf('tk_') === 0) return tkAct(a, btn);
   if (a.indexOf('al_') === 0) { if (data.user.role !== 'admin') return; return alAct(a, btn); }
@@ -1492,7 +1496,7 @@ function workHtml() {
     tile('data-go="bstk"', '📱', 'Stock Report', 'Model wise kitne din ka stock') +
     tile('data-go="bzero"', '🚫', '0 Days Stock Report', 'Kahan kaun sa model khatam') +
     (u.role === 'admin' || u.role === 'backend' || u.area === 'J' ? tile('data-go="bdays"', '📊', 'Model Days Report', 'Godown + market stock kitne din ka') : '') +
-    tile('data-go="bmod"', '🔍', 'Model Search', 'Kaun sa model kahan rakha hai') + (u.role === 'admin' ? '<div class="dh" style="margin:6px 2px 8px">ALLOCATION</div>' + alTile() + '<div class="dh" style="margin:6px 2px 8px">ADMIN</div>' + tile('data-go="adh"', '🧩', 'Adhure Outlet', 'TL / FOS / naam adhura wale outlet', ADH.d && ADH.d.items.length ? ADH.d.items.length : '') + tile('data-go="sch"', '📂', 'Scheme files', 'Daily Sale file lagayein, kise dikhani hai tay karein') + tile('data-go="task"', '📝', 'Task', 'Kisi ko kaam dein', tkOpenAll() || '') : (schMgr() ? tile('data-go="sch"', '📂', 'Scheme files', 'Daily Sale file lagayein') : '') + tile('data-go="task"', '📝', 'Mere Task', 'Aaj ke kaam', tkMine().length || '')) + '</div>';
+    tile('data-go="bmod"', '🔍', 'Model Search', 'Kaun sa model kahan rakha hai') + (u.role === 'admin' ? '<div class="dh" style="margin:6px 2px 8px">ALLOCATION</div>' + alTile() + '<div class="dh" style="margin:6px 2px 8px">ADMIN</div>' + tile('data-go="adh"', '🧩', 'Adhure Outlet', 'TL / FOS / naam adhura wale outlet', ADH.d && ADH.d.items.length ? ADH.d.items.length : '') + tile('data-go="sch"', '📂', 'Scheme files', 'Daily Sale file lagayein, kise dikhani hai tay karein') + tile('data-go="exp"', '💼', 'Expense', 'Backend ko di rakam aur unka kharch') + tile('data-go="task"', '📝', 'Task', 'Kisi ko kaam dein', tkOpenAll() || '') : (schMgr() ? tile('data-go="sch"', '📂', 'Scheme files', 'Daily Sale file lagayein') + tile('data-go="exp"', '💼', 'Expense', 'Meri rakam aur kharch') : '') + tile('data-go="task"', '📝', 'Mere Task', 'Aaj ke kaam', tkMine().length || '')) + '</div>';
   return h;
 }
 
@@ -2557,7 +2561,7 @@ function bfuHtml() {
 
 
 function isDesk() { try { return window.matchMedia('(min-width: 900px)').matches; } catch (e) { return false; } }
-var navKey = {schv: 'work', sch: 'work', almod: 'alhome', adh: 'adh', task: 'task', alhome: 'alhome', alprio: 'alhome', alsheet: 'alhome', alrev: 'alhome', alres: 'alhome', alcards: 'alhome', work: 'work', bfu: 'bfu', home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'hisaab', brep: 'brep', bupload: 'brep', baccess: 'brep', bstk: 'bstk', bstkup: 'bstk', bmod: 'bmod', bzero: 'bzero', bdays: 'bzero', profile: 'profile', report: 'profile', activity: 'profile'};
+var navKey = {exp: 'work', schv: 'work', sch: 'work', almod: 'alhome', adh: 'adh', task: 'task', alhome: 'alhome', alprio: 'alhome', alsheet: 'alhome', alrev: 'alhome', alres: 'alhome', alcards: 'alhome', work: 'work', bfu: 'bfu', home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'hisaab', brep: 'brep', bupload: 'brep', baccess: 'brep', bstk: 'bstk', bstkup: 'bstk', bmod: 'bmod', bzero: 'bzero', bdays: 'bzero', profile: 'profile', report: 'profile', activity: 'profile'};
 function deskNav() {
   var u = data.user, rep = u.rep, c = rep ? fuCount() : {od: 0, td: 0}, tot = c.od + c.td;
   var items = rep ? [['work', '🏠', 'Work Place'], ['bfu', '🔔', 'Follow-up', tot], ['home', '📦', 'SRN'], ['srn', '📋', 'Sab SRN'], ['brep:sod', '💰', 'Stock vs OD'], ['brep:o18', '⏳', 'Above 18 Days'], ['bstk', '📱', 'Stock Report'], ['bzero', '🚫', '0 Days Stock Report'], ['bmod', '🔍', 'Model Search']].concat(u.role === 'admin' ? [['alhome', '🎯', 'Allocation'], ['adh', '🧩', 'Adhure Outlet', ADH.d ? ADH.d.items.length : 0]] : []).concat([['task', '📝', 'Task', tkMine().length], ['hisaab', '📒', 'Outlet Hisaab'], ['profile', '👤', 'Profile']])
@@ -3449,6 +3453,113 @@ function tkAct(a, btn) {
   }
   if (a === 'tk_done') return call('doneTask', [token, id], function () { toast('<b>\u2714 Ho gaya, shabaash!</b>'); TK.d = null; render(); tkLoad(); });
   if (a === 'tk_del') { if (!confirm('Ye task hata dein?')) return; return call('delTask', [token, id], function () { TK.d = null; render(); tkLoad(); }); }
+}
+
+/* ================= Expense ================= */
+var EXP = {d: null, err: '', loading: false, m: '', form: false, gform: false};
+var EXP_HEADS = ['Chai-nashta', 'Petrol', 'Courier', 'Stationery', 'Anya'];
+function inr(n) { return (n < 0 ? '-' : '') + '\u20b9' + Math.round(Math.abs(n)).toLocaleString('en-IN'); }
+function expLoad() {
+  if (EXP.loading) return; EXP.loading = true;
+  google.script.run
+    .withSuccessHandler(function (r) { EXP.loading = false; EXP.d = r; EXP.err = ''; if (view === 'exp') render(); })
+    .withFailureHandler(function (er) { EXP.loading = false; if (/LOGIN$/.test(er.message)) { out(); return say('Dobara login karein.'); } EXP.err = er.message.replace(/^Error: /, ''); EXP.d = {list: [], members: [], admin: false}; if (view === 'exp') render(); }).getExpense(token);
+}
+function expSum(list) { var g = 0, s = 0; list.forEach(function (x) { if (x.k === 'GIVE') g += x.a; else s += x.a; }); return {g: g, s: s, b: g - s}; }
+function expBox(sm, big) {
+  var c = sm.b < 0 ? ['#fee2e2', '#991b1b'] : (sm.g > 0 && sm.b <= sm.g * 0.1) ? ['#fef3c7', '#92400e'] : ['#dcfce7', '#166534'];
+  return '<div style="background:' + c[0] + ';color:' + c[1] + ';border-radius:12px;padding:12px 14px"><div style="font-size:12px">Bacha hua</div><div style="font-size:' + (big ? 28 : 20) + 'px;font-weight:800">' + inr(sm.b) + '</div><div style="font-size:12px">Diye ' + inr(sm.g) + ' \u00b7 Kharch ' + inr(sm.s) + '</div></div>';
+}
+function expRow(x, adm) {
+  var give = x.k === 'GIVE';
+  return '<div class="led" style="cursor:default"><div class="row"><div style="flex:1;min-width:0"><b>' + (give ? '\u2795 Rakam mili' : esc(x.h)) + '</b><div class="sub">' + esc(fdate(x.d)) + (adm && !EXP.m ? ' \u00b7 ' + esc(x.m) : '') + (x.n ? ' \u00b7 ' + esc(x.n) : '') + '</div></div>' +
+    '<b style="color:' + (give ? '#166534' : 'inherit') + '">' + (give ? '+' : '') + inr(x.a) + '</b>' + (x.r ? '<span class="ic2" data-a="ex_ph" data-id="' + esc(x.id) + '" style="margin-left:8px">\ud83d\udcf7</span>' : '') + (adm ? '<span class="ic2" data-a="ex_del" data-id="' + esc(x.id) + '" style="margin-left:6px">\ud83d\uddd1</span>' : '') + '</div></div>';
+}
+function expHtml() {
+  var h = backbar('Expense', '<button class="ic2" data-a="ex_ref">\u21bb</button>') + arBar();
+  if (EXP.err) h += '<div class="msgb m-r" style="margin:8px 16px 0">' + esc(EXP.err) + '</div>';
+  var d = EXP.d; if (!d) return h + '<div class="fnote">Load ho raha hai\u2026</div>';
+  var adm = data.user.role === 'admin', list = d.list.slice().sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : (a.at < b.at ? 1 : -1); });
+  var inp = function (id, t, ph, v, extra) { return '<input class="in" id="' + id + '" type="' + t + '" placeholder="' + ph + '" value="' + (v || '') + '" ' + (extra || '') + '>'; };
+  if (!adm) {
+    h += '<div style="padding:10px 16px 0">' + expBox(expSum(list), true) + '</div>';
+    h += '<div style="padding:10px 16px 0"><button class="big" data-a="ex_form">' + (EXP.form ? '\u2715 Band karein' : '+ Kharch likhein') + '</button></div>';
+    if (EXP.form) h += '<div class="led" style="cursor:default"><label class="fl">Tarikh</label>' + inp('exd', 'date', '', todayS()) + '<label class="fl">Amount (\u20b9)</label>' + inp('exa', 'number', 'Jaise 250', '', 'inputmode="decimal" min="1"') +
+      '<label class="fl">Mad</label><select class="in" id="exh">' + EXP_HEADS.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select>' +
+      '<label class="fl">Mad ka naam (Anya chunne par zaroori)</label>' + inp('exo', 'text', 'Jaise Packing tape', '', 'maxlength="40"') +
+      '<label class="fl">Tippani (optional)</label>' + inp('exn', 'text', '', '', 'maxlength="120"') +
+      '<label class="fl">Bill ki photo (optional)</label><input type="file" id="exf" accept="image/*" class="in">' +
+      '<button class="big" data-a="ex_save" style="margin-top:10px">Save</button></div>';
+    h += '<div class="dh" style="margin:14px 16px 6px">HISAAB (' + list.length + ')</div>' + (list.map(function (x) { return expRow(x, false); }).join('') || '<div class="fnote">Abhi koi entry nahi.</div>');
+    return h + '<div style="height:24px"></div>';
+  }
+  if (EXP.m) {
+    var ml = list.filter(function (x) { return x.m.toLowerCase() === EXP.m.toLowerCase(); });
+    h += '<div style="padding:10px 16px 0"><b>' + esc(EXP.m) + '</b>' + expBox(expSum(ml), true) + '</div>';
+    return h + '<div class="dh" style="margin:14px 16px 6px">HISAAB (' + ml.length + ')</div>' + (ml.map(function (x) { return expRow(x, true); }).join('') || '<div class="fnote">Koi entry nahi.</div>') + '<div style="height:24px"></div>';
+  }
+  h += '<div style="padding:10px 16px 0;display:flex;gap:8px"><button class="big" data-a="ex_gform" style="flex:1">' + (EXP.gform ? '\u2715 Band' : '+ Rakam dein') + '</button><button class="big" data-a="ex_xl" style="flex:1;background:#e5e7eb;color:#111">Excel</button></div>';
+  if (EXP.gform) h += '<div class="led" style="cursor:default"><label class="fl">Kisko</label><select class="in" id="exm">' + (d.members || []).map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select>' +
+    '<label class="fl">Amount (\u20b9)</label>' + inp('exga', 'number', 'Jaise 10000', '', 'inputmode="decimal" min="1"') + '<label class="fl">Tarikh</label>' + inp('exgd', 'date', '', todayS()) +
+    '<label class="fl">Tippani (optional)</label>' + inp('exgn', 'text', '', '', 'maxlength="120"') + '<button class="big" data-a="ex_give" style="margin-top:10px">Rakam de dein</button></div>';
+  h += '<div class="mute" style="margin:10px 16px 0;font-size:12px">Excel ke liye tarikh (optional):</div><div style="display:flex;gap:8px;padding:4px 16px 0">' + inp('exfr', 'date', '', '') + inp('exto', 'date', '', '') + '</div>';
+  var names = (d.members || []).slice(); list.forEach(function (x) { if (names.indexOf(x.m) < 0) names.push(x.m); });
+  h += '<div class="dh" style="margin:14px 16px 6px">BACKEND TEAM</div>' + (names.map(function (n) {
+    var ml = list.filter(function (x) { return x.m.toLowerCase() === n.toLowerCase(); });
+    return '<div class="led" data-a="ex_m" data-n="' + esc(n) + '"><div class="row"><b style="flex:1">' + esc(n) + '</b></div><div style="margin-top:6px">' + expBox(expSum(ml), false) + '</div></div>';
+  }).join('') || '<div class="fnote">Koi backend member nahi mila.</div>');
+  return h + '<div style="height:24px"></div>';
+}
+function expPhoto(file, cb) {
+  var reader = new FileReader();
+  reader.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      var k = Math.min(1, 1000 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      cb(c.toDataURL('image/jpeg', 0.7).split(',')[1]);
+    };
+    img.onerror = function () { say('Ye photo nahi khuli.'); };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+function exDone(r) { EXP.d = r; EXP.form = false; EXP.gform = false; render(); }
+function exAct(a, btn) {
+  var id = btn.getAttribute('data-id'), v = function (i) { return ($(i) || {}).value || ''; };
+  if (a === 'ex_ref') { EXP.d = null; render(); return expLoad(); }
+  if (a === 'ex_form') { EXP.form = !EXP.form; return render(); }
+  if (a === 'ex_gform') { EXP.gform = !EXP.gform; return render(); }
+  if (a === 'ex_m') { EXP.m = btn.getAttribute('data-n'); render(); return window.scrollTo(0, 0); }
+  if (a === 'ex_save') {
+    var amt = Number(v('exa')), hd = v('exh'), oth = v('exo').trim();
+    if (!(amt > 0)) return say('Amount likhein.');
+    if (hd === 'Anya') { if (!oth) return say('Anya chuna hai, mad ka naam likhein.'); hd = oth; }
+    var p = {date: v('exd'), amount: amt, head: hd, note: v('exn')}, f = $('exf') && $('exf').files && $('exf').files[0];
+    var send = function () { call('addExpense', [token, p], function (r) { toast('<b>\u2714 Kharch likh liya.</b>'); exDone(r); }); };
+    if (!f) return send();
+    return expPhoto(f, function (b) { p.photo = {mime: 'image/jpeg', b64: b}; send(); });
+  }
+  if (a === 'ex_give') {
+    var ga = Number(v('exga')); if (!(ga > 0)) return say('Amount likhein.'); if (!v('exm')) return say('Member chunein.');
+    return call('giveExpense', [token, {member: v('exm'), amount: ga, date: v('exgd'), note: v('exgn')}], function (r) { toast('<b>\u2714 Rakam de di.</b>'); exDone(r); });
+  }
+  if (a === 'ex_del') { if (!confirm('Ye entry hata dein?')) return; return call('delExpense', [token, id], function (r) { EXP.d = r; render(); }); }
+  if (a === 'ex_ph') return call('getExpReceipt', [token, id], function (r) {
+    overlay('<div class="row"><b>Bill</b><button class="ic2" data-a="closeov">\u2715</button></div><img src="data:' + r.mime + ';base64,' + r.data + '" alt="Bill">');
+  });
+  if (a === 'ex_xl') {
+    var fr = v('exfr'), to = v('exto'), L = (EXP.d.list || []).filter(function (x) { return (!fr || x.d >= fr) && (!to || x.d <= to); });
+    if (!L.length) return say('Is tarikh me koi entry nahi.');
+    var aoa = [['Tarikh', 'Member', 'Type', 'Amount', 'Mad', 'Tippani']], by = {};
+    L.slice().sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : 0; }).forEach(function (x) { aoa.push([x.d, x.m, x.k === 'GIVE' ? 'Rakam mili' : 'Kharch', x.a, x.k === 'GIVE' ? '' : x.h, x.n]); (by[x.m] = by[x.m] || []).push(x); });
+    var sum = [['Member', 'Diye', 'Kharch', 'Bacha']]; Object.keys(by).forEach(function (m) { var s2 = expSum(by[m]); sum.push([m, s2.g, s2.s, s2.b]); });
+    say('Excel ban rahi hai\u2026');
+    return loadLib(XLSX_URL, function () { return window.XLSX; }, function () {
+      var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sum), 'Summary'); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Hisaab');
+      XLSX.writeFile(wb, 'Expense_' + (data.user.area === 'J' ? 'Jhabua_' : 'Main_') + todayS().replace(/-/g, '_') + '.xlsx'); say('');
+    }, function () { say('Excel tool load nahi hua. Internet check karein.'); });
+  }
 }
 
 /* ================= Kshetra (Main / Jhabua) + Jhabua allocation cards ================= */
