@@ -69,6 +69,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .chips{display:flex;gap:8px;margin:12px 16px 0}.chip{flex:1;text-align:center;padding:9px 0;border-radius:20px;background:#fff;border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--mute);cursor:pointer}
 .chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .search{display:block;width:calc(100% - 32px);margin:12px 16px 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:14px}
+.drb{margin:10px 16px 0}.drr{display:flex;gap:8px;align-items:flex-end}.drr label{flex:1;font-size:11px;color:var(--mute)}.drr input{display:block;width:100%;box-sizing:border-box;margin-top:2px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 8px;font-size:14px}.drr b{padding:10px 8px;color:var(--acc);cursor:pointer}.drc{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.drc span{font-size:12px;padding:5px 11px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer}
 .fnote{margin:8px 18px 0;font-size:12px;color:var(--mute)}.fnote b{color:var(--acc);cursor:pointer}
 /* cards */
 .card{background:#fff;border-radius:20px;margin:12px 16px 0;padding:14px 14px 12px;box-shadow:0 2px 10px rgba(17,24,39,.06);overflow:hidden}
@@ -255,7 +256,7 @@ details.opt{margin:8px 0;font-size:13px;color:var(--mute)}details.opt summary{cu
 var CONTACT = '7000793937';   // retailer ko sampark ke liye number
 var LATE = 2;                 // itne din se purani pending entry laal dikhegi
 var hv = 'outlet', hst = 'all', alimit = 40, bk = '', token = '', data = null, view = 'home', backTo = 'srn', cur = '', tab = 'open', ttab = 'open', q = '';
-var filt = {d: 'all', p: '', m: ''}, sel = {}, rep = 'week', formType = 'cash';
+var DR = {f: '', t: ''}, aq = '', filt = {d: 'all', p: '', m: ''}, sel = {}, rep = 'week', formType = 'cash';
 var actv = {r: 'today', u: '', res: null, n: 200};
 var MODE = {courier: 'Courier', transport: 'Transport', bus: 'Bus parcel', hand: 'Haath se'};
 var TYPEHI = {cash: 'कैश', account: 'अकाउंट'}, TYPEEN = {cash: 'Cash', account: 'Account', exchange: 'Colour Exchange'};
@@ -298,6 +299,7 @@ function showLock(kind, title, text) {
 }
 function isBack() { return data && (data.user.role === 'backend' || data.user.role === 'admin'); }
 function out() {
+  DR = {f: '', t: ''}; aq = '';
   try { localStorage.removeItem('srn_tok'); } catch (e) {}
   lastV = null; N.list = null; N.loading = false; TK.d = null; TK.loading = false; TK.to = {}; TK.err = ''; ADH.d = null; ADH.loading = false; R.d = null; K.d = null; AL.d = null; AL.today = null; AL.pr = null; token = ''; data = null; sel = {}; view = 'home'; $('toast').hidden = true; $('msg').hidden = true; $('app').hidden = true; $('loginv').hidden = false; $('overlay').hidden = true;
   $('pin').value = ''; pinDraw(); $('lbtn').disabled = false;
@@ -522,7 +524,7 @@ function topbar(title, right) {
   return '<div class="top2"><div class="row"><h2>' + title + '</h2><div class="row g8">' + (right || '') + '<button class="ic2" data-a="refresh">↻</button><div class="av2" data-go="profile">' + esc(data.user.name.charAt(0).toUpperCase()) + '</div></div></div></div>';
 }
 function backbar(title, right) { return '<div class="top2"><div class="row"><h2><span class="back" data-go="back">‹</span>' + title + '</h2><div class="row g8">' + (right || '') + '</div></div></div>'; }
-function srnCount(list) { return {open: list.filter(pending).length, closed: list.filter(function (e) { return e.status === 'closed'; }).length, rejected: list.filter(function (e) { return e.status === 'rejected'; }).length}; }
+function srnCount(list) { return {open: list.filter(function (e) { return pending(e) && drOK(e, 'open'); }).length, closed: list.filter(function (e) { return e.status === 'closed' && drOK(e, 'closed'); }).length, rejected: list.filter(function (e) { return e.status === 'rejected' && drOK(e, 'rejected'); }).length}; }
 
 function homeHtml() {
   var u = data.user, es = data.entries, p = es.filter(pending), rej = es.filter(function (e) { return e.status === 'rejected'; }), td = new Date().toDateString();
@@ -553,6 +555,28 @@ function dateOK(e, d) {
   if (d === 'today') return t.toDateString() === now.toDateString();
   return (now - t) / 864e5 <= (d === 'week' ? 7 : 30);
 }
+function p2(n) { return (n < 10 ? '0' : '') + n; }
+function ymd(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+function drOK(e, k) {
+  if (!DR.f && !DR.t) return true;
+  var iso = (k === 'closed' || k === 'rejected') ? e.closedAt : e.date;
+  if (!iso) return false;
+  var x = ymd(new Date(iso));
+  return (!DR.f || x >= DR.f) && (!DR.t || x <= DR.t);
+}
+function drBar() {
+  var on = DR.f || DR.t;
+  return '<div class="drb"><div class="drr"><label>Se<input type="date" id="drf" value="' + DR.f + '"></label><label>Tak<input type="date" id="drt" value="' + DR.t + '"></label>' + (on ? '<b data-a="drq" data-v="clear" title="Hatayein">✕</b>' : '') + '</div>' +
+    '<div class="drc">' + [['today', 'Aaj'], ['yest', 'Kal'], ['week', 'Is hafte'], ['month', 'Is mahine']].map(function (c) { return '<span data-a="drq" data-v="' + c[0] + '">' + c[1] + '</span>'; }).join('') + '</div></div>';
+}
+function drQuick(v) {
+  var n = new Date(), t = ymd(n);
+  if (v === 'clear') DR = {f: '', t: ''};
+  else if (v === 'today') DR = {f: t, t: t};
+  else if (v === 'yest') { var y = ymd(new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1)); DR = {f: y, t: y}; }
+  else if (v === 'week') DR = {f: ymd(new Date(n.getFullYear(), n.getMonth(), n.getDate() - 6)), t: t};
+  else if (v === 'month') DR = {f: ymd(new Date(n.getFullYear(), n.getMonth(), 1)), t: t};
+}
 function filtered() {
   return data.entries.filter(function (e) {
     return dateOK(e, filt.d) && (!filt.p || e.by === filt.p) && (!filt.m || e.model === filt.m);
@@ -569,7 +593,7 @@ function srnHtml() {
   var c = srnCount(filtered());
   var h = topbar('SRN', '<button class="ic2" data-go="hisaab" title="Outlet hisaab">📒</button><button class="ic2" data-go="filter">⚙️</button>');
   h += '<div class="chips">' + [['open', 'Open'], ['closed', 'Closed'], ['rejected', 'Rejected']].map(function (t) { return '<div class="chip ' + (tab === t[0] ? 'on' : '') + '" data-tab="' + t[0] + '">' + t[1] + ' ' + c[t[0]] + '</div>'; }).join('') + '</div>';
-  h += '<input class="search" id="search" placeholder="🔍  Outlet, IMEI, SRN, docket" value="' + esc(q) + '">';
+  h += '<input class="search" id="search" placeholder="🔍  Outlet, IMEI, SRN, docket" value="' + esc(q) + '">' + drBar();
   if (filtActive()) h += '<div class="fnote">Filter: ' + esc(filtText()) + ' · <b data-a="fclear">Hatayein</b></div>';
   h += '<div id="srnlist"></div><div id="bulkbar"></div>';
   return h;
@@ -601,7 +625,7 @@ function cardHtml(e, mode) {
     (e.status === 'rejected' ? '<div class="rj">Reject kaaran: ' + esc(e.reason) + '</div>' : '') + cardBtns(e, mode) + '</div>';
 }
 function fillList() {
-  var s = q.toLowerCase(), list = filtered().filter(function (e) { return e.status === tab || (tab === 'open' && pending(e)); }).filter(function (e) { return hit(e, s); });
+  var s = q.toLowerCase(), list = filtered().filter(function (e) { return e.status === tab || (tab === 'open' && pending(e)); }).filter(function (e) { return hit(e, s) && drOK(e, tab); });
   var needSel = isBack() && tab === 'open' && list.some(function (e) { return e.status === 'new'; });
   var nNew = list.filter(function (e) { return e.status === 'new'; }).length;
   $('srnlist').innerHTML = (needSel ? '<div class="bulksel" data-a="selall">☑ Sab chunein (Approval baaki: ' + nNew + ')</div>' : '') +
@@ -859,15 +883,15 @@ function formHtml() {
 function hisaabHtml() {
   var tabs = '<div class="chips">' + [['outlet', 'Outlet hisaab'], ['all', isBack() ? 'Sab SRN' : 'Meri sab SRN']].map(function (t) { return '<div class="chip ' + (hv === t[0] ? 'on' : '') + '" data-hv="' + t[0] + '">' + t[1] + '</div>'; }).join('') + '</div>';
   if (hv === 'all') {
-    var cnt = {all: data.entries.length, open: data.entries.filter(pending).length, closed: data.entries.filter(function (e) { return e.status === 'closed'; }).length, rejected: data.entries.filter(function (e) { return e.status === 'rejected'; }).length};
-    return backbar('Hisaab') + tabs + '<input class="search" id="asearch" placeholder="🔍  Outlet, IMEI, SRN, model, tareekh (15/12/2026)">' +
+    var cnt = {all: data.entries.filter(function (e) { return drOK(e, 'all'); }).length, open: data.entries.filter(function (e) { return pending(e) && drOK(e, 'open'); }).length, closed: data.entries.filter(function (e) { return e.status === 'closed' && drOK(e, 'closed'); }).length, rejected: data.entries.filter(function (e) { return e.status === 'rejected' && drOK(e, 'rejected'); }).length};
+    return backbar('Hisaab') + tabs + '<input class="search" id="asearch" placeholder="🔍  Outlet, IMEI, SRN, model, tareekh (15/12/2026)" value="' + esc(aq) + '">' + drBar() +
       '<div class="fs">' + [['all', 'Sab'], ['open', 'Open'], ['closed', 'Closed'], ['rejected', 'Rejected']].map(function (t) { return '<span class="' + (hst === t[0] ? 'on' : '') + '" data-hs="' + t[0] + '">' + t[1] + ' ' + cnt[t[0]] + '</span>'; }).join('') + '</div><div id="alist"></div>';
   }
   return backbar('Hisaab') + tabs + '<input class="search" id="hsearch" placeholder="🔍  Outlet ka naam"><div id="hlist"></div>';
 }
 function fillA() {
   var s = ($('asearch').value || '').toLowerCase(), l = data.entries.filter(function (e) {
-    return (hst === 'all' || (hst === 'open' ? pending(e) : e.status === hst)) && hit(e, s);
+    return (hst === 'all' || (hst === 'open' ? pending(e) : e.status === hst)) && hit(e, s) && drOK(e, hst);
   });
   $('alist').innerHTML = '<div class="fnote">' + l.length + ' SRN mili</div>' + (l.slice(0, alimit).map(function (e) { return cardHtml(e, 'srn'); }).join('') || '<div class="card mute">Koi SRN nahi mili.</div>') +
     (l.length > alimit ? '<div class="btn" style="margin:12px 16px 0"><button class="bt" data-a="amore">Aur dikhayein (' + (l.length - alimit) + ' baaki)</button></div>' : '');
@@ -1190,7 +1214,7 @@ $('screen').addEventListener('input', function (ev) {
   if (data && data.user.role === 'admin' && alInput(t)) return;
   if (t.id === 'search') { q = t.value; return fillList(); }
   if (t.id === 'tsearch') { q = t.value; var s = q.toLowerCase(), live = data.entries.filter(function (e) { return e.status !== 'rejected'; }); return ($('tlist').innerHTML = tlistHtml(live.filter(function (e) { return (ttab === 'open' ? !allDel(e) : allDel(e)) && hit(e, s); }))); }
-  if (t.id === 'asearch') { alimit = 40; return fillA(); }
+  if (t.id === 'asearch') { aq = t.value; alimit = 40; return fillA(); }
   if (t.id === 'hsearch') return fillH();
   if (t.id === 'rsearch') { R.q = t.value; return fillRep(); }
   if (t.id === 'ksearch') { K.q = t.value; return fillStk(); }
@@ -1208,6 +1232,7 @@ $('screen').addEventListener('focusout', function (ev) {
 $('screen').onchange = function (ev) {
   var t = ev.target, kind = t.getAttribute('data-a');
   if (data && data.user.role === 'admin' && alChange(t)) return;
+  if (t.id === 'drf' || t.id === 'drt') { DR[t.id === 'drf' ? 'f' : 't'] = t.value; alimit = 40; return render(); }
   if (t.id === 'rfile') return rparse(t.files[0]);
   if (t.id === 'kfs') return kparse(t.files[0], 'stock');
   if (t.id === 'kss') return kparse(t.files[0], 'sale');
@@ -1317,6 +1342,7 @@ function doAct(btn) {
   if (a === 'refresh') { TK.d = null; ADH.d = null; return load(); }
   if (a === 'logout') { out(); return say(''); }
   if (a === 'sharecard') return shareCard(btn);
+  if (a === 'drq') { drQuick(btn.getAttribute('data-v')); alimit = 40; return render(); }
   if (a === 'fclear') { filt = {d: 'all', p: '', m: ''}; return render(); }
   if (a === 'fapply') { $('overlay').hidden = true; return render(); }
   if (a === 'selall') {
