@@ -1938,7 +1938,7 @@ function schFetch(k) {
   SC.cur = k; SC.html = ''; SC.err = ''; SC.ack = false; if (view === 'schv') render();
   google.script.run
     .withSuccessHandler(function (r) {
-      SC.html = r.tpl.replace('/*@@D@@*/', function () { return r.json; }); SC.lbl = r.l; SC.dt = r.dt || ''; SC.at = r.at || ''; if (view === 'schv') render();
+      SC.html = r.tpl.replace('/*@@D@@*/', function () { return r.json; }); SC.html = SC.html.indexOf('</head>') > -1 ? SC.html.replace('</head>', function () { return '<st' + 'yle>.filters{position:static!important}</st' + 'yle></head>'; }) : '<st' + 'yle>.filters{position:static!important}</st' + 'yle>' + SC.html; SC.lbl = r.l; SC.dt = r.dt || ''; SC.at = r.at || ''; if (view === 'schv') render();
     })
     .withFailureHandler(function (er) { if (/LOGIN$/.test(er.message)) { out(); return say('Dobara login karein.'); } SC.err = er.message.replace(/^Error: /, ''); SC.cur = null; if (view === 'schv') render(); }).getSchemeFile(token, k);
 }
