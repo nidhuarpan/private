@@ -1093,7 +1093,7 @@ function go(v, el) {
   view = v; sel = {}; say('');
   if (v === 'brep') { if (!fromRep && !R.keep) { R.tab = 'sod'; R.tl = ''; R.fos = ''; R.q = ''; } R.keep = false; R.up = null; render(); loadRep(true); return window.scrollTo(0, 0); }
   if (v === 'bstk' || v === 'bmod' || v === 'bzero') { K.zt = 'mod'; K.zq = ''; K.zopen = {}; K.q = ''; K.mq = ''; K.msel = ''; K.mc = ''; K.mnoauto = false; K.mo = ''; K.tl = ''; K.fos = ''; K.o30 = false; K.tab = 'out'; render(); loadStk(true); return window.scrollTo(0, 0); }
-  if (v === 'bdays') { DY.q = ''; render(); loadDays(true); return window.scrollTo(0, 0); }
+  if (v === 'bdays') { DY.q = ''; DY.area = data.user.area === 'J' ? 'J' : 'M'; render(); loadDays(true); return window.scrollTo(0, 0); }
   if (v === 'bstkup') { K.fs = null; K.ss = null; K.err2 = ''; render(); if (!K.d) loadStk(true); return window.scrollTo(0, 0); }
   if (v === 'bfu') { N.tab = 'mine'; N.err = ''; render(); loadNotes(true); if (!R.d) loadRep(true); return window.scrollTo(0, 0); }
   if (v === 'baccess') { R.au = ''; R.ac = null; R.err = ''; render(); loadAcc(); return window.scrollTo(0, 0); }
@@ -1769,7 +1769,7 @@ function stkBase() {
   return K.d.rows.filter(function (r) { return (!K.tl || nm(r.tl) === nm(K.tl)) && (!K.fos || nm(r.fos) === nm(K.fos)); });
 }
 /* ================= Model Days Report (godown + market stock) ================= */
-var DY = {d: null, err: '', loading: false, area: 'B', mode: 'mod', q: '', sort: 1};
+var DY = {d: null, err: '', loading: false, area: 'M', mode: 'mod', q: '', sort: 1};
 function loadDays(silent) {
   if (DY.loading) return; DY.loading = true;
   google.script.run
@@ -1786,8 +1786,8 @@ function dyAreas() {
   return o;
 }
 function dySel() {
-  var a = dyAreas(), s = DY.area === 'B' ? a : a.filter(function (x) { return x === DY.area; });
-  return s.length ? s : a;
+  var a = dyAreas(), s = a.filter(function (x) { return x === DY.area; });
+  return s.length ? s : a.slice(0, 1);
 }
 function dyDaysOf(t, r) { return r > 0 ? (t <= 0 ? 0 : Math.max(1, Math.ceil(t / r - 1e-9))) : null; }
 function dyData() {
@@ -1825,7 +1825,7 @@ function bdaysHtml() {
   if (!DY.d) return top + '<div class="led" style="cursor:default">' + (DY.err ? '<span class="late">' + esc(DY.err) + '</span>' : 'Report ban rahi hai…') + '</div>';
   if (!dyAreas().length) return top + '<div class="led" style="cursor:default"><b>Abhi koi data nahi hai</b><div class="mute" style="margin-top:4px">Stock Report me Stock aur Sale sheet upload karein.</div></div>';
   var a = dyAreas(), h = top;
-  if (a.length > 1) h += '<div class="fs">' + [['M', 'Shree Siddhi'], ['J', 'Jhabua'], ['B', 'Dono']].map(function (x) { return '<span class="' + (DY.area === x[0] ? 'on' : '') + '" data-a="dyarea" data-v="' + x[0] + '">' + x[1] + '</span>'; }).join('') + '</div>';
+  if (a.length > 1) h += '<div class="fs">' + [['M', 'Shree Siddhi'], ['J', 'Jhabua']].map(function (x) { return '<span class="' + (DY.area === x[0] ? 'on' : '') + '" data-a="dyarea" data-v="' + x[0] + '">' + x[1] + '</span>'; }).join('') + '</div>';
   h += '<div class="fs"><span class="' + (DY.mode === 'mod' ? 'on' : '') + '" data-a="dymode" data-v="mod">Model wise</span><span class="' + (DY.mode === 'col' ? 'on' : '') + '" data-a="dymode" data-v="col">Colour wise</span></div>';
   h += '<input class="search" id="dysearch" placeholder="🔎 Model / colour" value="' + esc(DY.q) + '"><div id="dylist"></div>';
   return h;
