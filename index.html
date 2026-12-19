@@ -200,6 +200,8 @@ details.opt{margin:8px 0;font-size:13px;color:var(--mute)}details.opt summary{cu
 .arn{margin:0 16px 8px;font-size:12px;color:var(--mute)}.arn b{color:var(--ink)}.alns{color:#b45309;font-weight:800;font-size:10.5px!important;line-height:1.1;white-space:normal}
 .alxl{border-collapse:collapse;width:100%;font-size:13px;background:#fff}.alxl th{background:#e5e7eb;border:1px solid #cbd5e1;padding:5px;text-align:center;color:#475569;font-weight:600}.alxl td{border:1px solid #cbd5e1;padding:5px 6px}.alxl .alh td{background:#d1fae5;font-weight:700}.alxl .rn{background:#e5e7eb;text-align:center;color:#475569;width:26px}
 .alcr{background:#fff;border-radius:12px;margin:10px 14px;padding:10px;border:1px solid #d5e0dc}.alcr.done{opacity:.45}.alcr img{width:100%;border-radius:8px;margin:8px 0;min-height:60px}.alcr pre{white-space:pre-wrap;font-family:inherit;font-size:12.5px;background:#f1f6f4;border-left:4px solid #0f5c4d;padding:8px;border-radius:6px;margin:0 0 8px}.alcr .wa{display:block;text-align:center;padding:12px;border-radius:8px;font-weight:700;background:#25d366;color:#fff;font-size:15px;cursor:pointer}.alcr .tk{cursor:pointer;font-size:15px}.alchip{display:inline-block;border-radius:10px;padding:2px 9px;font-size:11px;font-weight:800;margin-top:5px}.alchip.a{background:#dcfce7;color:#166534}.alchip.b{background:#fef3c7;color:#92400e}
+.alsum{position:sticky;top:var(--t2h,64px);z-index:4;background:var(--bg);padding:8px 16px 6px;box-shadow:0 2px 6px rgba(0,0,0,.08)}.alchips{display:flex;gap:6px;flex-wrap:wrap;padding-top:8px}.alchip{background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px 11px;font-size:12px;font-weight:800;cursor:pointer}.alchip.on{background:#4f46e5;color:#fff;border-color:#4f46e5}.alchip small{font-weight:600;opacity:.7}
+.alrv-y{border-left:5px solid #1e3a8a}.alrv-n{border-left:5px solid #6b7280}.alrv-b{border-left:5px solid #b91c1c}.alrv-c{border-left:5px solid #6d28d9}.alhint{font-size:11.5px;font-weight:700;margin-top:6px;color:#555}.alrv-b .alhint{color:#b91c1c}.alrv-c .alhint{color:#6d28d9}.almm{font-size:13px;font-weight:800;color:#4f46e5;margin-top:8px;cursor:pointer}.almd{font-size:13px;background:#f7f7fc;border-radius:8px;padding:8px;margin-top:6px;line-height:1.6}.tkr{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #eef0f4;font-size:14px}
 </style>
 </head>
 <body>
@@ -297,7 +299,7 @@ function showLock(kind, title, text) {
 function isBack() { return data && (data.user.role === 'backend' || data.user.role === 'admin'); }
 function out() {
   try { localStorage.removeItem('srn_tok'); } catch (e) {}
-  lastV = null; N.list = null; N.loading = false; token = ''; data = null; sel = {}; view = 'home'; $('toast').hidden = true; $('msg').hidden = true; $('app').hidden = true; $('loginv').hidden = false; $('overlay').hidden = true;
+  lastV = null; N.list = null; N.loading = false; TK.d = null; TK.loading = false; TK.to = {}; TK.err = ''; ADH.d = null; ADH.loading = false; R.d = null; K.d = null; AL.d = null; AL.today = null; AL.pr = null; token = ''; data = null; sel = {}; view = 'home'; $('toast').hidden = true; $('msg').hidden = true; $('app').hidden = true; $('loginv').hidden = false; $('overlay').hidden = true;
   $('pin').value = ''; pinDraw(); $('lbtn').disabled = false;
 }
 
@@ -529,7 +531,7 @@ function homeHtml() {
   bkeys().forEach(function (k) { bitems(k).forEach(function (i) { if (isLate(i, k) && k !== 'market') late++; }); });
   var h = '<div class="hd"><div class="row"><small>' + (u.rep ? '<span data-go="work" style="cursor:pointer;font-weight:700;font-size:13px">‹ Work Place</span>' : 'SHREE SIDDHI ENTERPRISES') + '</small><div class="row g8"><button class="ic2" data-a="refresh">↻</button><div class="av2" data-go="profile">' + esc(u.name.charAt(0).toUpperCase()) + '</div></div></div><h1>Namaste, ' + esc(u.name) + ' 👋</h1><small>' + new Date().toLocaleDateString('en-IN', {weekday: 'long', day: 'numeric', month: 'long'}) + '</small></div>';
   var jt = u.area === 'J' && !u.rep ? '<div class="hero2" data-go="alcards" style="margin-bottom:12px"><div class="hn" style="font-size:34px">\ud83c\udfaf</div><div style="flex:1"><b style="font-size:18px">Aaj ka Allocation</b><div class="sub">Retailers ko card bhejein</div></div></div>' : '';
-  h += '<div class="wrap">' + jt + '<div class="hero2" data-go="open"><div class="hn">' + p.length + '</div><div style="flex:1"><b style="font-size:18px">Open SRN</b><div class="sub">' + (late ? '<span class="late">⏰ ' + late + ' kaam atke hue hain</span>' : 'Dabakar apna kaam dekhein') + '</div></div><div class="arr">›</div></div>';
+  h += '<div class="wrap">' + jt + tkCard() + '<div class="hero2" data-go="open"><div class="hn">' + p.length + '</div><div style="flex:1"><b style="font-size:18px">Open SRN</b><div class="sub">' + (late ? '<span class="late">⏰ ' + late + ' kaam atke hue hain</span>' : 'Dabakar apna kaam dekhein') + '</div></div><div class="arr">›</div></div>';
   var small = back ? [['Approval baaki', bitems('approval').length, '#b45309', 'bk', 'approval'], ['Close baaki', bitems('cacc').length + bitems('ccash').length + bitems('cex').length, '#4f46e5', 'go', 'open'], ['Aaj close', ct, '#16a34a', 'srn', 'closed'], ['Reject', rej.length, '#dc2626', 'srn', 'rejected']]
     : [['Aaj close', ct, '#16a34a', 'srn', 'closed'], ['Reject', rej.length, '#dc2626', 'srn', 'rejected']];
   h += '<div class="stats" style="margin-top:12px">' + small.map(function (s2) {
@@ -985,13 +987,16 @@ function filterSheet() {
 /* ---------- render / navigation ---------- */
 function render() {
   if (!data) return;
-  if (!data.user.rep && ['work', 'alhome', 'brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bzero', 'bstkup'].indexOf(view) > -1) view = 'home';
+  if (!data.user.rep && ['work', 'alhome', 'brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bzero', 'bstkup', 'adh'].indexOf(view) > -1) view = 'home';
+  if (TK.d === null && !TK.loading) tkLoad();
+  if (data.user.role === 'admin' && ADH.d === null && !ADH.loading && view === 'work') adhLoad();
+  if (data.user.role !== 'admin' && view === 'adh') view = 'work';
   if (data.user.rep && N.list === null && !N.loading) loadNotes(true);
   if (data.user.role !== 'admin' && view === 'baccess') view = 'brep';
-  if (AL_VIEWS.indexOf(view) > -1) { var okA = data.user.role === 'admin' || (view === 'alcards' && data.user.area === 'J'); if (!okA || ((view === 'alsheet' || view === 'alrev') && !AL.d) || (view === 'alres' && !AL.today) || (view === 'alprio' && !AL.pe)) view = (data.user.role === 'admin' && view !== 'alhome' && view !== 'alcards') ? 'alhome' : 'work'; }
+  if (AL_VIEWS.indexOf(view) > -1) { var okA = data.user.role === 'admin' || (view === 'alcards' && data.user.area === 'J'); if (!okA || ((view === 'alsheet' || view === 'alrev' || view === 'almod') && !AL.d) || (view === 'alres' && !AL.today) || (view === 'alprio' && !AL.pe)) view = (data.user.role === 'admin' && view !== 'alhome' && view !== 'alcards') ? 'alhome' : 'work'; }
   if (data.user.role !== 'admin' && data.user.role !== 'backend' && view === 'bupload') view = 'brep';
   if (data.user.role !== 'admin' && data.user.role !== 'backend' && view === 'bstkup') view = 'bstk';
-  var h = {alhome: alHomeHtml, alprio: alPrioHtml, alsheet: alSheetHtml, alrev: alRevHtml, alres: alResHtml, alcards: alcHtml, work: workHtml, bfu: bfuHtml, brep: brepHtml, bstk: bstkHtml, bmod: bmodHtml, bzero: bzeroHtml, bstkup: bstkupHtml, bupload: buploadHtml, baccess: baccessHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
+  var h = {almod: alModHtml, adh: adhHtml, task: taskHtml, alhome: alHomeHtml, alprio: alPrioHtml, alsheet: alSheetHtml, alrev: alRevHtml, alres: alResHtml, alcards: alcHtml, work: workHtml, bfu: bfuHtml, brep: brepHtml, bstk: bstkHtml, bmod: bmodHtml, bzero: bzeroHtml, bstkup: bstkupHtml, bupload: buploadHtml, baccess: baccessHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
   $('screen').innerHTML = h;
   if (view === 'srn') fillList();
   if (view === 'bucket') fillBucket();
@@ -1003,8 +1008,10 @@ function render() {
   if (view === 'alsheet') alFill();
   if (view === 'alrev') alRevCnt();
   if (view === 'alcards') alcPaint();
+  if (view === 'almod') alModPaint();
+  if (view === 'adh') adhPaint();
   var nv = {home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'srn', profile: 'profile', report: 'profile', activity: 'profile'}[view];
-  var inRep = ['brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bzero', 'bstkup'].concat(AL_VIEWS).indexOf(view) > -1;
+  var inRep = ['brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bzero', 'bstkup', 'adh'].concat(AL_VIEWS).indexOf(view) > -1;
   $('nav').hidden = view === 'work' && !isDesk();
   if (isDesk()) { $('nav').innerHTML = deskNav(); $('fab').hidden = !((view === 'srn' || view === 'home' || view === 'open') && data.user.role !== 'backend'); return afterNav(); }
   $('nav').innerHTML = (inRep ? [['work', '🏢', 'Work Place'], ['profile', '👤', 'Profile']] : [[data.user.rep ? 'work' : 'home', '🏠', 'Home'], ['srn', '📦', 'Sab SRN'], ['profile', '👤', 'Profile']]).map(function (n) { return '<div class="' + ((n[0] === (inRep ? 'work' : nv) || (n[0] === 'work' && nv === 'home')) ? 'on' : '') + '" data-go="' + n[0] + '" data-nav="1"><i>' + n[1] + '</i>' + n[2] + '</div>'; }).join('');
@@ -1041,15 +1048,19 @@ window.addEventListener('popstate', function (ev) {
 });
 function go(v, el) {
   if (v === 'filter') return filterSheet();
-  if (v === 'back' && AL_VIEWS.indexOf(view) > -1) v = {alhome: 'work', alprio: 'alhome', alsheet: 'alhome', alrev: 'alsheet', alres: 'alhome', alcards: data.user.role === 'admin' ? 'alres' : data.user.rep ? 'work' : 'home'}[view];
+  if (v === 'back' && AL_VIEWS.indexOf(view) > -1) v = {alhome: 'work', alprio: 'alhome', alsheet: 'alhome', alrev: 'alsheet', alres: 'alhome', almod: 'alhome', alcards: data.user.role === 'admin' ? 'alres' : data.user.rep ? 'work' : 'home'}[view];
   if (v === 'alcards' && (data.user.role === 'admin' || data.user.area === 'J')) { view = 'alcards'; AL.sh = undefined; render(); alcLoad(); return window.scrollTo(0, 0); }
+  if (v === 'back' && view === 'task') v = data.user.rep ? 'work' : 'home';
+  if (v === 'back' && view === 'adh') v = 'work';
+  if (v === 'adh' && data.user.role === 'admin') { view = 'adh'; ADH.q = ''; ADH.d = null; render(); adhLoad(); return window.scrollTo(0, 0); }
+  if (v === 'task') { view = 'task'; TK.err = ''; render(); tkLoad(); return window.scrollTo(0, 0); }
   if (v === 'alhome' && data.user.role === 'admin') { view = 'alhome'; AL.pr = null; render(); alOpen(); return window.scrollTo(0, 0); }
   if (v === 'back') { v = backTo || 'srn'; if (v === 'bucket') backTo = 'open'; else if (v === 'open') backTo = 'home'; }
   var st = el && el.getAttribute('data-state'), nav = el && el.getAttribute('data-nav');
   if (v === 'srn') { if (st) tab = st; if (nav) q = ''; }
   if (v === 'open') backTo = 'home';
   if (['form', 'hisaab', 'report', 'activity'].indexOf(v) > -1 && ['home', 'srn', 'open', 'bucket', 'profile'].indexOf(view) > -1) backTo = view;
-  var fromRep = ['brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bzero', 'bstkup'].concat(AL_VIEWS).indexOf(view) > -1;
+  var fromRep = ['brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bzero', 'bstkup', 'adh'].concat(AL_VIEWS).indexOf(view) > -1;
   var rg = el && el.getAttribute && el.getAttribute('data-rgo');
   if (rg) { R.only = rg; R.tab = rg; R.tl = ''; R.fos = ''; R.q = ''; R.sort = null; R.keep = true; v = 'brep'; }
   if (v === 'work') R.only = '';
@@ -1243,6 +1254,8 @@ function doAct(btn) {
   var a = btn.getAttribute('data-a');
   if (a === 'ar_area') return arSwitch(btn.getAttribute('data-v'));
   if (a.indexOf('alc_') === 0) return alcAct(a, btn);
+  if (a.indexOf('adh_') === 0) { if (data.user.role !== 'admin') return; return adhAct(a, btn); }
+  if (a.indexOf('tk_') === 0) return tkAct(a, btn);
   if (a.indexOf('al_') === 0) { if (data.user.role !== 'admin') return; return alAct(a, btn); }
   if (a === 'file' || a === 'filelr') return;
   if (a === 'rcsubmit') {
@@ -1301,7 +1314,7 @@ function doAct(btn) {
       R.up = null; R.d = null; toast('<b>✔ Data upload ho gaya: ' + r.n1 + ' outlet, ' + r.n2 + ' party (18 din).</b>'); load(); go('brep');
     });
   }
-  if (a === 'refresh') return load();
+  if (a === 'refresh') { TK.d = null; ADH.d = null; return load(); }
   if (a === 'logout') { out(); return say(''); }
   if (a === 'sharecard') return shareCard(btn);
   if (a === 'fclear') { filt = {d: 'all', p: '', m: ''}; return render(); }
@@ -1431,14 +1444,14 @@ function workHtml() {
   bkeys().forEach(function (k) { bitems(k).forEach(function (i) { if (isLate(i, k) && k !== 'market') late++; }); });
   var h = '<div class="hd"><div class="row"><small>SHREE SIDDHI ENTERPRISES</small><div class="row g8"><button class="ic2" data-a="refresh">↻</button><div class="av2" data-go="profile">' + esc(u.name.charAt(0).toUpperCase()) + '</div></div></div><h1>Namaste, ' + esc(u.name) + ' 👋</h1><small>' + (u.area === 'J' ? 'Jhabua ke Work Place me aapka swagat hai' : 'Shree Siddhi Enterprises ke Work Place me aapka swagat hai') + '</small></div>';
   var tile = function (attr, ic, title, sub, badge) { return '<div class="hero2" ' + attr + ' style="margin-bottom:12px"><div class="hn" style="font-size:34px">' + ic + '</div><div style="flex:1"><b style="font-size:19px">' + title + '</b><div class="sub">' + sub + '</div></div>' + (badge ? '<span class="late" style="font-weight:800;font-size:16px;margin-right:6px">' + badge + '</span>' : '') + '<div class="arr">›</div></div>'; };
-  h += '<div class="wrap">' + arBar() + (u.area === 'J' ? tile('data-go="alcards"', '\ud83c\udfaf', 'Aaj ka Allocation', 'Retailers ko card bhejein (Jhabua)') : '') + fuTile() +
+  h += '<div class="wrap">' + arBar() + tkCard() + (u.area === 'J' ? tile('data-go="alcards"', '\ud83c\udfaf', 'Aaj ka Allocation', 'Retailers ko card bhejein (Jhabua)') : '') + fuTile() +
     tile('data-go="home"', '📦', 'SRN', late ? '<span class="late">⏰ ' + late + ' kaam atke hue hain</span>' : p.length ? 'Khule SRN dekhein' : 'Handset transfer aur adjustment', p.length) +
     '<div class="dh" style="margin:6px 2px 8px">REPORT</div>' +
     tile('data-go="brep" data-rgo="sod"', '💰', 'Stock vs OD Report', 'Outlet wise') +
     tile('data-go="brep" data-rgo="o18"', '⏳', 'Above 18 Days Report', 'Above 18 Days ki payment') +
     tile('data-go="bstk"', '📱', 'Stock Report', 'Model wise kitne din ka stock') +
     tile('data-go="bzero"', '🚫', '0 Days Stock Report', 'Kahan kaun sa model khatam') +
-    tile('data-go="bmod"', '🔍', 'Model Search', 'Kaun sa model kahan rakha hai') + (u.role === 'admin' ? '<div class="dh" style="margin:6px 2px 8px">ALLOCATION</div>' + alTile() : '') + '</div>';
+    tile('data-go="bmod"', '🔍', 'Model Search', 'Kaun sa model kahan rakha hai') + (u.role === 'admin' ? '<div class="dh" style="margin:6px 2px 8px">ALLOCATION</div>' + alTile() + '<div class="dh" style="margin:6px 2px 8px">ADMIN</div>' + tile('data-go="adh"', '🧩', 'Adhure Outlet', 'TL / FOS / naam adhura wale outlet', ADH.d && ADH.d.items.length ? ADH.d.items.length : '') + tile('data-go="task"', '📝', 'Task', 'Kisi ko kaam dein', tkOpenAll() || '') : tile('data-go="task"', '📝', 'Mere Task', 'Aaj ke kaam', tkMine().length || '')) + '</div>';
   return h;
 }
 
@@ -2202,11 +2215,11 @@ function bfuHtml() {
 
 
 function isDesk() { try { return window.matchMedia('(min-width: 900px)').matches; } catch (e) { return false; } }
-var navKey = {alhome: 'alhome', alprio: 'alhome', alsheet: 'alhome', alrev: 'alhome', alres: 'alhome', alcards: 'alhome', work: 'work', bfu: 'bfu', home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'hisaab', brep: 'brep', bupload: 'brep', baccess: 'brep', bstk: 'bstk', bstkup: 'bstk', bmod: 'bmod', bzero: 'bzero', profile: 'profile', report: 'profile', activity: 'profile'};
+var navKey = {almod: 'alhome', adh: 'adh', task: 'task', alhome: 'alhome', alprio: 'alhome', alsheet: 'alhome', alrev: 'alhome', alres: 'alhome', alcards: 'alhome', work: 'work', bfu: 'bfu', home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'hisaab', brep: 'brep', bupload: 'brep', baccess: 'brep', bstk: 'bstk', bstkup: 'bstk', bmod: 'bmod', bzero: 'bzero', profile: 'profile', report: 'profile', activity: 'profile'};
 function deskNav() {
   var u = data.user, rep = u.rep, c = rep ? fuCount() : {od: 0, td: 0}, tot = c.od + c.td;
-  var items = rep ? [['work', '🏠', 'Work Place'], ['bfu', '🔔', 'Follow-up', tot], ['home', '📦', 'SRN'], ['srn', '📋', 'Sab SRN'], ['brep:sod', '💰', 'Stock vs OD'], ['brep:o18', '⏳', 'Above 18 Days'], ['bstk', '📱', 'Stock Report'], ['bzero', '🚫', '0 Days Stock Report'], ['bmod', '🔍', 'Model Search']].concat(u.role === 'admin' ? [['alhome', '🎯', 'Allocation']] : []).concat([['hisaab', '📒', 'Outlet Hisaab'], ['profile', '👤', 'Profile']])
-    : [['home', '📦', 'SRN'], ['srn', '📋', 'Sab SRN'], ['hisaab', '📒', 'Outlet Hisaab'], ['profile', '👤', 'Profile']];
+  var items = rep ? [['work', '🏠', 'Work Place'], ['bfu', '🔔', 'Follow-up', tot], ['home', '📦', 'SRN'], ['srn', '📋', 'Sab SRN'], ['brep:sod', '💰', 'Stock vs OD'], ['brep:o18', '⏳', 'Above 18 Days'], ['bstk', '📱', 'Stock Report'], ['bzero', '🚫', '0 Days Stock Report'], ['bmod', '🔍', 'Model Search']].concat(u.role === 'admin' ? [['alhome', '🎯', 'Allocation'], ['adh', '🧩', 'Adhure Outlet', ADH.d ? ADH.d.items.length : 0]] : []).concat([['task', '📝', 'Task', tkMine().length], ['hisaab', '📒', 'Outlet Hisaab'], ['profile', '👤', 'Profile']])
+    : [['home', '📦', 'SRN'], ['srn', '📋', 'Sab SRN'], ['task', '📝', 'Task', tkMine().length], ['hisaab', '📒', 'Outlet Hisaab'], ['profile', '👤', 'Profile']];
   var on = view === 'brep' && R.only ? 'brep:' + R.only : navKey[view];
   return '<div class="sbh"><small>SHREE SIDDHI ENTERPRISES</small><b>Namaste, ' + esc(u.name) + '</b></div>' + items.map(function (n) {
     return '<div class="mi ' + (n[0] === on ? 'on' : '') + '" data-go="' + n[0].split(':')[0] + '"' + (n[0].indexOf(':') > 0 ? ' data-rgo="' + n[0].split(':')[1] + '"' : '') + ' data-nav="1"><i>' + n[1] + '</i>' + n[2] + (n[3] ? '<span class="bdg">' + n[3] + '</span>' : '') + '</div>';
@@ -2548,7 +2561,7 @@ function alBackHtml(rows, date) {
 
 /* ================= Allocation: screens (sirf Admin) ================= */
 var AL = {pr: null, pe: null, d: null, tab: 0, f: {}, q: '', al: {}, sel: {}, rem: {}, fund: {}, today: null, fp: null, cv: null, perr: ''};
-var AL_VIEWS = ['alhome', 'alprio', 'alsheet', 'alrev', 'alres', 'alcards'];
+var AL_VIEWS = ['alhome', 'alprio', 'alsheet', 'alrev', 'alres', 'alcards', 'almod'];
 var AL_REM = {y: 'Yes', n: 'No', b: 'Blank', c: 'Check'};
 function alOpen() {
   AL.pe = null; AL.perr = '';
@@ -2613,7 +2626,7 @@ function alLoadDraft() {
 function alStart() {
   call('getAllocData', [token], function (d) {
     AL.d = d; AL.al = {}; AL.rem = {}; AL.fund = {}; AL.tab = 0; AL.f = {}; AL.q = ''; AL.sel = {};
-    var dr = alLoadDraft(); view = 'alsheet'; render(); window.scrollTo(0, 0);
+    var dr = alLoadDraft(); AL.ms = alModDefault(); view = 'almod'; render(); window.scrollTo(0, 0);
     if (dr) toast('<b>Pichhla adhoora kaam wapas aa gaya.</b>');
     if (d.nmiss) say(d.nmiss + ' outlet ka Report/Stock data nahi mila (naam match nahi hua), unme stock/OD khali dikhega.');
   });
@@ -2640,8 +2653,9 @@ function alVis(mi) {
 function alTot(mi) { var t = 0; AL.d.outlets.forEach(function (o, oi) { t += AL.al[oi + '|' + mi] || 0; }); return t; }
 var AL_COLS = [['p', 'Pri', 'alc-p'], ['n', 'Retailer', 'alc-n'], ['sl', 'Sale/mah', 'alc-s'], ['st', 'Stock', 'alc-s'], ['sd', 'Stock days', 'alc-s'], ['a', 'Allocate', 'alc-a']];
 function alSheetHtml() {
-  var d = AL.d, h = '<div class="alfz" id="alfz"><div class="top2" style="position:static;padding:10px 16px"><div class="row"><h2 style="font-size:17px"><span class="back" data-go="back">\u2039</span>Allocation <small style="font-weight:400;font-size:11px;color:var(--mute)">\u00b7 ' + esc(fdate(d.date)) + ' ka data \u00b7 Sale 30 din ki</small></h2></div></div>';
-  h += '<div class="altabs">' + d.models.map(function (m, i) { var t = alTot(i); return '<div class="alt' + (i === AL.tab ? ' on' : '') + '" data-a="al_tab" data-i="' + i + '">' + esc(m.n) + ' <span>' + (m.av - t) + '/' + m.av + '</span></div>'; }).join('') + '</div>';
+  if (!AL.ms || !AL.ms[AL.tab]) AL.tab = Number(Object.keys(AL.ms || {0: 1})[0]) || 0;
+  var d = AL.d, h = '<div class="alfz" id="alfz"><div class="top2" style="position:static;padding:10px 16px"><div class="row"><h2 style="font-size:17px"><span class="back" data-go="back">\u2039</span>Allocation <small style="font-weight:400;font-size:11px;color:var(--mute)">\u00b7 ' + esc(fdate(d.date)) + ' ka data \u00b7 Sale 30 din ki</small></h2><div class=\"row g8\"><button class=\"bt\" style=\"padding:6px 9px;font-size:12px\" data-a=\"al_models\">Models</button><button class=\"bt\" style=\"padding:6px 9px;font-size:12px\" data-a=\"al_xout\">\u2b07 Excel</button><label class=\"bt\" style=\"padding:6px 9px;font-size:12px;cursor:pointer\"><input type=\"file\" id=\"alxin\" accept=\".xlsx,.xls\" hidden>\u2b06 Excel</label></div></div></div>';
+  h += '<div class="altabs">' + d.models.map(function (m, i) { if (!AL.ms[i]) return ''; var t = alTot(i); return '<div class="alt' + (i === AL.tab ? ' on' : '') + '" data-a="al_tab" data-i="' + i + '">' + esc(m.n) + ' <span>' + (m.av - t) + '/' + m.av + '</span></div>'; }).join('') + '</div>';
   h += '<div class="alone" id="alcnt"></div></div>';
   h += '<div style="padding:8px 12px 0;display:flex;gap:8px"><input class="in" id="alqs" placeholder="Retailer search" style="margin:0" value="' + esc(AL.q) + '"></div><div id="altags"></div>';
   h += '<div class="albulk"><button class="bt" style="flex:0 0 auto;padding:10px" data-a="al_fmenu">\u25be Filter</button><button class="bt" style="flex:0 0 auto;padding:10px" data-a="al_fclr">\u2715 Hatayein</button><input class="in" id="albn" type="number" inputmode="numeric" min="1" placeholder="N pcs" style="width:84px;margin:0"><button class="bt p" style="flex:0 0 auto;padding:10px" data-a="al_bulk">Bulk <span id="alsc"></span></button><button class="bt w" style="flex:0 0 auto;padding:10px" data-a="al_auto">Priority se bharo</button><button class="bt" style="flex:0 0 auto;padding:10px" data-a="al_clear">Saaf</button></div>';
@@ -2667,7 +2681,7 @@ function alCnt() {
   var mi = AL.tab, m = AL.d.models[mi], t = alTot(mi), vis = alVis(mi).length;
   $('alcnt').innerHTML = '<span>Paas <b>' + m.av + '</b></span><span>Laga <b>' + t + '</b></span><span class="' + (m.av - t < 0 ? 'bad' : '') + '">Bacha <b>' + (m.av - t) + '</b></span><span>Dikh <b>' + vis + '</b></span>';
   var s = 0; Object.keys(AL.sel).forEach(function (k) { s++; }); $('alsc').textContent = s ? '(' + s + ')' : '';
-  var ts = document.querySelectorAll('.alt'); if (ts[mi]) ts[mi].lastElementChild.textContent = (m.av - t) + '/' + m.av;
+  var te = document.querySelector('.alt[data-i="' + mi + '"]'); if (te) te.lastElementChild.textContent = (m.av - t) + '/' + m.av;
 }
 /* qty lagao: model ke bache hue stock se zyada nahi ja sakta */
 function alSet(oi, mi, q) {
@@ -2711,25 +2725,9 @@ function alRows() {
   });
   return out;
 }
-function alRevHtml() {
-  var rs = alRows(), h = backbar('Review');
-  if (!rs.length) return h + '<div class="fnote">Abhi koi allocation nahi lagi. Pehle sheet me qty daalein.</div>';
-  h += '<div class="alcnt" id="alrc"></div><div class="fnote">Har retailer ka remark chunein. <b style="cursor:default">No</b> aur <b style="cursor:default">Blank</b> me Fund likhna zaroori hai.</div>';
-  h += rs.map(function (r) {
-    var o = r.o, tq = r.v.reduce(function (a, b) { return a + b[1]; }, 0);
-    return '<div class="led alrv" data-oi="' + r.oi + '" style="cursor:default"><div class="row"><b>' + o.p + '. ' + esc(o.n) + '</b><b>' + tq + ' pcs</b></div><div class="mute" style="margin:4px 0">' + r.v.map(function (x) { return esc(x[0]) + ' × ' + x[1]; }).join('<br>') + '</div>' +
-      '<div class="alrd"><span>Stock−OD <b class="' + (o.df < 0 ? 'neg' : '') + '">' + alInr0(o.df) + '</b></span><span>OD <b>' + alInr0(o.od) + '</b></span><span>OD din <b>' + (o.odd == null ? '-' : o.odd) + '</b></span><span>18+ din ka ₹ <b>' + alInr0(o.o18) + '</b></span></div>' +
-      '<div class="row g8" style="margin-top:8px"><select class="in alsel" data-alr="' + r.oi + '" style="margin:0">' + ['y', 'n', 'b', 'c'].map(function (k) { return '<option value="' + k + '"' + (r.s === k ? ' selected' : '') + '>' + AL_REM[k] + '</option>'; }).join('') + '</select><input class="in" type="number" inputmode="numeric" data-alf="' + r.oi + '" placeholder="Fund ₹" value="' + r.f + '" style="margin:0"></div></div>';
-  }).join('');
-  return h + '<div style="padding:0 14px"><button class="big" data-a="al_make">OK, allocation file banayein</button></div><div style="height:30px"></div>';
-}
-function alRevCnt() {
-  var rs = alRows(), c = {y: 0, n: 0, b: 0, c: 0}, tq = 0, tf = 0;
-  rs.forEach(function (r) { c[r.s]++; tq += r.v.reduce(function (a, b) { return a + b[1]; }, 0); tf += Number(r.f) || 0; });
-  var e = $('alrc'); if (e) e.innerHTML = '<div><b>' + c.y + '</b>Yes</div><div><b>' + c.n + '</b>No (Hold)</div><div><b>' + c.b + '</b>Blank</div><div><b>' + c.c + '</b>Check</div><div><b>' + tq + '</b>Total pcs</div><div><b>' + alInr0(tf) + '</b>Total fund</div>';
-}
 function alMake() {
-  var rs = alRows(), bad = null, out = [];
+  var rs = alRows(), bad = null, out = [], ovm = alOver();
+  if (ovm.length) return say('Stock se zyada allocation: ' + ovm.join(', ') + '. Pehle theek karein.');
   rs.forEach(function (r) { if ((r.s === 'n' || r.s === 'b') && !(Number(r.f) > 0) && !bad) bad = r.o.n; });
   if (bad) return say('"' + bad + '" ka Fund likhein (No/Blank me zaroori hai).');
   rs.forEach(function (r) { var o = r.o; out.push({p: o.n, m: o.m, tl: o.tl, fos: o.fos, s: r.s, f: Number(r.f) || 0, od: o.od, df: o.df, odd: o.odd, o18: o.o18, v: r.v.map(function (x) { return [x[0], x[1]]; })}); });
@@ -2769,6 +2767,7 @@ function alCardShow(cvs, name) {
 }
 function alAct(a, btn) {
   var t = AL.today, dl = btn.getAttribute('data-dl') === '1', i = Number(btn.getAttribute('data-i')), day;
+  if (alAct2(a, btn)) return;
   if (a === 'al_prio') { AL.pe = AL.pr.map(function (r) { return [r.n, r.p]; }); AL.perr = ''; view = 'alprio'; return render(); }
   if (a === 'al_new') return alStart();
   if (a === 'al_res') { view = 'alres'; return render(); }
@@ -2800,7 +2799,7 @@ function alAct(a, btn) {
   }
   if (a === 'al_auto') { var c = alAuto(); alSaveDraft(); alFill(); return toast(c ? '<b>' + c + ' retailer ko priority se allocation lagi.</b>' : 'Koi naya retailer nahi mila jisko lagana ho.'); }
   if (a === 'al_clear') { if (!confirm('Is model ki poori allocation saaf karein?')) return; AL.d.outlets.forEach(function (o, oi) { delete AL.al[oi + '|' + AL.tab]; }); alSaveDraft(); var tb2 = document.querySelector('.altabs'), sx2 = tb2 ? tb2.scrollLeft : 0; render(); tb2 = document.querySelector('.altabs'); if (tb2) tb2.scrollLeft = sx2; return; }
-  if (a === 'al_review') { var rs = alRows(); if (!rs.length) return say('Abhi koi allocation nahi lagi.'); if (data.user.area === 'J') { var pj = 0; rs.forEach(function (r) { r.v.forEach(function (x) { pj += x[1]; }); }); if (!confirm(rs.length + ' outlet ko ' + pj + ' pcs ki allocation banayein?')) return; return alMake(); } AL.d.models.forEach(function (m, mi) { if (alTot(mi) > m.av) say('Stock se zyada allocation: ' + m.n); }); view = 'alrev'; render(); alRevCnt(); return window.scrollTo(0, 0); }
+  if (a === 'al_review') { var rs = alRows(); if (!rs.length) return say('Abhi koi allocation nahi lagi.'); var ovr = alOver(); if (ovr.length) return say('Stock se zyada allocation: ' + ovr.join(', ') + '. Pehle theek karein.'); if (data.user.area === 'J') { var pj = 0; rs.forEach(function (r) { r.v.forEach(function (x) { pj += x[1]; }); }); if (!confirm(rs.length + ' outlet ko ' + pj + ' pcs ki allocation banayein?')) return; return alMake(); } AL.rf = 'all'; view = 'alrev'; render(); alRevCnt(); return window.scrollTo(0, 0); }
   if (a === 'al_make') return alMake();
   if (!t) return;
   ALDATE = alDmy(t.date); day = t.date;
@@ -2822,6 +2821,7 @@ function alAct(a, btn) {
 function busyCard(fn) { try { ALDATE = alDmy(AL.today.date); fn(); } catch (e) { say('Card nahi ban paya: ' + e.message); } }
 /* input / change hooks */
 function alInput(t) {
+  if (alInput2(t)) return true;
   if (t.id === 'alcq') { var q = t.value.toLowerCase(); [].forEach.call(document.querySelectorAll('.alcr'), function (e) { e.style.display = e.getAttribute('data-n').indexOf(q) > -1 ? '' : 'none'; }); return true; }
   if (t.id === 'alps') { var s = t.value.toLowerCase(), n = 0; [].forEach.call(document.querySelectorAll('.alpr'), function (e) { var on = e.getAttribute('data-n').indexOf(s) > -1; e.style.display = on ? '' : 'none'; if (on) n++; }); $('alpc').textContent = s ? n + ' mile' : ''; return true; }
   if (t.hasAttribute('data-alp')) { AL.pe[Number(t.getAttribute('data-alp'))][1] = t.value === '' ? 0 : Number(t.value); return true; }
@@ -2831,11 +2831,283 @@ function alInput(t) {
   return false;
 }
 function alChange(t) {
+  if (t.id === 'alxin') { var xf = t.files[0]; t.value = ''; alXin(xf); return true; }
   if (t.id === 'alfile') { alPrioParse(t.files[0]); return true; }
   if (t.hasAttribute('data-alr')) { AL.rem[Number(t.getAttribute('data-alr'))] = t.value; alSaveDraft(); alRevCnt(); return true; }
   return false;
 }
 
+
+
+/* ================= Naya: Model chunav, Excel (Order Form), Review layout, Adhure outlet, Task ================= */
+var AL_MKEY = 'alMods';
+function alXl(n) { var s = ''; while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+function alNk(s) { return String(s == null ? '' : s).toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]/g, ''); }
+function alMsList() { return Object.keys(AL.ms || {}).map(Number).sort(function (a, b) { return a - b; }); }
+function alModDefault() {
+  var d = AL.d, saved = null, ks = {}, sel = {};
+  try { saved = JSON.parse(localStorage.getItem(AL_MKEY) || 'null'); } catch (e) {}
+  var useSaved = saved && saved.t === d.today && saved.k && saved.k.length;
+  if (useSaved) saved.k.forEach(function (n) { ks[n] = 1; });
+  d.models.forEach(function (m, i) { if (!useSaved || ks[m.n]) sel[i] = 1; });
+  Object.keys(AL.al).forEach(function (k) { if (AL.al[k] > 0) sel[Number(k.split('|')[1])] = 1; });
+  return sel;
+}
+function alOver() { var o = []; AL.d.models.forEach(function (m, mi) { if (alTot(mi) > m.av) o.push(m.n + ' (' + alTot(mi) + '/' + m.av + ')'); }); return o; }
+function alModHtml() {
+  var d = AL.d, h = backbar('Models chunein');
+  h += '<div class="fnote">Jin models ki allocation banani hai unhe tick karein. Sheet, Excel aur Review me sirf yahi models aayenge.</div>';
+  h += '<div class="albulk" style="padding-top:2px"><button class="bt" style="flex:0 0 auto;padding:10px" data-a="al_mall">Sab chuno</button><button class="bt" style="flex:0 0 auto;padding:10px" data-a="al_mnone">Sab hatao</button></div>';
+  h += '<div style="padding:8px 16px 0"><input class="in" id="almq" placeholder="Model search (jaise Y29, T4x)" autocomplete="off"></div>';
+  h += '<div style="padding:4px 16px" id="almlist">' + d.models.map(function (m, i) { return '<div class="alpr alm" data-n="' + esc(m.n.toLowerCase()) + '" data-a="al_mtog" data-i="' + i + '" style="cursor:pointer"><span class="alpn" id="almc' + i + '">' + (AL.ms[i] ? '\u2611' : '\u2610') + ' ' + esc(m.n) + '</span><span class="mute">stock ' + m.av + '</span></div>'; }).join('') + '</div>';
+  h += '<div class="fnote" id="almn"></div><div style="padding:0 14px"><button class="big" id="almgo" data-a="al_mgo">Aage</button><button class="bt p" style="width:100%;margin-top:8px;padding:13px" data-a="al_mexcel">\u2b07 Excel nikaalo (chune hue models)</button></div><div style="height:30px"></div>';
+  return h;
+}
+function alModPaint() {
+  var n = alMsList().length;
+  AL.d.models.forEach(function (m, i) { var e = $('almc' + i); if (e) e.textContent = (AL.ms[i] ? '\u2611' : '\u2610') + ' ' + m.n; });
+  var g = $('almgo'); if (g) { g.textContent = n ? 'Aage: ' + n + ' model ka allocation \u279c' : 'Pehle model chunein'; }
+  var c = $('almn'); if (c) c.textContent = n + ' / ' + AL.d.models.length + ' model chune';
+}
+function alModGo() {
+  var ks = alMsList(); if (!ks.length) return say('Kam se kam ek model chunein.');
+  var lost = [];
+  AL.d.models.forEach(function (m, i) { if (!AL.ms[i]) { var has = false; AL.d.outlets.forEach(function (o, oi) { if (AL.al[oi + '|' + i] > 0) has = true; }); if (has) lost.push(m.n); } });
+  if (lost.length) { if (!confirm(lost.join(', ') + ' me qty lagi hui hai. Model hatane par wo qty bhi hat jayegi. Theek hai?')) return; AL.d.models.forEach(function (m, i) { if (!AL.ms[i]) AL.d.outlets.forEach(function (o, oi) { delete AL.al[oi + '|' + i]; }); }); alSaveDraft(); }
+  try { localStorage.setItem(AL_MKEY, JSON.stringify({t: AL.d.today, k: ks.map(function (i) { return AL.d.models[i].n; })})); } catch (e) {}
+  AL.tab = ks[0]; AL.sel = {}; view = 'alsheet'; render(); window.scrollTo(0, 0);
+}
+/* ---- Excel nikaalo: Order Form jaisi layout (ExcelJS, sirf jab zaroorat ho tab load) ---- */
+var EXJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
+function alXout() {
+  var d = AL.d, ms = alMsList(); if (!ms.length) return say('Pehle model chunein.');
+  loadLib(EXJS_URL, function () { return window.ExcelJS; }, function () {
+    var wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Order Form', {views: [{state: 'frozen', xSplit: 3, ySplit: 5}]});
+    var RED = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FFFFC7CE'}}, YEL = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FFFFF9C4'}}, GRY = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FFE5E7EB'}};
+    var first = 6, last = 5 + d.outlets.length;
+    ws.getCell('A1').value = 'Sale ke din'; ws.getCell('A1').font = {bold: true}; ws.getCell('B1').value = 30;
+    var hdr = ['Party', 'Priority', 'TL'];
+    ms.forEach(function (mi) { var n = d.models[mi].n; hdr.push(n, 'Days of Stock', 'Sale', n + ' Order'); });
+    ws.getRow(2).values = hdr; ws.getRow(2).font = {bold: true}; ws.getRow(2).eachCell(function (c) { c.fill = GRY; c.alignment = {wrapText: true, vertical: 'middle', horizontal: 'center'}; });
+    ws.getCell('A3').value = 'Allocation (paas)'; ws.getCell('A4').value = 'Allocated (laga)'; ws.getCell('A5').value = 'Remaining (bacha)';
+    ['A3', 'A4', 'A5'].forEach(function (a) { ws.getCell(a).font = {bold: true}; });
+    ms.forEach(function (mi, j) {
+      var m = d.models[mi], cs = 4 + j * 4, so = cs + 3, L = alXl(so), tot = alTot(mi);
+      ws.getCell(L + '3').value = m.av; ws.getCell(L + '4').value = {formula: 'SUM(' + L + first + ':' + L + last + ')', result: tot}; ws.getCell(L + '5').value = {formula: L + '3-' + L + '4', result: m.av - tot};
+      [3, 4, 5].forEach(function (r) { ws.getCell(L + r).font = {bold: true}; ws.getCell(L + r).alignment = {horizontal: 'center'}; });
+      ws.getColumn(cs).width = 14; ws.getColumn(cs + 1).width = 12; ws.getColumn(cs + 2).width = 8; ws.getColumn(so).width = 14;
+    });
+    d.outlets.forEach(function (o, oi) {
+      var r = first + oi, row = ws.getRow(r); row.getCell(1).value = o.n; row.getCell(2).value = o.p; row.getCell(3).value = o.tl || '';
+      ms.forEach(function (mi, j) {
+        var cs = 4 + j * 4, x = alCell(oi, mi), S = alXl(cs), Z = alXl(cs + 2), dv = x.sd == null ? (x.st > 0 ? 'Not sold' : '-') : x.sd;
+        row.getCell(cs).value = x.st; row.getCell(cs + 1).value = {formula: 'IF(' + Z + r + '=0,IF(' + S + r + '>0,"Not sold","-"),INT(' + S + r + '/(' + Z + r + '/$B$1)))', result: dv}; row.getCell(cs + 2).value = x.sl;
+        var oc = row.getCell(cs + 3); oc.fill = YEL; if (x.a > 0) oc.value = x.a;
+        [cs, cs + 1, cs + 2, cs + 3].forEach(function (c) { row.getCell(c).alignment = {horizontal: 'center'}; });
+        if (x.st === 0) { row.getCell(cs).fill = RED; row.getCell(cs).font = {color: {argb: 'FF9C0006'}, bold: true}; }
+        if (x.sd === 0) { row.getCell(cs + 1).fill = RED; row.getCell(cs + 1).font = {color: {argb: 'FF9C0006'}, bold: true}; }
+        if (x.sd == null && x.st > 0) row.getCell(cs + 1).font = {color: {argb: 'FFB45309'}, bold: true};
+      });
+    });
+    ws.getColumn(1).width = 36; ws.getColumn(2).width = 8; ws.getColumn(3).width = 14;
+    wb.xlsx.writeBuffer().then(function (buf) {
+      var f = new File([buf], 'Allocation Order Form ' + alDmy(d.today).replace(/\//g, '-') + '.xlsx', {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      if (navigator.canShare && navigator.canShare({files: [f]}) && !isDesk()) navigator.share({files: [f]}).catch(function (e) { if (!e || e.name !== 'AbortError') alDownload(f); });
+      else { alDownload(f); toast('<b>\u2b07\ufe0f Excel download ho gayi:</b> ' + esc(f.name) + '<br>Sirf peele <b>Order</b> column me qty bharein, phir app me \u2b06 Excel se upload karein.'); }
+    });
+  }, function () { say('Excel banane ka tool load nahi hua. Internet check karke dobara try karein.'); });
+}
+/* ---- Excel upload: sirf "<model> Order" column padhe jaate hain ---- */
+function alXin(file) {
+  if (!file) return;
+  loadLib(XLSX_URL, function () { return window.XLSX; }, function () {
+    var rd = new FileReader();
+    rd.onload = function (e) {
+      try {
+        var wb = XLSX.read(new Uint8Array(e.target.result), {type: 'array'}), rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1, defval: null, raw: true}), d = AL.d;
+        var mk = {}; d.models.forEach(function (m, i) { mk[alNk(m.n)] = i; });
+        var hr = -1, cols = {};
+        for (var i = 0; i < Math.min(rows.length, 8) && hr < 0; i++) {
+          (rows[i] || []).forEach(function (c, ci) {
+            var s = String(c == null ? '' : c).trim();
+            if (/\sOrder$/i.test(s)) { var k = alNk(s.replace(/\s*Order$/i, '')); if (mk[k] != null) cols[ci] = mk[k]; }
+          });
+          if (Object.keys(cols).length) hr = i;
+        }
+        if (hr < 0) throw new Error('Order column nahi mile. Isi app se nikaali hui Excel use karein.');
+        var ov = {}; d.outlets.forEach(function (o, oi) { ov[alNk(o.n)] = oi; });
+        var skip = 0, put = 0, tq = 0, unm = [], lock = {};
+        Object.keys(cols).forEach(function (ci) { if (!AL.ms[cols[ci]]) { skip++; lock[ci] = 1; } });
+        for (var r = hr + 1; r < rows.length; r++) {
+          var row = rows[r] || [], nm0 = String(row[0] == null ? '' : row[0]).trim(); if (!nm0 || /^(allocation|allocated|remaining)\b/i.test(nm0)) continue;
+          var oi = ov[alNk(nm0)], any = false;
+          Object.keys(cols).forEach(function (ci) { if (lock[ci]) return; var v = Number(row[ci]); if (v > 0 && oi == null) any = true; });
+          if (oi == null) { if (any) unm.push(nm0); continue; }
+          Object.keys(cols).forEach(function (ci) {
+            if (lock[ci]) return; var mi = cols[ci], v = row[ci] == null || row[ci] === '' ? 0 : Math.round(Number(row[ci]));
+            if (v > 0) { AL.al[oi + '|' + mi] = v; put++; tq += v; } else delete AL.al[oi + '|' + mi];
+          });
+        }
+        alSaveDraft(); AL.sel = {};
+        var over = alOver(), msg = '<b>Excel se ' + put + ' entry bhari</b> (' + tq + ' pcs).';
+        if (over.length || unm.length) {
+          var f0 = d.models.findIndex(function (m, mi) { return alTot(mi) > m.av; }); if (f0 > -1 && AL.ms[f0]) AL.tab = f0;
+          view = 'alsheet'; render();
+          return say((over.length ? 'Stock se zyada qty: ' + over.join(', ') + '. Theek karke aage badhein. ' : '') + (unm.length ? 'Ye naam match nahi hue: ' + unm.slice(0, 5).join(', ') + (unm.length > 5 ? ' +' + (unm.length - 5) : '') : ''));
+        }
+        toast(msg + (skip ? ' ' + skip + ' column chune hue models me nahi the, chhod diye.' : ''));
+        return alAct('al_review', {getAttribute: function () { return null; }});
+      } catch (er) { say(er.message); }
+    };
+    rd.readAsArrayBuffer(file);
+  }, function () { say('Excel padhne ka tool load nahi hua. Internet check karke dobara try karein.'); });
+}
+/* ---- naye al_ actions ---- */
+function alAct2(a, btn) {
+  var i = Number(btn.getAttribute('data-i'));
+  if (a === 'al_mtog') { if (AL.ms[i]) delete AL.ms[i]; else AL.ms[i] = 1; alModPaint(); return true; }
+  if (a === 'al_mall') { AL.d.models.forEach(function (m, k) { AL.ms[k] = 1; }); alModPaint(); return true; }
+  if (a === 'al_mnone') { AL.ms = {}; alModPaint(); return true; }
+  if (a === 'al_mgo') { alModGo(); return true; }
+  if (a === 'al_mexcel') { if (!alMsList().length) { say('Pehle model chunein.'); return true; } alXout(); return true; }
+  if (a === 'al_models') { view = 'almod'; render(); window.scrollTo(0, 0); return true; }
+  if (a === 'al_xout') { alXout(); return true; }
+  if (a === 'al_rf') { AL.rf = btn.getAttribute('data-v') || 'all'; alRevCnt(); return true; }
+  if (a === 'al_mdl') { var e = document.querySelector('.almd[data-i="' + i + '"]'); if (e) { e.hidden = !e.hidden; btn.textContent = (e.hidden ? '\u25be' : '\u25b4') + ' Model dekhein'; } return true; }
+  return false;
+}
+function alInput2(t) {
+  if (t.id === 'almq') { var q = t.value.toLowerCase(); [].forEach.call(document.querySelectorAll('.alm'), function (e) { e.style.display = e.getAttribute('data-n').indexOf(q) > -1 ? '' : 'none'; }); return true; }
+  if (t.id === 'adhq') { ADH.q = t.value; adhPaint(); return true; }
+  return false;
+}
+/* ---- Review (naya layout; Yes/No/Blank/Check aur Fund pehle jaise) ---- */
+var AL_HINT = {y: '', n: 'Dhoosar: bill NAHI karna \u00b7 TL/FOS ko Hold dikhega', b: 'Laal: bill karna hai, thoda ruk ke \u00b7 TL/FOS ko Hold dikhega', c: 'Baingani: PO confirm hone ke baad bill \u00b7 TL/FOS ko Allocation dikhega'};
+function alRevHtml() {
+  var rs = alRows(), h = backbar('Review');
+  if (!rs.length) return h + '<div class="fnote">Abhi koi allocation nahi lagi. Pehle sheet me qty daalein.</div>';
+  var ov = alOver();
+  h += '<div class="alsum" id="alrc"></div>';
+  if (ov.length) h += '<div class="msgb m-r" style="margin:8px 16px 0">\u26a0 Stock se zyada qty: ' + esc(ov.join(', ')) + '. Sheet me jaakar theek karein, tab tak aage nahi badh sakte.</div>';
+  h += '<div class="fnote">Har retailer ka remark chunein. <b style="cursor:default">No</b> aur <b style="cursor:default">Blank</b> me Fund likhna zaroori hai.</div>';
+  h += rs.map(function (r) {
+    var o = r.o, tq = r.v.reduce(function (a, b) { return a + b[1]; }, 0);
+    return '<div class="led alrv" data-oi="' + r.oi + '" data-o18="' + (o.o18 > 0 ? 1 : 0) + '" style="cursor:default"><div class="row"><b>' + o.p + '. ' + esc(o.n) + '</b><b>' + tq + ' pcs</b></div>' +
+      '<div class="alrd" style="margin-top:5px"><span>Stock\u2212OD <b class="' + (o.df < 0 ? 'neg' : '') + '">' + alInr0(o.df) + '</b></span><span>OD <b>' + alInr0(o.od) + '</b></span><span>OD din <b>' + (o.odd == null ? '-' : o.odd) + '</b></span><span>18+ din ka \u20b9 <b class="' + (o.o18 > 0 ? 'neg' : '') + '">' + alInr0(o.o18) + '</b></span></div>' +
+      '<div class="row g8" style="margin-top:8px"><select class="in alsel" data-alr="' + r.oi + '" style="margin:0">' + ['y', 'n', 'b', 'c'].map(function (k) { return '<option value="' + k + '"' + (r.s === k ? ' selected' : '') + '>' + AL_REM[k] + '</option>'; }).join('') + '</select><input class="in" type="number" inputmode="numeric" data-alf="' + r.oi + '" placeholder="Fund \u20b9" value="' + r.f + '" style="margin:0"></div>' +
+      '<div class="alhint"></div><div class="almm" data-a="al_mdl" data-i="' + r.oi + '">\u25be Model dekhein</div><div class="almd" data-i="' + r.oi + '" hidden>' + r.v.map(function (x) { return esc(x[0]) + ' \u00d7 ' + x[1]; }).join('<br>') + '</div></div>';
+  }).join('');
+  return h + '<div style="padding:0 14px"><button class="big" data-a="al_make">OK, allocation file banayein</button></div><div style="height:30px"></div>';
+}
+function alRevCnt() {
+  var rs = alRows(), c = {y: 0, n: 0, b: 0, c: 0, o: 0}, tq = 0, tf = 0, rf = AL.rf || 'all';
+  rs.forEach(function (r) { c[r.s]++; if (r.o.o18 > 0) c.o++; tq += r.v.reduce(function (a, b) { return a + b[1]; }, 0); tf += Number(r.f) || 0; });
+  var e = $('alrc');
+  if (e) {
+    var t2 = document.querySelector('.top2'); if (t2) document.documentElement.style.setProperty('--t2h', t2.offsetHeight + 'px');
+    e.innerHTML = '<div class="alcnt" style="padding:0"><div><b>' + tq + '</b>Total pcs</div><div><b>' + alInr0(tf) + '</b>Total fund</div><div><b>' + rs.length + '</b>Outlet</div></div>' +
+      '<div class="alchips">' + [['all', 'Sab ' + rs.length], ['y', 'Yes ' + c.y], ['n', 'No ' + c.n], ['b', 'Blank ' + c.b], ['c', 'Check ' + c.c], ['o', '18+ din ' + c.o]].map(function (x) { return '<span class="alchip' + (rf === x[0] ? ' on' : '') + '" data-a="al_rf" data-v="' + x[0] + '">' + x[1] + '</span>'; }).join('') + '</div>';
+  }
+  [].forEach.call(document.querySelectorAll('.alrv'), function (el) {
+    var oi = Number(el.getAttribute('data-oi')), s = AL.rem[oi] || 'y', o18 = el.getAttribute('data-o18') === '1';
+    el.className = 'led alrv alrv-' + s; var hn = el.querySelector('.alhint'); if (hn) hn.textContent = AL_HINT[s];
+    el.style.display = rf === 'all' || rf === s || (rf === 'o' && o18) ? '' : 'none';
+  });
+}
+/* ---- Adhure outlet (Admin) ---- */
+var ADH = {d: null, loading: false, q: '', cur: null};
+function adhLoad() {
+  if (!token || ADH.loading) return; ADH.loading = true;
+  google.script.run.withSuccessHandler(function (r) { ADH.loading = false; ADH.d = r; if (view === 'adh' || view === 'work') render(); })
+    .withFailureHandler(function (er) { ADH.loading = false; if (ADH.d === null) ADH.d = {items: [], excluded: [], tls: [], foss: [], names: []}; if (/LOGIN$/.test(er.message)) { out(); return say('Dobara login karein.'); } say(er.message.replace(/^Error: /, '')); }).getAdhure(token);
+}
+function adhMiss(it) { var m = []; if (it.nr) m.push('Tally naam match nahi'); if (!it.tl) m.push('TL nahi'); if (!it.fos) m.push('FOS nahi'); return m; }
+function adhHtml() {
+  var d = ADH.d, h = backbar('Adhure outlet', '<button class="ic2" data-a="adh_ref">\u21bb</button>');
+  h += '<div style="padding:10px 16px 0">' + arBar() + '</div>' + arNote();
+  if (!d) return h + '<div class="fnote">Load ho raha hai...</div>';
+  h += '<div class="fnote">' + (d.items.length ? '<b>' + d.items.length + ' outlet</b> me TL / FOS / naam adhura hai. Yahin set karein, wo hamesha yaad rahega. Jo outlet ginti me nahi chahiye use "Ginti me na lein" karein.' : 'Koi outlet adhura nahi hai. \u2705') + '</div>';
+  if (d.items.length > 6) h += '<div style="padding:0 16px"><input class="in" id="adhq" placeholder="Outlet search" value="' + esc(ADH.q) + '" autocomplete="off"></div>';
+  h += '<div id="adhl"></div>';
+  return h + '<div style="height:24px"></div>';
+}
+function adhPaint() {
+  var d = ADH.d, box = $('adhl'); if (!d || !box) return;
+  var q = nm(ADH.q), h = '';
+  d.items.forEach(function (it, i) {
+    if (q && nm(it.n).indexOf(q) < 0) return;
+    h += '<div class="led" style="cursor:default"><div class="row"><b>' + esc(it.n) + '</b><span class="mute" style="font-size:11px">' + esc(it.src.join(' \u00b7 ')) + '</span></div>' +
+      '<div style="margin:6px 0 2px">' + adhMiss(it).map(function (x) { return '<span class="altg r" style="cursor:default">' + x + '</span>'; }).join(' ') + '</div>' +
+      '<div class="mute" style="font-size:12px">TL: <b>' + esc(it.tl || '\u2014') + '</b> \u00b7 FOS: <b>' + esc(it.fos || '\u2014') + '</b></div>' +
+      '<div class="row g8" style="margin-top:8px"><button class="bt p" data-a="adh_set" data-i="' + i + '">\u270f\ufe0f Set karein</button><button class="bt" data-a="adh_ex" data-i="' + i + '">\ud83d\udeab Ginti me na lein</button></div></div>';
+  });
+  if (d.excluded.length) h += '<div class="dh" style="margin:14px 16px 6px">GINTI SE HATAYE HUE (' + d.excluded.length + ')</div>' + d.excluded.map(function (x, i) { return '<div class="led" style="cursor:default"><div class="row"><b>' + esc(x.n) + '</b><button class="bt" style="flex:0 0 auto;padding:8px 12px" data-a="adh_back" data-i="' + i + '">\u21a9 Wapas lein</button></div></div>'; }).join('');
+  box.innerHTML = h;
+}
+function adhDirty() { R.d = null; K.d = null; AL.d = null; ADH.d = null; adhLoad(); }
+function adhAct(a, btn) {
+  var d = ADH.d, i = Number(btn.getAttribute('data-i')), it = d && d.items[i];
+  if (a === 'adh_ref') { ADH.d = null; render(); return adhLoad(); }
+  if (a === 'adh_set' && it) {
+    ADH.cur = it;
+    return overlay('<h3>' + esc(it.n) + '</h3>' + (it.nr ? '<label class="fl">Tally naam (Report wala naam)</label><input class="in" id="adht" list="adhnm" placeholder="Report ka sahi naam chunein" value=""><datalist id="adhnm">' + d.names.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' : '') +
+      '<label class="fl">TL</label><input class="in" id="adhtl" list="adhtls" value="' + esc(it.tl) + '" placeholder="TL ka naam"><datalist id="adhtls">' + d.tls.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
+      '<label class="fl">FOS</label><input class="in" id="adhfs" list="adhfss" value="' + esc(it.fos) + '" placeholder="FOS ka naam"><datalist id="adhfss">' + d.foss.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
+      '<label class="fl">Mobile (zaroori nahi)</label><input class="in" id="adhm" inputmode="numeric" value="' + esc(it.m) + '"><button class="big" data-a="adh_save">Save karein</button><div class="mute" style="font-size:12px;margin-top:6px">Save karne par ye hamesha yaad rahega, roz ki upload se nahi hatega.</div>');
+  }
+  if (a === 'adh_save' && ADH.cur) {
+    var v = function (id) { var e = $(id); return e ? e.value.trim() : ''; }, p = {name: ADH.cur.n, tally: v('adht'), tl: v('adhtl'), fos: v('adhfs'), m: v('adhm')};
+    if (!p.tally && !p.tl && !p.fos) return say('Tally naam, TL ya FOS me se kuch to likhein.');
+    return call('saveFix', [token, p], function () { $('overlay').hidden = true; toast('<b>\u2714 ' + esc(p.name) + ' save ho gaya.</b>'); adhDirty(); render(); });
+  }
+  if (a === 'adh_ex' && it) {
+    if (!confirm('Pakka? "' + it.n + '" Stock, DMS aur har report se hat jayega. Baad me wapas la sakte hain.')) return;
+    return call('setExclude', [token, it.n, true], function () { toast('<b>' + esc(it.n) + ' ginti se hata diya.</b>'); adhDirty(); render(); });
+  }
+  if (a === 'adh_back' && d && d.excluded[i]) { var x = d.excluded[i]; return call('setExclude', [token, x.n, false], function () { toast('<b>' + esc(x.n) + ' wapas aa gaya.</b>'); adhDirty(); render(); }); }
+}
+/* ---- Task ---- */
+var TK = {d: null, loading: false, to: {}, err: ''};
+function tkLoad() {
+  if (!token || TK.loading) return; TK.loading = true;
+  google.script.run.withSuccessHandler(function (r) { TK.loading = false; TK.d = r; if (view === 'work' || view === 'home' || view === 'task') render(); })
+    .withFailureHandler(function (er) { TK.loading = false; if (TK.d === null) TK.d = {list: [], me: ''}; if (/LOGIN$/.test(er.message)) { out(); return say('Dobara login karein.'); } TK.err = er.message.replace(/^Error: /, ''); }).getTasks(token);
+}
+function tkMine() { return TK.d ? TK.d.list.filter(function (t) { return t.to === TK.d.me && t.s === 'open'; }) : []; }
+function tkOpenAll() { return TK.d ? TK.d.list.filter(function (t) { return t.s === 'open'; }).length : 0; }
+function tkCard() {
+  var m = tkMine(); if (!m.length) return '';
+  return '<div class="led" style="cursor:default;margin:0 0 12px;border-left:5px solid #4f46e5"><div class="row"><b>\ud83d\udcdd Aaj mere kaam (' + m.length + ')</b><span class="mute" style="cursor:pointer;font-size:12px" data-go="task">Sab dekhein \u203a</span></div>' +
+    m.slice(0, 4).map(function (t) { return '<div class="tkr"><div style="flex:1"><div>' + esc(t.t) + '</div><small class="mute">' + esc(t.by) + ' \u00b7 ' + esc(t.at) + '</small></div><button class="bt p" style="flex:0 0 auto;padding:8px 10px" data-a="tk_done" data-id="' + esc(t.id) + '">\u2714 Ho gaya</button></div>'; }).join('') + (m.length > 4 ? '<div class="mute" style="font-size:12px;margin-top:6px">+ ' + (m.length - 4) + ' aur</div>' : '') + '</div>';
+}
+function taskHtml() {
+  var d = TK.d, adm = data.user.role === 'admin', h = backbar('Task', '<button class="ic2" data-a="tk_ref">\u21bb</button>');
+  if (TK.err) h += '<div class="msgb m-r" style="margin:8px 16px 0">' + esc(TK.err) + '</div>';
+  if (!d) return h + '<div class="fnote">Load ho raha hai...</div>';
+  if (adm) {
+    var us = d.users || [];
+    h += '<div class="led" style="cursor:default"><b>\u2795 Naya task dein</b><textarea class="in" id="tktx" rows="3" maxlength="300" placeholder="Jaise: Aaj Aman Mobile se payment lo" style="margin-top:6px"></textarea>' +
+      '<div class="mute" style="margin:6px 0 4px;font-size:12px">Kisko dena hai (ek ya zyada):</div><div class="alchips" style="padding:0">' + us.map(function (u) { return '<span class="alchip' + (TK.to[u.n] ? ' on' : '') + '" data-a="tk_pick" data-n="' + esc(u.n) + '">' + esc(u.n) + ' <small>' + esc(u.r) + '</small></span>'; }).join('') + '</div>' +
+      '<button class="big" data-a="tk_add" style="margin-top:10px">Task dein</button></div>';
+  }
+  var open = d.list.filter(function (t) { return t.s === 'open'; }), done = d.list.filter(function (t) { return t.s === 'done'; });
+  var row = function (t, can) { return '<div class="led" style="cursor:default"><div class="row"><b>' + esc(t.t) + '</b></div><div class="mute" style="font-size:12px;margin:3px 0">' + (adm ? esc(t.to) + ' \u00b7 ' : '') + esc(t.by) + ' ne diya \u00b7 ' + esc(t.at) + (t.s === 'done' ? '<br>\u2714 Ho gaya: ' + esc(t.db) + ' \u00b7 ' + esc(t.da) : '') + '</div>' + (can ? '<div class="row g8"><button class="bt p" data-a="tk_done" data-id="' + esc(t.id) + '">\u2714 Ho gaya</button>' + (adm ? '<button class="bt" style="flex:0 0 auto" data-a="tk_del" data-id="' + esc(t.id) + '">\ud83d\uddd1</button>' : '') + '</div>' : '') + '</div>'; };
+  h += '<div class="dh" style="margin:14px 16px 6px">' + (adm ? 'KHULE TASK' : 'MERE KAAM') + ' (' + open.length + ')</div>' + (open.map(function (t) { return row(t, true); }).join('') || '<div class="fnote">Koi khula task nahi.</div>');
+  if (done.length) h += '<div class="dh" style="margin:14px 16px 6px">HO GAYE (pichhle 2 din)</div>' + done.slice().reverse().map(function (t) { return row(t, false); }).join('');
+  return h + '<div style="height:24px"></div>';
+}
+function tkAct(a, btn) {
+  var id = btn.getAttribute('data-id');
+  if (a === 'tk_ref') { TK.d = null; render(); return tkLoad(); }
+  if (a === 'tk_pick') { var n = btn.getAttribute('data-n'); if (TK.to[n]) delete TK.to[n]; else TK.to[n] = 1; btn.classList.toggle('on'); return; }
+  if (a === 'tk_add') {
+    var tx = ($('tktx') || {}).value || '', to = Object.keys(TK.to);
+    if (!tx.trim()) return say('Task likhna zaroori hai.'); if (!to.length) return say('Kisko dena hai, naam chunein.');
+    return call('addTask', [token, {to: to, text: tx}], function (r) { TK.to = {}; toast('<b>\u2714 Task ' + r.n + ' vyakti ko de diya.</b>'); TK.d = null; render(); tkLoad(); });
+  }
+  if (a === 'tk_done') return call('doneTask', [token, id], function () { toast('<b>\u2714 Ho gaya, shabaash!</b>'); TK.d = null; render(); tkLoad(); });
+  if (a === 'tk_del') { if (!confirm('Ye task hata dein?')) return; return call('delTask', [token, id], function () { TK.d = null; render(); tkLoad(); }); }
+}
 
 /* ================= Kshetra (Main / Jhabua) + Jhabua allocation cards ================= */
 var ALSENDER_J = 'Arpan General Store - Jhabua';
@@ -2851,21 +3123,29 @@ function arSwitch(v) {
   if ((data.user.area === 'J' ? 'J' : '') === v) return;
   call('setArea', [token, v], function () { location.reload(); });
 }
+function alWide(t) {
+  var ms = [], mi = {}; t.rows.forEach(function (r) { r.v.forEach(function (x) { if (mi[x[0]] == null) { mi[x[0]] = ms.length; ms.push(x[0]); } }); });
+  var rows = t.rows.map(function (r) { var a = ms.map(function () { return ''; }), tot = 0; r.v.forEach(function (x) { a[mi[x[0]]] = (a[mi[x[0]]] || 0) + x[1]; tot += x[1]; }); return [r.p].concat(a, [tot]); });
+  var sum = ms.map(function (m, k) { var n = 0; rows.forEach(function (r) { n += Number(r[k + 1]) || 0; }); return n; }), g = 0; sum.forEach(function (n) { g += n; });
+  return {h: ['Party'].concat(ms, ['Total']), rows: rows, tot: ['Total'].concat(sum, [g])};
+}
 function alResJHtml() {
   var t = AL.today, h = backbar('Allocation ban gayi');
   if (!t) return h + '<div class="fnote">Aaj ki allocation nahi hai.</div>';
-  var n = 0, q = 0, rows = '', r2 = 2;
-  t.rows.forEach(function (r) { r.v.forEach(function (x) { n++; q += x[1]; rows += '<tr><td class="rn">' + r2++ + '</td><td>' + esc(r.p) + '</td><td>' + esc(x[0]) + '</td><td style="text-align:right">' + x[1] + '</td></tr>'; }); });
-  h += '<div class="led" style="cursor:default"><b>\u2714 Allocation ' + alDmy(t.date).replace(/\//g, '-') + ' Jhabua.xlsx</b><div class="mute" style="margin:3px 0 8px">' + t.rows.length + ' outlet \u00b7 ' + n + ' line \u00b7 ' + q + ' pcs</div><div class="row g8"><button class="bt w" data-a="al_xls">\ud83d\udce4 Share</button><button class="bt" data-a="al_xl">\u2b07\ufe0f Excel download</button></div><button class="bt p" style="width:100%;margin-top:8px" data-go="alcards">\ud83d\udce4 Card bhejne ki list kholein</button></div>';
-  h += '<div style="margin:10px 14px;overflow:auto;border-radius:8px"><table class="alxl"><tr><th></th><th>A</th><th>B</th><th>C</th></tr><tr class="alh"><td class="rn">1</td><td>Outlet name</td><td>Model</td><td>Qty</td></tr>' + rows + '</table></div>';
+  var w = alWide(t), q = w.tot[w.tot.length - 1], col = function (n) { var s2 = '', k = n; do { s2 = String.fromCharCode(65 + k % 26) + s2; k = Math.floor(k / 26) - 1; } while (k >= 0); return s2; };
+  var th = '<th></th>' + w.h.map(function (x, k) { return '<th>' + col(k) + '</th>'; }).join(''), hd = '<tr class="alh"><td class="rn">1</td>' + w.h.map(function (x, k) { return '<td' + (k ? ' style="text-align:center;min-width:70px"' : '') + '>' + esc(x) + '</td>'; }).join('') + '</tr>';
+  var body = w.rows.map(function (r, i) { return '<tr><td class="rn">' + (i + 2) + '</td>' + r.map(function (x, k) { return k === 0 ? '<td>' + esc(x) + '</td>' : '<td style="text-align:center' + (k === r.length - 1 ? ';font-weight:700' : '') + '">' + x + '</td>'; }).join('') + '</tr>'; }).join('');
+  var tr = '<tr class="alh"><td class="rn">' + (w.rows.length + 2) + '</td>' + w.tot.map(function (x, k) { return '<td' + (k ? ' style="text-align:center"' : '') + '>' + x + '</td>'; }).join('') + '</tr>';
+  h += '<div class="led" style="cursor:default"><b>\u2714 Allocation ' + alDmy(t.date).replace(/\//g, '-') + ' Jhabua.xlsx</b><div class="mute" style="margin:3px 0 8px">' + t.rows.length + ' outlet \u00b7 ' + (w.h.length - 2) + ' model \u00b7 ' + q + ' pcs</div><div class="row g8"><button class="bt w" data-a="al_xls">\ud83d\udce4 Share</button><button class="bt" data-a="al_xl">\u2b07\ufe0f Excel download</button></div><button class="bt p" style="width:100%;margin-top:8px" data-go="alcards">\ud83d\udce4 Card bhejne ki list kholein</button></div>';
+  h += '<div style="margin:10px 14px;overflow:auto;border-radius:8px"><table class="alxl"><tr>' + th + '</tr>' + hd + body + tr + '</table></div>';
   h += '<div style="padding:10px 16px 0"><button class="bt" style="width:100%" data-a="al_del">\ud83d\uddd1\ufe0f Aaj ki allocation hataayein</button></div><div class="fnote">Ye data kal apne-aap hat jayega. Excel aaj hi download kar lein.</div><div style="height:24px"></div>';
   return h;
 }
 function alExcel(dl) {
   var t = AL.today; if (!t) return;
   loadLib(XLSX_URL, function () { return window.XLSX; }, function () {
-    var rows = [['Outlet name', 'Model', 'Qty']]; t.rows.forEach(function (r) { r.v.forEach(function (x) { rows.push([r.p, x[0], x[1]]); }); });
-    var wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = [{wch: 42}, {wch: 38}, {wch: 6}]; XLSX.utils.book_append_sheet(wb, ws, 'Allocation');
+    var w = alWide(t), rows = [w.h].concat(w.rows, [w.tot]);
+    var wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = [{wch: 42}].concat(w.h.slice(1).map(function (x, k) { return {wch: k === w.h.length - 2 ? 8 : 16}; })); XLSX.utils.book_append_sheet(wb, ws, 'Allocation');
     var f = new File([XLSX.write(wb, {type: 'array', bookType: 'xlsx'})], 'Allocation ' + alDmy(t.date).replace(/\//g, '-') + ' Jhabua.xlsx', {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
     if (!dl && navigator.canShare && navigator.canShare({files: [f]})) navigator.share({files: [f]}).catch(function (e) { if (!e || e.name !== 'AbortError') alDownload(f); });
     else { alDownload(f); toast('<b>\u2b07\ufe0f Excel download ho gayi:</b> ' + esc(f.name)); }
