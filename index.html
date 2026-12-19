@@ -1901,11 +1901,11 @@ function dyCardHtml(r) {
   var head = '<div class="fsh"><div class="co">Shree Siddhi Enterprises / श्री सिद्धि इंटरप्राइजेस</div><h2>' + ttl + '</h2><p>' + esc(fdate(r.meta.date)) + ' · Sale ' + r.D + ' din ka · Godown + Market stock · ' + esc(dyAreaName()) + '</p></div>';
   var rows = '';
   r.list.forEach(function (o) {
-    rows += '<tr class="dym"><td>' + esc(o.n) + '</td><td>' + o.t + '</td><td>' + dyPill(o.d) + '</td></tr>';
-    if (col && r.colOk) o.cl.forEach(function (c) { rows += '<tr><td class="dyc">' + esc(c.n) + '</td><td>' + c.t + '</td><td>' + dyPill(c.d) + '</td></tr>'; });
+    rows += '<tr class="dym"><td>' + esc(o.n) + '</td><td>' + o.g + '</td><td>' + o.m + '</td><td>' + o.t + '</td><td>' + dyPill(o.d) + '</td></tr>';
+    if (col && r.colOk) o.cl.forEach(function (c) { rows += '<tr><td class="dyc">' + esc(c.n) + '</td><td>' + c.g + '</td><td>' + c.m + '</td><td>' + c.t + '</td><td>' + dyPill(c.d) + '</td></tr>'; });
   });
-  return '<div class="fsin k-over">' + head + '<table class="fst"><thead><tr><th>' + (col ? 'Model / Colour' : 'Model') + ' / मॉडल</th><th>Kul stock<br>कुल स्टॉक</th><th>Days<br>दिन</th></tr></thead><tbody>' + rows +
-    '<tr class="tot"><td>Total / कुल (' + r.list.length + ' model)</td><td>' + r.tot.t + '</td><td>' + dyPill(r.tot.d) + '</td></tr></tbody></table><div class="fsf">🔴 10 din se kam · 🟡 10–25 · 🟢 25+ &nbsp;·&nbsp; Shree Siddhi Enterprises</div>' + WM + '</div>';
+  return '<div class="fsin k-over">' + head + '<table class="fst"><thead><tr><th>' + (col ? 'Model / Colour' : 'Model') + ' / मॉडल</th><th>Godown<br>गोडाउन</th><th>Market<br>मार्केट</th><th>Kul stock<br>कुल स्टॉक</th><th>Days<br>दिन</th></tr></thead><tbody>' + rows +
+    '<tr class="tot"><td>Total / कुल (' + r.list.length + ' model)</td><td>' + r.tot.g + '</td><td>' + r.tot.m + '</td><td>' + r.tot.t + '</td><td>' + dyPill(r.tot.d) + '</td></tr></tbody></table><div class="fsf">🔴 10 din se kam · 🟡 10–25 · 🟢 25+ &nbsp;·&nbsp; Shree Siddhi Enterprises</div>' + WM + '</div>';
 }
 function dyShare(btn) {
   var r = dyPick(); if (!r.list.length) return say('Pehle model chunein.');
