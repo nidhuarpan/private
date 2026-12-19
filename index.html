@@ -70,6 +70,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .search{display:block;width:calc(100% - 32px);margin:12px 16px 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:14px}
 .drb{margin:10px 16px 0}.drr{display:flex;gap:8px;align-items:flex-end}.drr label{flex:1;font-size:11px;color:var(--mute)}.drr input{display:block;width:100%;box-sizing:border-box;margin-top:2px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 8px;font-size:14px}.drr b{padding:10px 8px;color:var(--acc);cursor:pointer}.drc{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.drc span{font-size:12px;padding:5px 11px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer}
+.dyw{margin:10px 16px 0;overflow-x:auto}.dyt{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;font-size:13px}.dyt th{font-size:11px;color:var(--mute);text-align:right;padding:8px 6px}.dyt th:first-child,.dyt td:first-child{text-align:left}.dyt td{padding:8px 6px;border-top:1px solid var(--line);text-align:right}.dyt tr.dym td{background:#f3f4fb;font-weight:700}.dyt tr.dyto td{font-weight:800;border-top:2px solid var(--line)}.dyc{padding-left:16px!important;font-weight:500;color:#444}.dyp{display:inline-block;border-radius:10px;padding:1px 8px;font-weight:700;font-size:12.5px}.dyp.r{background:#fde2e2;color:#b42318}.dyp.a{background:#fff1d6;color:#a45a00}.dyp.g{background:#dcf5e3;color:#13693a}.dyp.n{background:#e6e8ef;color:#555}.fst tr.dym td{background:#eef2fb;font-weight:800}.fst td.dyc{padding-left:22px;font-weight:600}
 .fnote{margin:8px 18px 0;font-size:12px;color:var(--mute)}.fnote b{color:var(--acc);cursor:pointer}
 /* cards */
 .card{background:#fff;border-radius:20px;margin:12px 16px 0;padding:14px 14px 12px;box-shadow:0 2px 10px rgba(17,24,39,.06);overflow:hidden}
@@ -1011,7 +1012,7 @@ function filterSheet() {
 /* ---------- render / navigation ---------- */
 function render() {
   if (!data) return;
-  if (!data.user.rep && ['work', 'alhome', 'brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bzero', 'bstkup', 'adh'].indexOf(view) > -1) view = 'home';
+  if (!data.user.rep && ['work', 'alhome', 'brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bzero', 'bdays', 'bstkup', 'adh'].indexOf(view) > -1) view = 'home';
   if (TK.d === null && !TK.loading) tkLoad();
   if (data.user.role === 'admin' && ADH.d === null && !ADH.loading && view === 'work') adhLoad();
   if (data.user.role !== 'admin' && view === 'adh') view = 'work';
@@ -1020,7 +1021,7 @@ function render() {
   if (AL_VIEWS.indexOf(view) > -1) { var okA = data.user.role === 'admin' || (view === 'alcards' && data.user.area === 'J'); if (!okA || ((view === 'alsheet' || view === 'alrev' || view === 'almod') && !AL.d) || (view === 'alres' && !AL.today) || (view === 'alprio' && !AL.pe)) view = (data.user.role === 'admin' && view !== 'alhome' && view !== 'alcards') ? 'alhome' : 'work'; }
   if (data.user.role !== 'admin' && data.user.role !== 'backend' && view === 'bupload') view = 'brep';
   if (data.user.role !== 'admin' && data.user.role !== 'backend' && view === 'bstkup') view = 'bstk';
-  var h = {almod: alModHtml, adh: adhHtml, task: taskHtml, alhome: alHomeHtml, alprio: alPrioHtml, alsheet: alSheetHtml, alrev: alRevHtml, alres: alResHtml, alcards: alcHtml, work: workHtml, bfu: bfuHtml, brep: brepHtml, bstk: bstkHtml, bmod: bmodHtml, bzero: bzeroHtml, bstkup: bstkupHtml, bupload: buploadHtml, baccess: baccessHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
+  var h = {bdays: bdaysHtml, almod: alModHtml, adh: adhHtml, task: taskHtml, alhome: alHomeHtml, alprio: alPrioHtml, alsheet: alSheetHtml, alrev: alRevHtml, alres: alResHtml, alcards: alcHtml, work: workHtml, bfu: bfuHtml, brep: brepHtml, bstk: bstkHtml, bmod: bmodHtml, bzero: bzeroHtml, bstkup: bstkupHtml, bupload: buploadHtml, baccess: baccessHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
   $('screen').innerHTML = h;
   if (view === 'srn') fillList();
   if (view === 'bucket') fillBucket();
@@ -1029,13 +1030,14 @@ function render() {
   if (view === 'bstk') fillStk();
   if (view === 'bmod') fillMod();
   if (view === 'bzero') fillZero();
+  if (view === 'bdays') fillDays();
   if (view === 'alsheet') alFill();
   if (view === 'alrev') alRevCnt();
   if (view === 'alcards') alcPaint();
   if (view === 'almod') alModPaint();
   if (view === 'adh') adhPaint();
   var nv = {home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'srn', profile: 'profile', report: 'profile', activity: 'profile'}[view];
-  var inRep = ['brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bzero', 'bstkup', 'adh'].concat(AL_VIEWS).indexOf(view) > -1;
+  var inRep = ['brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bzero', 'bdays', 'bstkup', 'adh'].concat(AL_VIEWS).indexOf(view) > -1;
   $('nav').hidden = view === 'work' && !isDesk();
   if (isDesk()) { $('nav').innerHTML = deskNav(); $('fab').hidden = !((view === 'srn' || view === 'home' || view === 'open') && data.user.role !== 'backend'); return afterNav(); }
   $('nav').innerHTML = (inRep ? [['work', '🏢', 'Work Place'], ['profile', '👤', 'Profile']] : [[data.user.rep ? 'work' : 'home', '🏠', 'Home'], ['srn', '📦', 'Sab SRN'], ['profile', '👤', 'Profile']]).map(function (n) { return '<div class="' + ((n[0] === (inRep ? 'work' : nv) || (n[0] === 'work' && nv === 'home')) ? 'on' : '') + '" data-go="' + n[0] + '" data-nav="1"><i>' + n[1] + '</i>' + n[2] + '</div>'; }).join('');
@@ -1084,13 +1086,14 @@ function go(v, el) {
   if (v === 'srn') { if (st) tab = st; if (nav) q = ''; }
   if (v === 'open') backTo = 'home';
   if (['form', 'hisaab', 'report', 'activity'].indexOf(v) > -1 && ['home', 'srn', 'open', 'bucket', 'profile'].indexOf(view) > -1) backTo = view;
-  var fromRep = ['brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bzero', 'bstkup', 'adh'].concat(AL_VIEWS).indexOf(view) > -1;
+  var fromRep = ['brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bzero', 'bdays', 'bstkup', 'adh'].concat(AL_VIEWS).indexOf(view) > -1;
   var rg = el && el.getAttribute && el.getAttribute('data-rgo');
   if (rg) { R.only = rg; R.tab = rg; R.tl = ''; R.fos = ''; R.q = ''; R.sort = null; R.keep = true; v = 'brep'; }
   if (v === 'work') R.only = '';
   view = v; sel = {}; say('');
   if (v === 'brep') { if (!fromRep && !R.keep) { R.tab = 'sod'; R.tl = ''; R.fos = ''; R.q = ''; } R.keep = false; R.up = null; render(); loadRep(true); return window.scrollTo(0, 0); }
   if (v === 'bstk' || v === 'bmod' || v === 'bzero') { K.zt = 'mod'; K.zq = ''; K.zopen = {}; K.q = ''; K.mq = ''; K.msel = ''; K.mc = ''; K.mnoauto = false; K.mo = ''; K.tl = ''; K.fos = ''; K.o30 = false; K.tab = 'out'; render(); loadStk(true); return window.scrollTo(0, 0); }
+  if (v === 'bdays') { DY.q = ''; render(); loadDays(true); return window.scrollTo(0, 0); }
   if (v === 'bstkup') { K.fs = null; K.ss = null; K.err2 = ''; render(); if (!K.d) loadStk(true); return window.scrollTo(0, 0); }
   if (v === 'bfu') { N.tab = 'mine'; N.err = ''; render(); loadNotes(true); if (!R.d) loadRep(true); return window.scrollTo(0, 0); }
   if (v === 'baccess') { R.au = ''; R.ac = null; R.err = ''; render(); loadAcc(); return window.scrollTo(0, 0); }
@@ -1214,6 +1217,7 @@ $('screen').addEventListener('input', function (ev) {
   if (data && data.user.role === 'admin' && alInput(t)) return;
   if (t.id === 'search') { q = t.value; return fillList(); }
   if (t.id === 'tsearch') { q = t.value; var s = q.toLowerCase(), live = data.entries.filter(function (e) { return e.status !== 'rejected'; }); return ($('tlist').innerHTML = tlistHtml(live.filter(function (e) { return (ttab === 'open' ? !allDel(e) : allDel(e)) && hit(e, s); }))); }
+  if (t.id === 'dysearch') { DY.q = t.value; return fillDays(); }
   if (t.id === 'asearch') { aq = t.value; alimit = 40; return fillA(); }
   if (t.id === 'hsearch') return fillH();
   if (t.id === 'rsearch') { R.q = t.value; return fillRep(); }
@@ -1342,6 +1346,7 @@ function doAct(btn) {
   if (a === 'refresh') { TK.d = null; ADH.d = null; return load(); }
   if (a === 'logout') { out(); return say(''); }
   if (a === 'sharecard') return shareCard(btn);
+  if (['dyref', 'dyarea', 'dymode', 'dysort', 'dyxl', 'dyshare'].indexOf(a) > -1) return dyAct(a, btn);
   if (a === 'drq') { drQuick(btn.getAttribute('data-v')); alimit = 40; return render(); }
   if (a === 'fclear') { filt = {d: 'all', p: '', m: ''}; return render(); }
   if (a === 'fapply') { $('overlay').hidden = true; return render(); }
@@ -1477,6 +1482,7 @@ function workHtml() {
     tile('data-go="brep" data-rgo="o18"', '⏳', 'Above 18 Days Report', 'Above 18 Days ki payment') +
     tile('data-go="bstk"', '📱', 'Stock Report', 'Model wise kitne din ka stock') +
     tile('data-go="bzero"', '🚫', '0 Days Stock Report', 'Kahan kaun sa model khatam') +
+    (u.role === 'admin' || u.role === 'backend' || u.area === 'J' ? tile('data-go="bdays"', '📊', 'Model Days Report', 'Godown + market stock kitne din ka') : '') +
     tile('data-go="bmod"', '🔍', 'Model Search', 'Kaun sa model kahan rakha hai') + (u.role === 'admin' ? '<div class="dh" style="margin:6px 2px 8px">ALLOCATION</div>' + alTile() + '<div class="dh" style="margin:6px 2px 8px">ADMIN</div>' + tile('data-go="adh"', '🧩', 'Adhure Outlet', 'TL / FOS / naam adhura wale outlet', ADH.d && ADH.d.items.length ? ADH.d.items.length : '') + tile('data-go="task"', '📝', 'Task', 'Kisi ko kaam dein', tkOpenAll() || '') : tile('data-go="task"', '📝', 'Mere Task', 'Aaj ke kaam', tkMine().length || '')) + '</div>';
   return h;
 }
@@ -1762,6 +1768,126 @@ function stkFilters() {
 function stkBase() {
   return K.d.rows.filter(function (r) { return (!K.tl || nm(r.tl) === nm(K.tl)) && (!K.fos || nm(r.fos) === nm(K.fos)); });
 }
+/* ================= Model Days Report (godown + market stock) ================= */
+var DY = {d: null, err: '', loading: false, area: 'B', mode: 'mod', q: '', sort: 1};
+function loadDays(silent) {
+  if (DY.loading) return; DY.loading = true;
+  google.script.run
+    .withSuccessHandler(function (d) { DY.loading = false; DY.d = d; DY.err = ''; if (view === 'bdays') render(); })
+    .withFailureHandler(function (er) {
+      DY.loading = false;
+      if (/LOGIN$/.test(er.message)) { out(); return say('Dobara login karein.'); }
+      DY.err = er.message.replace(/^Error: /, ''); if (view === 'bdays') render();
+    }).getDaysReport(token);
+}
+function dyAreas() {
+  var o = []; if (!DY.d) return o;
+  if (DY.d.m) o.push('M'); if (DY.d.j) o.push('J');
+  return o;
+}
+function dySel() {
+  var a = dyAreas(), s = DY.area === 'B' ? a : a.filter(function (x) { return x === DY.area; });
+  return s.length ? s : a;
+}
+function dyDaysOf(t, r) { return r > 0 ? (t <= 0 ? 0 : Math.max(1, Math.ceil(t / r - 1e-9))) : null; }
+function dyData() {
+  var sel = dySel(), D = 0, colOk = true, mm = {}, src = [];
+  sel.forEach(function (k) { var x = k === 'M' ? DY.d.m : DY.d.j; if (!x) return; src.push(x); if (!D) D = x.meta.days; if (!x.hasCol) colOk = false; });
+  src.forEach(function (x) {
+    var dd = x.meta.days || 1;
+    x.ms.forEach(function (o) {
+      var t = mm[o.n] = mm[o.n] || {n: o.n, g: 0, m: 0, r: 0, c: {}};
+      t.g += o.g; t.m += o.m; t.r += o.s / dd;
+      o.c.forEach(function (c) { var k = c.n.toLowerCase(), u = t.c[k] = t.c[k] || {n: c.n, g: 0, m: 0, r: 0}; u.g += c.g; u.m += c.m; u.r += c.s / dd; });
+    });
+  });
+  var q = nm(DY.q), tot = {g: 0, m: 0, r: 0};
+  var list = Object.keys(mm).map(function (k) { return mm[k]; }).filter(function (o) { return !q || nm(o.n).indexOf(q) > -1 || Object.keys(o.c).some(function (k) { return nm(o.c[k].n).indexOf(q) > -1; }); });
+  list.forEach(function (o) {
+    o.t = o.g + o.m; o.s = Math.round(o.r * D); o.d = dyDaysOf(o.t, o.r);
+    o.cl = Object.keys(o.c).map(function (k) { var c = o.c[k]; c.t = c.g + c.m; c.s = Math.round(c.r * D); c.d = colOk ? dyDaysOf(c.t, c.r) : null; return c; }).filter(function (c) { return c.t > 0 || c.s > 0; });
+    o.cl.sort(function (a, b) { return dyCmp(a, b); });
+    tot.g += o.g; tot.m += o.m; tot.r += o.r;
+  });
+  list.sort(dyCmp);
+  tot.t = tot.g + tot.m; tot.s = Math.round(tot.r * D); tot.d = dyDaysOf(tot.t, tot.r);
+  return {list: list, tot: tot, D: D, colOk: colOk, meta: src[0] ? src[0].meta : {}};
+}
+function dyCmp(a, b) {
+  var x = a.d == null ? 1e9 : a.d, y = b.d == null ? 1e9 : b.d;
+  return DY.sort * (x - y) || b.t - a.t;
+}
+function dyCls(d) { return d == null ? 'n' : d < 10 ? 'r' : d <= 25 ? 'a' : 'g'; }
+function dyPill(d, colOk) { if (colOk === false) return '<span class="dyp n">–</span>'; return '<span class="dyp ' + dyCls(d) + '">' + (d == null ? 'Sale nahi' : d) + '</span>'; }
+function dyAreaName() { var s = dySel(); return s.length > 1 ? 'Shree Siddhi + Jhabua' : s[0] === 'J' ? 'Jhabua' : 'Shree Siddhi'; }
+function bdaysHtml() {
+  var top = '<div class="top2"><div class="row"><h2><span class="back" data-go="work">‹</span>Model Days Report</h2><div class="row g8"><button class="ic2" data-a="dyref">↻</button></div></div></div>';
+  if (!DY.d) return top + '<div class="led" style="cursor:default">' + (DY.err ? '<span class="late">' + esc(DY.err) + '</span>' : 'Report ban rahi hai…') + '</div>';
+  if (!dyAreas().length) return top + '<div class="led" style="cursor:default"><b>Abhi koi data nahi hai</b><div class="mute" style="margin-top:4px">Stock Report me Stock aur Sale sheet upload karein.</div></div>';
+  var a = dyAreas(), h = top;
+  if (a.length > 1) h += '<div class="fs">' + [['M', 'Shree Siddhi'], ['J', 'Jhabua'], ['B', 'Dono']].map(function (x) { return '<span class="' + (DY.area === x[0] ? 'on' : '') + '" data-a="dyarea" data-v="' + x[0] + '">' + x[1] + '</span>'; }).join('') + '</div>';
+  h += '<div class="fs"><span class="' + (DY.mode === 'mod' ? 'on' : '') + '" data-a="dymode" data-v="mod">Model wise</span><span class="' + (DY.mode === 'col' ? 'on' : '') + '" data-a="dymode" data-v="col">Colour wise</span></div>';
+  h += '<input class="search" id="dysearch" placeholder="🔎 Model / colour" value="' + esc(DY.q) + '"><div id="dylist"></div>';
+  return h;
+}
+function fillDays() {
+  var box = $('dylist'); if (!box || !DY.d || !dyAreas().length) return;
+  var r = dyData(), m = r.meta || {}, h = '';
+  h += '<div class="fnote">Stock: <b style="cursor:default">' + esc(fdate(m.date)) + '</b> · Sale <b style="cursor:default">' + r.D + ' din</b> ka · Stock = godown + market · ' + esc(dyAreaName()) + '</div>';
+  if (DY.mode === 'col' && !r.colOk) h += '<div class="msgb m-a">⚠ Colour wise sale ke liye <b>Stock aur Sale sheet dobara upload</b> karein (purane upload me sale ka colour save nahi tha). Tab tak colour ka Days "–" dikhega.</div>';
+  var rows = '';
+  r.list.forEach(function (o) {
+    rows += '<tr class="dym"><td>' + esc(o.n) + '</td><td>' + o.g + '</td><td>' + o.m + '</td><td>' + o.t + '</td><td>' + o.s + '</td><td>' + dyPill(o.d) + '</td></tr>';
+    if (DY.mode === 'col') o.cl.forEach(function (c) { rows += '<tr><td class="dyc">' + esc(c.n) + '</td><td>' + c.g + '</td><td>' + c.m + '</td><td>' + c.t + '</td><td>' + (r.colOk ? c.s : '–') + '</td><td>' + dyPill(c.d, r.colOk) + '</td></tr>'; });
+  });
+  h += '<div class="dyw"><table class="dyt"><thead><tr><th>' + (DY.mode === 'col' ? 'Model / Colour' : 'Model') + '</th><th>Godown</th><th>Market</th><th>Kul</th><th>Sale</th><th data-a="dysort" style="cursor:pointer">Days ' + (DY.sort > 0 ? '↑' : '↓') + '</th></tr></thead><tbody>' + (rows || '<tr><td colspan="6" class="mute">Koi model nahi mila.</td></tr>') +
+    '<tr class="dyto"><td>Total</td><td>' + r.tot.g + '</td><td>' + r.tot.m + '</td><td>' + r.tot.t + '</td><td>' + r.tot.s + '</td><td>' + dyPill(r.tot.d) + '</td></tr></tbody></table></div>';
+  h += '<div class="fnote">Days = Kul stock ÷ (Sale ÷ ' + r.D + '). 🔴 10 din se kam · 🟡 10 se 25 · 🟢 25 se zyada.</div>';
+  h += '<div class="btn" style="margin:12px 16px 0"><button class="bt" data-a="dyxl">⬇ Excel nikaalo</button></div><div class="btn" style="margin:8px 16px 20px"><button class="bt p" data-a="dyshare">🟢 WhatsApp card banao</button></div>';
+  box.innerHTML = h;
+}
+function dyAct(a, btn) {
+  if (a === 'dyref') { DY.d = null; render(); return loadDays(); }
+  if (a === 'dyarea') { DY.area = btn.getAttribute('data-v'); return render(); }
+  if (a === 'dymode') { DY.mode = btn.getAttribute('data-v'); return render(); }
+  if (a === 'dysort') { DY.sort = -DY.sort; return fillDays(); }
+  if (a === 'dyxl') return dyExcel();
+  if (a === 'dyshare') return dyShare(btn);
+}
+function dyExcel() {
+  var r = dyData(); if (!r.list.length) return say('Koi data nahi hai.');
+  var col = DY.mode === 'col', aoa = [[col ? 'Model' : 'Model', col ? 'Colour' : '', 'Godown', 'Market', 'Kul stock', 'Sale (' + r.D + ' din)', 'Days']];
+  if (!col) aoa[0].splice(1, 1);
+  r.list.forEach(function (o) {
+    aoa.push(col ? [o.n, '', o.g, o.m, o.t, o.s, o.d == null ? 'Sale nahi' : o.d] : [o.n, o.g, o.m, o.t, o.s, o.d == null ? 'Sale nahi' : o.d]);
+    if (col) o.cl.forEach(function (c) { aoa.push([o.n, c.n, c.g, c.m, c.t, r.colOk ? c.s : '', r.colOk ? (c.d == null ? 'Sale nahi' : c.d) : '']); });
+  });
+  aoa.push(col ? ['Total', '', r.tot.g, r.tot.m, r.tot.t, r.tot.s, r.tot.d == null ? '' : r.tot.d] : ['Total', r.tot.g, r.tot.m, r.tot.t, r.tot.s, r.tot.d == null ? '' : r.tot.d]);
+  say('Excel ban rahi hai…');
+  loadLib(XLSX_URL, function () { return window.XLSX; }, function () {
+    var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), col ? 'Colour wise' : 'Model wise');
+    XLSX.writeFile(wb, 'Model_Days_' + (col ? 'Colour_' : '') + String(r.meta.date || todayS()).replace(/-/g, '_') + '.xlsx'); say('');
+  }, function () { say('Excel tool load nahi hua. Internet check karein.'); });
+}
+function dyCardHtml(r) {
+  var col = DY.mode === 'col', WM = '<div class="fswm">' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<div style="top:' + (i * 16 - 6) + '%">VIVO • SHREE SIDDHI ENTERPRISES • VIVO • SHREE SIDDHI ENTERPRISES</div>'; }).join('') + '</div>';
+  var ttl = col ? 'Colour wise Days Report / कलर वाइज डेज रिपोर्ट' : 'Model wise Days Report / मॉडल वाइज डेज रिपोर्ट';
+  var head = '<div class="fsh"><div class="co">Shree Siddhi Enterprises / श्री सिद्धि इंटरप्राइजेस</div><h2>' + ttl + '</h2><p>' + esc(fdate(r.meta.date)) + ' · Sale ' + r.D + ' din ka · Godown + Market stock · ' + esc(dyAreaName()) + '</p></div>';
+  var rows = '';
+  r.list.forEach(function (o) {
+    rows += '<tr class="dym"><td>' + esc(o.n) + '</td><td>' + o.t + '</td><td>' + dyPill(o.d) + '</td></tr>';
+    if (col && r.colOk) o.cl.forEach(function (c) { rows += '<tr><td class="dyc">' + esc(c.n) + '</td><td>' + c.t + '</td><td>' + dyPill(c.d) + '</td></tr>'; });
+  });
+  return '<div class="fsin k-over">' + head + '<table class="fst"><thead><tr><th>' + (col ? 'Model / Colour' : 'Model') + ' / मॉडल</th><th>Kul stock<br>कुल स्टॉक</th><th>Days<br>दिन</th></tr></thead><tbody>' + rows +
+    '<tr class="tot"><td>Total / कुल</td><td>' + r.tot.t + '</td><td>' + dyPill(r.tot.d) + '</td></tr></tbody></table><div class="fsf">🔴 10 din se kam · 🟡 10–25 · 🟢 25+ &nbsp;·&nbsp; Shree Siddhi Enterprises</div>' + WM + '</div>';
+}
+function dyShare(btn) {
+  var r = dyData(); if (!r.list.length) return say('Koi data nahi hai.');
+  if (DY.mode === 'col' && !r.colOk) return say('Colour wise card ke liye pehle Stock aur Sale sheet dobara upload karein.');
+  var low = r.list.filter(function (o) { return o.d != null && o.d < 10; }).slice(0, 8).map(function (o) { return '• ' + o.n + ': ' + o.d + ' din'; }).join('\n');
+  var text = '*Shree Siddhi Enterprises*\n' + (DY.mode === 'col' ? 'Colour wise' : 'Model wise') + ' Days Report (' + fdate(r.meta.date) + ')\nGodown + market stock, sale ' + r.D + ' din ka\nKul stock: *' + r.tot.t + '* pcs' + (r.tot.d != null ? ' (~' + r.tot.d + ' din)' : '') + (low ? '\n\n🔴 10 din se kam:\n' + low : '');
+  renderShare(dyCardHtml(r), 'Model_Days_' + (DY.mode === 'col' ? 'Colour_' : '') + String(r.meta.date || '').replace(/-/g, '_') + '.png', text, '', btn);
+}
 function stkTop(title, back) {
   var u = data.user, up = u.role === 'admin' || u.role === 'backend';
   return '<div class="top2"><div class="row"><h2><span class="back" data-go="' + back + '">‹</span>' + title + '</h2><div class="row g8">' + (up ? '<button class="ic2" data-go="bstkup" aria-label="Upload">⬆️</button>' : '') + '<button class="ic2" data-a="bsrefresh">↻</button></div></div></div>';
@@ -1784,7 +1910,7 @@ function bstkHtml() {
   return top + note + stkInfo() +
     '<div class="stats2"><div class="st"><b style="color:#4f46e5;font-size:19px">' + base.length + '</b><span>Outlet</span></div><div class="st"><b style="color:#c2570c;font-size:19px">' + o30 + '</b><span>30 din se upar ka stock</span></div></div>' +
     '<input class="search" id="ksearch" placeholder="🔎 Outlet / mobile / model" value="' + esc(K.q) + '">' +
-    '<div class="fs"><span class="' + (K.tab === 'out' ? 'on' : '') + '" data-ktab="out">Outlet wise</span><span class="' + (K.tab === 'mod' ? 'on' : '') + '" data-ktab="mod">Model wise</span>' + (K.d.tlp && K.d.tlp.length ? '<span class="' + (K.tab === 'tlp' ? 'on' : '') + '" data-ktab="tlp">TL Placement</span>' : '') + '<span class="' + (K.o30 ? 'on' : '') + '" data-ko30="1">30 din se upar</span></div>' +
+    '<div class="fs"><span class="' + (K.tab === 'out' ? 'on' : '') + '" data-ktab="out">Outlet wise</span><span class="' + (K.tab === 'mod' ? 'on' : '') + '" data-ktab="mod">Model wise</span>' + (K.d.tlp && K.d.tlp.length ? '<span class="' + (K.tab === 'tlp' ? 'on' : '') + '" data-ktab="tlp">TL Placement</span>' : '') + '<span class="' + (K.o30 ? 'on' : '') + '" data-ko30="1">30 din se upar</span>' + (data.user.role === 'admin' || data.user.role === 'backend' || data.user.area === 'J' ? '<span data-go="bdays">📊 Model Days</span>' : '') + '</div>' +
     stkFilters() + '<div id="klist"></div><div style="height:20px"></div>';
 }
 function stkRows() {
@@ -2052,12 +2178,12 @@ function kparse(file, kind) {
           var stt = nm(r[c['business status']]), a = String(r[c['account name']] == null ? '' : r[c['account name']]).trim(), mdl = kmodel(r[c['product model (spu)']]);
           if (!a || !mdl) return;
           if (stt === 'in stock') { ni++; if (kind === 'stock') { var col = String(r[c.colors] == null ? '' : r[c.colors]).trim(), k = a + '\u0001' + mdl + '\u0001' + col; agg[k] = (agg[k] || 0) + 1; accts[a] = 1; } }
-          else if (stt === 'sold') { ns++; if (kind === 'sale') { var d = kdate(r[c['latest operation time']]); if (!d || d < cut) return; var k2 = a + '\u0001' + mdl + '\u0001' + d; agg[k2] = (agg[k2] || 0) + 1; if (d < minD) minD = d; if (d > maxD) maxD = d; } }
+          else if (stt === 'sold') { ns++; if (kind === 'sale') { var d = kdate(r[c['latest operation time']]); if (!d || d < cut) return; var col2 = String(r[c.colors] == null ? '' : r[c.colors]).trim(), k2 = a + '\u0001' + mdl + '\u0001' + d + '\u0001' + col2; agg[k2] = (agg[k2] || 0) + 1; if (d < minD) minD = d; if (d > maxD) maxD = d; } }
         });
         if (kind === 'stock' && !ni) throw new Error('Is file me "In stock" IMEI nahi mile. Ye Stock sheet nahi lagti.');
         if (kind === 'stock' && ns > ni) throw new Error('Is file me zyada "Sold" IMEI hain, ye Sale sheet lagti hai. Isse Sale wale box me daalein.');
         if (kind === 'sale' && !ns) throw new Error('Is file me "Sold" IMEI nahi mile. Ye Sale sheet nahi lagti.');
-        var out2 = Object.keys(agg).map(function (k) { var p = k.split('\u0001'); return kind === 'stock' ? [p[0], p[1], agg[k], p[2]] : [p[0], p[1], p[2], agg[k]]; });
+        var out2 = Object.keys(agg).map(function (k) { var p = k.split('\u0001'); return kind === 'stock' ? [p[0], p[1], agg[k], p[2]] : [p[0], p[1], p[2], agg[k], p[3] || '']; });
         if (kind === 'stock') K.fs = {name: file.name, rows: out2, info: ni + ' IMEI · ' + Object.keys(accts).length + ' outlet'};
         else K.ss = {name: file.name, rows: out2, info: ns + ' IMEI (Sold) padhe' + (maxD ? ' · ' + fdate(minD) + ' se ' + fdate(maxD) : '')};
       } catch (er) { K.err2 = er.message; if (kind === 'stock') K.fs = null; else K.ss = null; }
@@ -2241,7 +2367,7 @@ function bfuHtml() {
 
 
 function isDesk() { try { return window.matchMedia('(min-width: 900px)').matches; } catch (e) { return false; } }
-var navKey = {almod: 'alhome', adh: 'adh', task: 'task', alhome: 'alhome', alprio: 'alhome', alsheet: 'alhome', alrev: 'alhome', alres: 'alhome', alcards: 'alhome', work: 'work', bfu: 'bfu', home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'hisaab', brep: 'brep', bupload: 'brep', baccess: 'brep', bstk: 'bstk', bstkup: 'bstk', bmod: 'bmod', bzero: 'bzero', profile: 'profile', report: 'profile', activity: 'profile'};
+var navKey = {almod: 'alhome', adh: 'adh', task: 'task', alhome: 'alhome', alprio: 'alhome', alsheet: 'alhome', alrev: 'alhome', alres: 'alhome', alcards: 'alhome', work: 'work', bfu: 'bfu', home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'hisaab', brep: 'brep', bupload: 'brep', baccess: 'brep', bstk: 'bstk', bstkup: 'bstk', bmod: 'bmod', bzero: 'bzero', bdays: 'bzero', profile: 'profile', report: 'profile', activity: 'profile'};
 function deskNav() {
   var u = data.user, rep = u.rep, c = rep ? fuCount() : {od: 0, td: 0}, tot = c.od + c.td;
   var items = rep ? [['work', '🏠', 'Work Place'], ['bfu', '🔔', 'Follow-up', tot], ['home', '📦', 'SRN'], ['srn', '📋', 'Sab SRN'], ['brep:sod', '💰', 'Stock vs OD'], ['brep:o18', '⏳', 'Above 18 Days'], ['bstk', '📱', 'Stock Report'], ['bzero', '🚫', '0 Days Stock Report'], ['bmod', '🔍', 'Model Search']].concat(u.role === 'admin' ? [['alhome', '🎯', 'Allocation'], ['adh', '🧩', 'Adhure Outlet', ADH.d ? ADH.d.items.length : 0]] : []).concat([['task', '📝', 'Task', tkMine().length], ['hisaab', '📒', 'Outlet Hisaab'], ['profile', '👤', 'Profile']])
