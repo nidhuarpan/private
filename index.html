@@ -2631,7 +2631,7 @@ function alStart() {
     if (d.nmiss) say(d.nmiss + ' outlet ka Report/Stock data nahi mila (naam match nahi hua), unme stock/OD khali dikhega.');
   });
 }
-function alStockDays(st, sl) { return st <= 0 ? 0 : sl > 0 ? Math.floor(st * 30 / sl) : null; }
+function alStockDays(st, sl) { return st <= 0 ? 0 : sl > 0 ? Math.floor(st * ((AL.d && AL.d.days) || 30) / sl) : null; }
 function alCell(oi, mi) {
   var o = AL.d.outlets[oi], m = AL.d.models[mi], ms = o.ms[m.mk] || [0, 0], st = ms[0], sl = ms[1];
   return {st: st, sl: sl, sd: alStockDays(st, sl), a: AL.al[oi + '|' + mi] || 0};
@@ -2654,7 +2654,7 @@ function alTot(mi) { var t = 0; AL.d.outlets.forEach(function (o, oi) { t += AL.
 var AL_COLS = [['p', 'Pri', 'alc-p'], ['n', 'Retailer', 'alc-n'], ['sl', 'Sale/mah', 'alc-s'], ['st', 'Stock', 'alc-s'], ['sd', 'Stock days', 'alc-s'], ['a', 'Allocate', 'alc-a']];
 function alSheetHtml() {
   if (!AL.ms || !AL.ms[AL.tab]) AL.tab = Number(Object.keys(AL.ms || {0: 1})[0]) || 0;
-  var d = AL.d, h = '<div class="alfz" id="alfz"><div class="top2" style="position:static;padding:10px 16px"><div class="row"><h2 style="font-size:17px"><span class="back" data-go="back">\u2039</span>Allocation <small style="font-weight:400;font-size:11px;color:var(--mute)">\u00b7 ' + esc(fdate(d.date)) + ' ka data \u00b7 Sale 30 din ki</small></h2><div class=\"row g8\"><button class=\"bt\" style=\"padding:6px 9px;font-size:12px\" data-a=\"al_models\">Models</button><button class=\"bt\" style=\"padding:6px 9px;font-size:12px\" data-a=\"al_xout\">\u2b07 Excel</button><label class=\"bt\" style=\"padding:6px 9px;font-size:12px;cursor:pointer\"><input type=\"file\" id=\"alxin\" accept=\".xlsx,.xls\" hidden>\u2b06 Excel</label></div></div></div>';
+  var d = AL.d, h = '<div class="alfz" id="alfz"><div class="top2" style="position:static;padding:10px 16px"><div class="row"><h2 style="font-size:17px"><span class="back" data-go="back">\u2039</span>Allocation <small style="font-weight:400;font-size:11px;color:var(--mute)">\u00b7 ' + esc(fdate(d.date)) + ' ka data \u00b7 Sale ' + ((d.days) || 30) + ' din ki</small></h2><div class=\"row g8\"><button class=\"bt\" style=\"padding:6px 9px;font-size:12px\" data-a=\"al_models\">Models</button><button class=\"bt\" style=\"padding:6px 9px;font-size:12px\" data-a=\"al_xout\">\u2b07 Excel</button><label class=\"bt\" style=\"padding:6px 9px;font-size:12px;cursor:pointer\"><input type=\"file\" id=\"alxin\" accept=\".xlsx,.xls\" hidden>\u2b06 Excel</label></div></div></div>';
   h += '<div class="altabs">' + d.models.map(function (m, i) { if (!AL.ms[i]) return ''; var t = alTot(i); return '<div class="alt' + (i === AL.tab ? ' on' : '') + '" data-a="al_tab" data-i="' + i + '">' + esc(m.n) + ' <span>' + (m.av - t) + '/' + m.av + '</span></div>'; }).join('') + '</div>';
   h += '<div class="alone" id="alcnt"></div></div>';
   h += '<div style="padding:8px 12px 0;display:flex;gap:8px"><input class="in" id="alqs" placeholder="Retailer search" style="margin:0" value="' + esc(AL.q) + '"></div><div id="altags"></div>';
@@ -2885,7 +2885,7 @@ function alXout() {
     var wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Order Form', {views: [{state: 'frozen', xSplit: 3, ySplit: 5}]});
     var RED = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FFFFC7CE'}}, YEL = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FFFFF9C4'}}, GRY = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FFE5E7EB'}};
     var first = 6, last = 5 + d.outlets.length;
-    ws.getCell('A1').value = 'Sale ke din'; ws.getCell('A1').font = {bold: true}; ws.getCell('B1').value = 30;
+    ws.getCell('A1').value = 'Sale ke din'; ws.getCell('A1').font = {bold: true}; ws.getCell('B1').value = d.days || 30;
     var hdr = ['Party', 'Priority', 'TL'];
     ms.forEach(function (mi) { var n = d.models[mi].n; hdr.push(n, 'Days of Stock', 'Sale', n + ' Order'); });
     ws.getRow(2).values = hdr; ws.getRow(2).font = {bold: true}; ws.getRow(2).eachCell(function (c) { c.fill = GRY; c.alignment = {wrapText: true, vertical: 'middle', horizontal: 'center'}; });
