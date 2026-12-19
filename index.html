@@ -71,6 +71,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .search{display:block;width:calc(100% - 32px);margin:12px 16px 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:14px}
 .drb{margin:10px 16px 0}.drr{display:flex;gap:8px;align-items:flex-end}.drr label{flex:1;font-size:11px;color:var(--mute)}.drr input{display:block;width:100%;box-sizing:border-box;margin-top:2px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 8px;font-size:14px}.drr b{padding:10px 8px;color:var(--acc);cursor:pointer}.drc{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.drc span{font-size:12px;padding:5px 11px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer}
 .dybar{display:flex;gap:8px;margin:10px 16px 0;flex-wrap:wrap}.dybar span{font-size:12px;padding:6px 12px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer}.dyck{display:inline-block;width:18px;height:18px;border:2px solid #4f46e5;border-radius:5px;vertical-align:middle;margin-right:8px;text-align:center;line-height:15px;font-size:13px;color:#fff;cursor:pointer}.dyck.on{background:#4f46e5}.dyt tr.dyoff td{color:#9aa0b5;background:#fafafa}.dystk{position:sticky;bottom:64px;background:#fff;border-top:1px solid var(--line);margin:12px 0 0;padding:10px 16px;z-index:5}.dystk .btn{padding:0}
+.scsw{display:flex;border:1px solid #c9cde0;border-radius:14px;overflow:hidden;font-size:13px;font-weight:700}.scsw span{padding:7px 14px;color:#6b7088;cursor:pointer}.scsw .y{background:#16a34a;color:#fff}.scsw .n{background:#dc2626;color:#fff}
 .dyw{margin:10px 16px 0;overflow-x:auto}.dyt{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;font-size:13px}.dyt th{font-size:11px;color:var(--mute);text-align:right;padding:8px 6px}.dyt th:first-child,.dyt td:first-child{text-align:left}.dyt td{padding:8px 6px;border-top:1px solid var(--line);text-align:right}.dyt tr.dym td{background:#f3f4fb;font-weight:700}.dyt tr.dyto td{font-weight:800;border-top:2px solid var(--line)}.dyc{padding-left:16px!important;font-weight:500;color:#444}.dyp{display:inline-block;border-radius:10px;padding:1px 8px;font-weight:700;font-size:12.5px}.dyp.r{background:#fde2e2;color:#b42318}.dyp.a{background:#fff1d6;color:#a45a00}.dyp.g{background:#dcf5e3;color:#13693a}.dyp.n{background:#e6e8ef;color:#555}.fst tr.dym td{background:#eef2fb;font-weight:800}.fst td.dyc{padding-left:22px;font-weight:600}
 .fnote{margin:8px 18px 0;font-size:12px;color:var(--mute)}.fnote b{color:var(--acc);cursor:pointer}
 /* cards */
@@ -301,7 +302,7 @@ function showLock(kind, title, text) {
 }
 function isBack() { return data && (data.user.role === 'backend' || data.user.role === 'admin'); }
 function out() {
-  DR = {f: '', t: ''}; aq = ''; DY.d = null; DY.off = null; DY.loading = false; DY.q = '';
+  DR = {f: '', t: ''}; aq = ''; SC.mine = null; SC.html = ''; SC.idx = null; SC.cur = null; SC.msg = ''; DY.d = null; DY.off = null; DY.loading = false; DY.q = '';
   try { localStorage.removeItem('srn_tok'); } catch (e) {}
   lastV = null; N.list = null; N.loading = false; TK.d = null; TK.loading = false; TK.to = {}; TK.err = ''; ADH.d = null; ADH.loading = false; R.d = null; K.d = null; AL.d = null; AL.today = null; AL.pr = null; token = ''; data = null; sel = {}; view = 'home'; $('toast').hidden = true; $('msg').hidden = true; $('app').hidden = true; $('loginv').hidden = false; $('overlay').hidden = true;
   $('pin').value = ''; pinDraw(); $('lbtn').disabled = false;
@@ -535,7 +536,7 @@ function homeHtml() {
   bkeys().forEach(function (k) { bitems(k).forEach(function (i) { if (isLate(i, k) && k !== 'market') late++; }); });
   var h = '<div class="hd"><div class="row"><small>' + (u.rep ? '<span data-go="work" style="cursor:pointer;font-weight:700;font-size:13px">‹ Work Place</span>' : 'SHREE SIDDHI ENTERPRISES') + '</small><div class="row g8"><button class="ic2" data-a="refresh">↻</button><div class="av2" data-go="profile">' + esc(u.name.charAt(0).toUpperCase()) + '</div></div></div><h1>Namaste, ' + esc(u.name) + ' 👋</h1><small>' + new Date().toLocaleDateString('en-IN', {weekday: 'long', day: 'numeric', month: 'long'}) + '</small></div>';
   var jt = u.area === 'J' && !u.rep ? '<div class="hero2" data-go="alcards" style="margin-bottom:12px"><div class="hn" style="font-size:34px">\ud83c\udfaf</div><div style="flex:1"><b style="font-size:18px">Aaj ka Allocation</b><div class="sub">Retailers ko card bhejein</div></div></div>' : '';
-  h += '<div class="wrap">' + jt + tkCard() + '<div class="hero2" data-go="open"><div class="hn">' + p.length + '</div><div style="flex:1"><b style="font-size:18px">Open SRN</b><div class="sub">' + (late ? '<span class="late">⏰ ' + late + ' kaam atke hue hain</span>' : 'Dabakar apna kaam dekhein') + '</div></div><div class="arr">›</div></div>';
+  h += '<div class="wrap">' + jt + tkCard() + (u.rep ? '' : schTile()) + '<div class="hero2" data-go="open"><div class="hn">' + p.length + '</div><div style="flex:1"><b style="font-size:18px">Open SRN</b><div class="sub">' + (late ? '<span class="late">⏰ ' + late + ' kaam atke hue hain</span>' : 'Dabakar apna kaam dekhein') + '</div></div><div class="arr">›</div></div>';
   var small = back ? [['Approval baaki', bitems('approval').length, '#b45309', 'bk', 'approval'], ['Close baaki', bitems('cacc').length + bitems('ccash').length + bitems('cex').length, '#4f46e5', 'go', 'open'], ['Aaj close', ct, '#16a34a', 'srn', 'closed'], ['Reject', rej.length, '#dc2626', 'srn', 'rejected']]
     : [['Aaj close', ct, '#16a34a', 'srn', 'closed'], ['Reject', rej.length, '#dc2626', 'srn', 'rejected']];
   h += '<div class="stats" style="margin-top:12px">' + small.map(function (s2) {
@@ -1017,12 +1018,13 @@ function render() {
   if (TK.d === null && !TK.loading) tkLoad();
   if (data.user.role === 'admin' && ADH.d === null && !ADH.loading && view === 'work') adhLoad();
   if (data.user.role !== 'admin' && view === 'adh') view = 'work';
+  if (data.user.role !== 'admin' && view === 'sch') view = 'schv';
   if (data.user.rep && N.list === null && !N.loading) loadNotes(true);
   if (data.user.role !== 'admin' && view === 'baccess') view = 'brep';
   if (AL_VIEWS.indexOf(view) > -1) { var okA = data.user.role === 'admin' || (view === 'alcards' && data.user.area === 'J'); if (!okA || ((view === 'alsheet' || view === 'alrev' || view === 'almod') && !AL.d) || (view === 'alres' && !AL.today) || (view === 'alprio' && !AL.pe)) view = (data.user.role === 'admin' && view !== 'alhome' && view !== 'alcards') ? 'alhome' : 'work'; }
   if (data.user.role !== 'admin' && data.user.role !== 'backend' && view === 'bupload') view = 'brep';
   if (data.user.role !== 'admin' && data.user.role !== 'backend' && view === 'bstkup') view = 'bstk';
-  var h = {bdays: bdaysHtml, almod: alModHtml, adh: adhHtml, task: taskHtml, alhome: alHomeHtml, alprio: alPrioHtml, alsheet: alSheetHtml, alrev: alRevHtml, alres: alResHtml, alcards: alcHtml, work: workHtml, bfu: bfuHtml, brep: brepHtml, bstk: bstkHtml, bmod: bmodHtml, bzero: bzeroHtml, bstkup: bstkupHtml, bupload: buploadHtml, baccess: baccessHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
+  var h = {schv: schvHtml, sch: schAdmHtml, bdays: bdaysHtml, almod: alModHtml, adh: adhHtml, task: taskHtml, alhome: alHomeHtml, alprio: alPrioHtml, alsheet: alSheetHtml, alrev: alRevHtml, alres: alResHtml, alcards: alcHtml, work: workHtml, bfu: bfuHtml, brep: brepHtml, bstk: bstkHtml, bmod: bmodHtml, bzero: bzeroHtml, bstkup: bstkupHtml, bupload: buploadHtml, baccess: baccessHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
   $('screen').innerHTML = h;
   if (view === 'srn') fillList();
   if (view === 'bucket') fillBucket();
@@ -1032,6 +1034,7 @@ function render() {
   if (view === 'bmod') fillMod();
   if (view === 'bzero') fillZero();
   if (view === 'bdays') fillDays();
+  if (view === 'schv') schPaint();
   if (view === 'alsheet') alFill();
   if (view === 'alrev') alRevCnt();
   if (view === 'alcards') alcPaint();
@@ -1079,6 +1082,10 @@ function go(v, el) {
   if (v === 'alcards' && (data.user.role === 'admin' || data.user.area === 'J')) { view = 'alcards'; AL.sh = undefined; render(); alcLoad(); return window.scrollTo(0, 0); }
   if (v === 'back' && view === 'task') v = data.user.rep ? 'work' : 'home';
   if (v === 'back' && view === 'adh') v = 'work';
+  if (v === 'back' && view === 'schv') v = data.user.rep ? 'work' : 'home';
+  if (v === 'back' && view === 'sch') v = 'schv';
+  if (v === 'schv') { view = 'schv'; SC.cur = null; SC.html = ''; SC.err = ''; SC.mine = null; render(); schLoadMine(); return window.scrollTo(0, 0); }
+  if (v === 'sch' && data.user.role === 'admin') { view = 'sch'; SC.msg = ''; render(); schLoadIdx(); return window.scrollTo(0, 0); }
   if (v === 'adh' && data.user.role === 'admin') { view = 'adh'; ADH.q = ''; ADH.d = null; render(); adhLoad(); return window.scrollTo(0, 0); }
   if (v === 'task') { view = 'task'; TK.err = ''; render(); tkLoad(); return window.scrollTo(0, 0); }
   if (v === 'alhome' && data.user.role === 'admin') { view = 'alhome'; AL.pr = null; render(); alOpen(); return window.scrollTo(0, 0); }
@@ -1284,6 +1291,7 @@ function doAct(btn) {
   var a = btn.getAttribute('data-a');
   if (a === 'ar_area') return arSwitch(btn.getAttribute('data-v'));
   if (a.indexOf('alc_') === 0) return alcAct(a, btn);
+  if (a.indexOf('sc_') === 0) return scAct(a, btn);
   if (a.indexOf('adh_') === 0) { if (data.user.role !== 'admin') return; return adhAct(a, btn); }
   if (a.indexOf('tk_') === 0) return tkAct(a, btn);
   if (a.indexOf('al_') === 0) { if (data.user.role !== 'admin') return; return alAct(a, btn); }
@@ -1476,7 +1484,7 @@ function workHtml() {
   bkeys().forEach(function (k) { bitems(k).forEach(function (i) { if (isLate(i, k) && k !== 'market') late++; }); });
   var h = '<div class="hd"><div class="row"><small>SHREE SIDDHI ENTERPRISES</small><div class="row g8"><button class="ic2" data-a="refresh">↻</button><div class="av2" data-go="profile">' + esc(u.name.charAt(0).toUpperCase()) + '</div></div></div><h1>Namaste, ' + esc(u.name) + ' 👋</h1><small>' + (u.area === 'J' ? 'Jhabua ke Work Place me aapka swagat hai' : 'Shree Siddhi Enterprises ke Work Place me aapka swagat hai') + '</small></div>';
   var tile = function (attr, ic, title, sub, badge) { return '<div class="hero2" ' + attr + ' style="margin-bottom:12px"><div class="hn" style="font-size:34px">' + ic + '</div><div style="flex:1"><b style="font-size:19px">' + title + '</b><div class="sub">' + sub + '</div></div>' + (badge ? '<span class="late" style="font-weight:800;font-size:16px;margin-right:6px">' + badge + '</span>' : '') + '<div class="arr">›</div></div>'; };
-  h += '<div class="wrap">' + arBar() + tkCard() + (u.area === 'J' ? tile('data-go="alcards"', '\ud83c\udfaf', 'Aaj ka Allocation', 'Retailers ko card bhejein (Jhabua)') : '') + fuTile() +
+  h += '<div class="wrap">' + arBar() + tkCard() + schTile() + (u.area === 'J' ? tile('data-go="alcards"', '\ud83c\udfaf', 'Aaj ka Allocation', 'Retailers ko card bhejein (Jhabua)') : '') + fuTile() +
     tile('data-go="home"', '📦', 'SRN', late ? '<span class="late">⏰ ' + late + ' kaam atke hue hain</span>' : p.length ? 'Khule SRN dekhein' : 'Handset transfer aur adjustment', p.length) +
     '<div class="dh" style="margin:6px 2px 8px">REPORT</div>' +
     tile('data-go="brep" data-rgo="sod"', '💰', 'Stock vs OD Report', 'Outlet wise') +
@@ -1484,7 +1492,7 @@ function workHtml() {
     tile('data-go="bstk"', '📱', 'Stock Report', 'Model wise kitne din ka stock') +
     tile('data-go="bzero"', '🚫', '0 Days Stock Report', 'Kahan kaun sa model khatam') +
     (u.role === 'admin' || u.role === 'backend' || u.area === 'J' ? tile('data-go="bdays"', '📊', 'Model Days Report', 'Godown + market stock kitne din ka') : '') +
-    tile('data-go="bmod"', '🔍', 'Model Search', 'Kaun sa model kahan rakha hai') + (u.role === 'admin' ? '<div class="dh" style="margin:6px 2px 8px">ALLOCATION</div>' + alTile() + '<div class="dh" style="margin:6px 2px 8px">ADMIN</div>' + tile('data-go="adh"', '🧩', 'Adhure Outlet', 'TL / FOS / naam adhura wale outlet', ADH.d && ADH.d.items.length ? ADH.d.items.length : '') + tile('data-go="task"', '📝', 'Task', 'Kisi ko kaam dein', tkOpenAll() || '') : tile('data-go="task"', '📝', 'Mere Task', 'Aaj ke kaam', tkMine().length || '')) + '</div>';
+    tile('data-go="bmod"', '🔍', 'Model Search', 'Kaun sa model kahan rakha hai') + (u.role === 'admin' ? '<div class="dh" style="margin:6px 2px 8px">ALLOCATION</div>' + alTile() + '<div class="dh" style="margin:6px 2px 8px">ADMIN</div>' + tile('data-go="adh"', '🧩', 'Adhure Outlet', 'TL / FOS / naam adhura wale outlet', ADH.d && ADH.d.items.length ? ADH.d.items.length : '') + tile('data-go="sch"', '📂', 'Scheme files', 'Daily Sale file lagayein, kise dikhani hai tay karein') + tile('data-go="task"', '📝', 'Task', 'Kisi ko kaam dein', tkOpenAll() || '') : tile('data-go="task"', '📝', 'Mere Task', 'Aaj ke kaam', tkMine().length || '')) + '</div>';
   return h;
 }
 
@@ -1913,6 +1921,155 @@ function dyShare(btn) {
   var low = r.list.filter(function (o) { return o.d != null && o.d < 10; }).slice(0, 8).map(function (o) { return '• ' + o.n + ': ' + o.d + ' din'; }).join('\n');
   var text = '*Shree Siddhi Enterprises*\n' + (DY.mode === 'col' ? 'Colour wise' : 'Model wise') + ' Days Report (' + fdate(r.meta.date) + ')\nGodown + market stock, sale ' + r.D + ' din ka\nKul stock: *' + r.tot.t + '* pcs' + (r.tot.d != null ? ' (~' + r.tot.d + ' din)' : '') + (low ? '\n\n🔴 10 din se kam:\n' + low : '');
   renderShare(dyCardHtml(r), 'Model_Days_' + (DY.mode === 'col' ? 'Colour_' : '') + String(r.meta.date || '').replace(/-/g, '_') + '.png', text, '', btn);
+}
+/* ================= Scheme / Daily Sale file (TL / FOS wise) ================= */
+var SC = {mine: null, loading: false, cur: null, html: '', err: '', idx: null, f: 'all', msg: '', busy: false, tpl: ''};
+function schTile() {
+  return '<div class="hero2" data-go="schv" style="margin-bottom:12px"><div class="hn" style="font-size:34px">\ud83d\udcca</div><div style="flex:1"><b style="font-size:19px">Daily Sale / Scheme</b><div class="sub">Aapki scheme ki file</div></div><div class="arr">\u203a</div></div>';
+}
+function schLoadMine() {
+  if (SC.loading) return; SC.loading = true;
+  google.script.run
+    .withSuccessHandler(function (r) { SC.loading = false; SC.mine = r.list || []; if (SC.mine.length === 1) return schFetch(SC.mine[0].k); if (view === 'schv') render(); })
+    .withFailureHandler(function (er) { SC.loading = false; if (/LOGIN$/.test(er.message)) { out(); return say('Dobara login karein.'); } SC.mine = []; SC.err = er.message.replace(/^Error: /, ''); if (view === 'schv') render(); }).getSchemeMine(token);
+}
+function schFetch(k) {
+  SC.cur = k; SC.html = ''; SC.err = ''; if (view === 'schv') render();
+  google.script.run
+    .withSuccessHandler(function (r) {
+      SC.html = r.tpl.replace('/*@@D@@*/', function () { return r.json; }); SC.lbl = r.l; if (view === 'schv') render();
+    })
+    .withFailureHandler(function (er) { if (/LOGIN$/.test(er.message)) { out(); return say('Dobara login karein.'); } SC.err = er.message.replace(/^Error: /, ''); SC.cur = null; if (view === 'schv') render(); }).getSchemeFile(token, k);
+}
+function schvHtml() {
+  var h = backbar('Daily Sale / Scheme', data.user.role === 'admin' ? '<button class="ic2" data-go="sch" title="Files">\u2699\ufe0f</button>' : '');
+  if (SC.err) return h + '<div class="led" style="cursor:default"><span class="late">' + esc(SC.err) + '</span></div>';
+  if (SC.mine === null) return h + '<div class="led" style="cursor:default">Ban rahi hai\u2026</div>';
+  if (!SC.mine.length) return h + '<div class="led" style="cursor:default;text-align:center;padding:36px 12px"><div style="font-size:34px">\ud83d\udced</div><b>Abhi aapke liye koi data nahi hai.</b></div>';
+  if (!SC.cur) return h + '<div class="sec">Kaun si file kholni hai</div>' + SC.mine.map(function (m) { return '<div class="led" data-a="sc_open" data-k="' + esc(m.k) + '"><b>' + esc(m.l) + '</b></div>'; }).join('');
+  if (!SC.html) return h + '<div class="led" style="cursor:default">File khul rahi hai\u2026</div>';
+  return h + '<div class="fnote" style="display:flex;gap:10px;align-items:center;justify-content:space-between"><span>' + esc(SC.lbl || '') + '</span><b data-a="sc_nt">Naye tab me kholein \u2197</b></div><iframe id="scf" title="Scheme" sandbox="allow-scripts allow-popups allow-downloads allow-modals" allow="clipboard-write; web-share" style="display:block;width:100%;height:calc(100vh - 150px);border:0;margin-top:6px;background:#fff"></iframe>';
+}
+function schPaint() { var f = $('scf'); if (f && SC.html) f.srcdoc = SC.html; }
+function schLoadIdx() {
+  google.script.run.withSuccessHandler(function (r) { SC.idx = r.items; if (view === 'sch') render(); })
+    .withFailureHandler(function (er) { if (/LOGIN$/.test(er.message)) { out(); return say('Dobara login karein.'); } SC.idx = []; SC.msg = er.message.replace(/^Error: /, ''); if (view === 'sch') render(); }).getSchemeList(token);
+}
+function schAdmHtml() {
+  var h = backbar('Scheme files', '<button class="ic2" data-a="sc_ref">\u21bb</button>');
+  h += '<div class="led" style="cursor:default"><b>ALL TL file lagayein</b><div class="mute" style="margin:4px 0 8px">File lagate hi har TL aur FOS ki alag file ban jati hai. Purani file badal jati hai, aapke Haan/Naa bane rahte hain.</div>' +
+    '<input type="file" id="scfile" accept=".html,.htm,text/html" class="in">' +
+    '<label class="fl">File ka password (agar hai, nahi hai to khali chhodein)</label><input class="in" id="scpw" type="password" autocomplete="off" placeholder="Password">' +
+    '<div class="mute" style="font-size:12px;margin-top:4px">Ye password sirf is phone/computer par file kholne ke kaam aata hai. Server ko nahi jata aur save nahi hota.</div>' +
+    '<button class="big" data-a="sc_up"' + (SC.busy ? ' disabled' : '') + '>' + (SC.busy ? 'Ho raha hai\u2026' : 'File lagayein aur sabki file banayein') + '</button></div>';
+  if (SC.msg) h += '<div class="msgb m-a" style="white-space:pre-line">' + esc(SC.msg) + '</div>';
+  if (SC.idx === null) return h + '<div class="fnote">Ban rahi hai\u2026</div>';
+  var it = SC.idx.filter(function (x) { return x.kind !== 'all'; }), allf = SC.idx.filter(function (x) { return x.kind === 'all'; })[0];
+  var nl = it.filter(function (x) { return !x.s; }).length;
+  h += '<div class="fs">' + [['all', 'Sab'], ['tl', 'TL'], ['fos', 'FOS'], ['no', 'Sirf Naa wale']].map(function (c) { return '<span class="' + (SC.f === c[0] ? 'on' : '') + '" data-a="sc_f" data-v="' + c[0] + '">' + c[1] + '</span>'; }).join('') + '</div>';
+  if (!it.length) return h + '<div class="fnote">Abhi koi file nahi lagi.</div>';
+  var l = it.filter(function (x) { return SC.f === 'all' || (SC.f === 'no' ? !x.s : x.kind === SC.f); });
+  h += '<div class="fnote">' + it.length + ' file \u00b7 Naa: ' + nl + (allf ? ' \u00b7 ALL TL sirf Admin/Backend ko' : '') + (it[0] ? ' \u00b7 ' + esc(it[0].at) : '') + '</div>' +
+    '<div class="dybar"><span data-a="sc_bulk" data-v="yes">\u2611 Sab ko Haan</span><span data-a="sc_bulk" data-v="fosno">Sab FOS ko Naa</span><span data-a="sc_bulk" data-v="no">Sab ko Naa</span></div>';
+  h += l.map(function (x) {
+    return '<div class="led" style="cursor:default"><div class="row"><div style="flex:1"><b>' + (x.kind === 'tl' ? 'TL \u00b7 ' : 'FOS \u00b7 ') + esc(x.n) + '</b><div class="sub">' + x.o + ' outlet</div></div>' +
+      '<div class="scsw"><span class="' + (x.s ? 'y' : '') + '" data-a="sc_set" data-k="' + esc(x.k) + '" data-v="1">Haan</span><span class="' + (x.s ? '' : 'n') + '" data-a="sc_set" data-k="' + esc(x.k) + '" data-v="0">Naa</span></div></div></div>';
+  }).join('');
+  return h;
+}
+function scAct(a, btn) {
+  if (a === 'sc_open') return schFetch(btn.getAttribute('data-k'));
+  if (a === 'sc_nt') { if (!SC.html) return; var u = URL.createObjectURL(new Blob([SC.html], {type: 'text/html'})); window.open(u, '_blank'); return; }
+  if (data.user.role !== 'admin') return;
+  if (a === 'sc_ref') { SC.idx = null; render(); return schLoadIdx(); }
+  if (a === 'sc_f') { SC.f = btn.getAttribute('data-v'); return render(); }
+  if (a === 'sc_set') { return call('setSchemeShow', [token, {keys: [btn.getAttribute('data-k')], show: btn.getAttribute('data-v') === '1'}], function (r) { SC.idx = r.items; render(); }); }
+  if (a === 'sc_bulk') {
+    var v = btn.getAttribute('data-v'), p = v === 'yes' ? {kind: '*', show: true} : v === 'no' ? {kind: '*', show: false} : {kind: 'fos', show: false};
+    if (v !== 'yes' && !confirm(v === 'no' ? 'Sab TL aur FOS ko Naa kar dein?' : 'Sab FOS ko Naa kar dein?')) return;
+    return call('setSchemeShow', [token, p], function (r) { SC.idx = r.items; render(); });
+  }
+  if (a === 'sc_up') return schUpload();
+}
+/* --- file kholna (browser me hi), TL / FOS me baantna --- */
+function scU8(s) { return new TextEncoder().encode(s); }
+function scCat(a, b) { var r = new Uint8Array(a.length + b.length); r.set(a); r.set(b, a.length); return r; }
+async function scSha(b) { return new Uint8Array(await crypto.subtle.digest('SHA-256', b)); }
+async function scKey(code, salt) { var sb = scU8(salt), k = await scSha(scCat(sb, scU8(code))); for (var i = 0; i < 20000; i++) k = await scSha(scCat(k, sb)); return k; }
+function scHex(a) { var s = ''; for (var i = 0; i < a.length; i++) s += (a[i] < 16 ? '0' : '') + a[i].toString(16); return s; }
+async function scXor(k, d) {
+  var out = new Uint8Array(d.length);
+  for (var o = 0, c = 0; o < d.length; o += 32, c++) {
+    var ks = await scSha(scCat(k, new Uint8Array([(c >>> 24) & 255, (c >>> 16) & 255, (c >>> 8) & 255, c & 255])));
+    for (var j = 0; j < 32 && o + j < d.length; j++) out[o + j] = d[o + j] ^ ks[j];
+  }
+  return out;
+}
+function scBrace(t, from) {
+  var d = 0, ins = false, i = from;
+  for (; i < t.length; i++) {
+    var ch = t[i];
+    if (ins) { if (ch === '\\') i++; else if (ch === '"') ins = false; continue; }
+    if (ch === '"') ins = true; else if (ch === '{') d++; else if (ch === '}') { d--; if (!d) return i + 1; }
+  }
+  return -1;
+}
+async function scOpen(text, pw) {
+  var m = text.match(/var CH="([0-9a-f]+)",DD="([^"]+)",SALT="([0-9a-f]+)"/), ia = text.indexOf('<scr' + 'ipt type="text/plain" id="appcode">'), tpl, D;
+  if (m && ia > 0) {
+    var k = await scKey(String(pw || '').trim().toLowerCase(), m[3]);
+    if (scHex(await scSha(scCat(k, scU8('chk')))).slice(0, 16) !== m[1]) throw new Error(pw ? 'Password galat hai.' : 'Is file me password laga hai. Password dalein.');
+    var bin = atob(m[2]), arr = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    D = JSON.parse(new TextDecoder().decode(await scXor(k, arr)));
+    var ie = text.indexOf('</scr' + 'ipt>', ia), app = text.slice(text.indexOf('>', ia) + 1, ie), pre = text.slice(0, ia).replace(/<div id="lock">[\s\S]*$/, '').replace('<body class="locked">', '<body>');
+    tpl = pre + '<scr' + 'ipt>const DATA = /*@@D@@*/;\n' + app + '\n<\/scr' + 'ipt></body></html>';
+  } else {
+    var p0 = text.indexOf('const DATA = '); if (p0 < 0) throw new Error('Is file ka format pehchana nahi gaya.');
+    var b0 = text.indexOf('{', p0), b1 = scBrace(text, b0); if (b1 < 0) throw new Error('Is file ka format pehchana nahi gaya.');
+    D = JSON.parse(text.slice(b0, b1)); tpl = text.slice(0, p0) + 'const DATA = /*@@D@@*/' + text.slice(b1);
+  }
+  if (!D || !Array.isArray(D.ret)) throw new Error('Is file me outlet ka data nahi mila.');
+  return {D: D, tpl: tpl};
+}
+function scJson(o) { return JSON.stringify(o).replace(/<\//g, '<\\/'); }
+function scSplit(D, nm) {
+  var parts = [], pick = function (rows, st) {
+    var keys = {}; rows.forEach(function (r) { keys[r.key] = 1; });
+    var o = {}; Object.keys(D).forEach(function (kk) { o[kk] = D[kk]; });
+    o.ret = rows; o.sales = (D.sales || []).filter(function (s) { return keys[s[0]]; }); o.stock = st; return o;
+  };
+  var tls = {}, fos = {};
+  D.ret.forEach(function (r) {
+    var t = String(r.tl || '').trim(); if (t) (tls[t] = tls[t] || []).push(r);
+    var m = nm[r.name]; if (m && m.f) (fos[m.f] = fos[m.f] || []).push(r);
+  });
+  Object.keys(tls).sort().forEach(function (t) { parts.push({kind: 'tl', name: t, outlets: tls[t].length, json: scJson(pick(tls[t], (D.stock || []).filter(function (s) { return String(s.tl || '').trim() === t; })))}); });
+  Object.keys(fos).sort().forEach(function (f) { parts.push({kind: 'fos', name: f, outlets: fos[f].length, json: scJson(pick(fos[f], (D.stock || []).filter(function (s) { var m = nm[s.name]; return m && m.f === f; })))}); });
+  var miss = D.ret.filter(function (r) { var m = nm[r.name]; return !(m && m.f); }).length;
+  return {parts: parts, miss: miss};
+}
+function schUpload() {
+  var fi = $('scfile'), f = fi && fi.files && fi.files[0], pw = ($('scpw') || {}).value || '';
+  if (!f) return say('Pehle ALL TL file chunein.');
+  if (SC.busy) return; SC.busy = true; SC.msg = 'File padh rahe hain\u2026'; render();
+  var fail = function (m) { SC.busy = false; SC.msg = m; render(); };
+  f.text().then(function (text) {
+    SC.msg = 'File khol rahe hain (password check, thoda samay lagta hai)\u2026'; render();
+    return scOpen(text, pw);
+  }).then(function (r) {
+    var names = {}; r.D.ret.forEach(function (x) { names[x.name] = 1; }); (r.D.stock || []).forEach(function (x) { names[x.name] = 1; });
+    var list = Object.keys(names);
+    google.script.run.withSuccessHandler(function (res) {
+      var nm = {}; list.forEach(function (n, i) { nm[n] = res[i] || null; });
+      var sp = scSplit(r.D, nm);
+      SC.msg = 'Server par rakh rahe hain\u2026'; render();
+      google.script.run.withSuccessHandler(function (o) {
+        SC.busy = false; SC.msg = '\u2714 ' + o.tl + ' TL file aur ' + o.fos + ' FOS file ban gayi.' + (sp.miss ? '\nFOS nahi mila: ' + sp.miss + ' outlet (ye sirf TL / Admin ki file me hain).' : '') + '\nHar TL / FOS ke aage Haan/Naa tay karein. Nayi files shuru me Naa hoti hain.';
+        SC.idx = null; render(); schLoadIdx();
+      }).withFailureHandler(function (er) { if (/LOGIN$/.test(er.message)) { out(); return say('Dobara login karein.'); } fail(er.message.replace(/^Error: /, '')); })
+        .saveScheme(token, {tpl: r.tpl, all: {json: scJson(r.D), outlets: r.D.ret.length}, parts: sp.parts});
+    }).withFailureHandler(function (er) { if (/LOGIN$/.test(er.message)) { out(); return say('Dobara login karein.'); } fail(er.message.replace(/^Error: /, '')); }).schemeNames(token, list);
+  }).catch(function (e) { fail(e.message || 'File nahi khul payi.'); });
 }
 function stkTop(title, back) {
   var u = data.user, up = u.role === 'admin' || u.role === 'backend';
@@ -2393,7 +2550,7 @@ function bfuHtml() {
 
 
 function isDesk() { try { return window.matchMedia('(min-width: 900px)').matches; } catch (e) { return false; } }
-var navKey = {almod: 'alhome', adh: 'adh', task: 'task', alhome: 'alhome', alprio: 'alhome', alsheet: 'alhome', alrev: 'alhome', alres: 'alhome', alcards: 'alhome', work: 'work', bfu: 'bfu', home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'hisaab', brep: 'brep', bupload: 'brep', baccess: 'brep', bstk: 'bstk', bstkup: 'bstk', bmod: 'bmod', bzero: 'bzero', bdays: 'bzero', profile: 'profile', report: 'profile', activity: 'profile'};
+var navKey = {schv: 'work', sch: 'work', almod: 'alhome', adh: 'adh', task: 'task', alhome: 'alhome', alprio: 'alhome', alsheet: 'alhome', alrev: 'alhome', alres: 'alhome', alcards: 'alhome', work: 'work', bfu: 'bfu', home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'hisaab', brep: 'brep', bupload: 'brep', baccess: 'brep', bstk: 'bstk', bstkup: 'bstk', bmod: 'bmod', bzero: 'bzero', bdays: 'bzero', profile: 'profile', report: 'profile', activity: 'profile'};
 function deskNav() {
   var u = data.user, rep = u.rep, c = rep ? fuCount() : {od: 0, td: 0}, tot = c.od + c.td;
   var items = rep ? [['work', '🏠', 'Work Place'], ['bfu', '🔔', 'Follow-up', tot], ['home', '📦', 'SRN'], ['srn', '📋', 'Sab SRN'], ['brep:sod', '💰', 'Stock vs OD'], ['brep:o18', '⏳', 'Above 18 Days'], ['bstk', '📱', 'Stock Report'], ['bzero', '🚫', '0 Days Stock Report'], ['bmod', '🔍', 'Model Search']].concat(u.role === 'admin' ? [['alhome', '🎯', 'Allocation'], ['adh', '🧩', 'Adhure Outlet', ADH.d ? ADH.d.items.length : 0]] : []).concat([['task', '📝', 'Task', tkMine().length], ['hisaab', '📒', 'Outlet Hisaab'], ['profile', '👤', 'Profile']])
