@@ -70,6 +70,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .search{display:block;width:calc(100% - 32px);margin:12px 16px 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:14px}
 .drb{margin:10px 16px 0}.drr{display:flex;gap:8px;align-items:flex-end}.drr label{flex:1;font-size:11px;color:var(--mute)}.drr input{display:block;width:100%;box-sizing:border-box;margin-top:2px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 8px;font-size:14px}.drr b{padding:10px 8px;color:var(--acc);cursor:pointer}.drc{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.drc span{font-size:12px;padding:5px 11px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer}
+.dybar{display:flex;gap:8px;margin:10px 16px 0;flex-wrap:wrap}.dybar span{font-size:12px;padding:6px 12px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer}.dyck{display:inline-block;width:18px;height:18px;border:2px solid #4f46e5;border-radius:5px;vertical-align:middle;margin-right:8px;text-align:center;line-height:15px;font-size:13px;color:#fff;cursor:pointer}.dyck.on{background:#4f46e5}.dyt tr.dyoff td{color:#9aa0b5;background:#fafafa}.dystk{position:sticky;bottom:64px;background:#fff;border-top:1px solid var(--line);margin:12px 0 0;padding:10px 16px;z-index:5}.dystk .btn{padding:0}
 .dyw{margin:10px 16px 0;overflow-x:auto}.dyt{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;font-size:13px}.dyt th{font-size:11px;color:var(--mute);text-align:right;padding:8px 6px}.dyt th:first-child,.dyt td:first-child{text-align:left}.dyt td{padding:8px 6px;border-top:1px solid var(--line);text-align:right}.dyt tr.dym td{background:#f3f4fb;font-weight:700}.dyt tr.dyto td{font-weight:800;border-top:2px solid var(--line)}.dyc{padding-left:16px!important;font-weight:500;color:#444}.dyp{display:inline-block;border-radius:10px;padding:1px 8px;font-weight:700;font-size:12.5px}.dyp.r{background:#fde2e2;color:#b42318}.dyp.a{background:#fff1d6;color:#a45a00}.dyp.g{background:#dcf5e3;color:#13693a}.dyp.n{background:#e6e8ef;color:#555}.fst tr.dym td{background:#eef2fb;font-weight:800}.fst td.dyc{padding-left:22px;font-weight:600}
 .fnote{margin:8px 18px 0;font-size:12px;color:var(--mute)}.fnote b{color:var(--acc);cursor:pointer}
 /* cards */
@@ -300,7 +301,7 @@ function showLock(kind, title, text) {
 }
 function isBack() { return data && (data.user.role === 'backend' || data.user.role === 'admin'); }
 function out() {
-  DR = {f: '', t: ''}; aq = '';
+  DR = {f: '', t: ''}; aq = ''; DY.d = null; DY.off = null; DY.loading = false; DY.q = '';
   try { localStorage.removeItem('srn_tok'); } catch (e) {}
   lastV = null; N.list = null; N.loading = false; TK.d = null; TK.loading = false; TK.to = {}; TK.err = ''; ADH.d = null; ADH.loading = false; R.d = null; K.d = null; AL.d = null; AL.today = null; AL.pr = null; token = ''; data = null; sel = {}; view = 'home'; $('toast').hidden = true; $('msg').hidden = true; $('app').hidden = true; $('loginv').hidden = false; $('overlay').hidden = true;
   $('pin').value = ''; pinDraw(); $('lbtn').disabled = false;
@@ -1346,7 +1347,7 @@ function doAct(btn) {
   if (a === 'refresh') { TK.d = null; ADH.d = null; return load(); }
   if (a === 'logout') { out(); return say(''); }
   if (a === 'sharecard') return shareCard(btn);
-  if (['dyref', 'dyarea', 'dymode', 'dysort', 'dyxl', 'dyshare'].indexOf(a) > -1) return dyAct(a, btn);
+  if (['dyref', 'dyarea', 'dymode', 'dysort', 'dyxl', 'dyshare', 'dytick', 'dyall', 'dynone', 'dylow'].indexOf(a) > -1) return dyAct(a, btn);
   if (a === 'drq') { drQuick(btn.getAttribute('data-v')); alimit = 40; return render(); }
   if (a === 'fclear') { filt = {d: 'all', p: '', m: ''}; return render(); }
   if (a === 'fapply') { $('overlay').hidden = true; return render(); }
@@ -1769,7 +1770,18 @@ function stkBase() {
   return K.d.rows.filter(function (r) { return (!K.tl || nm(r.tl) === nm(K.tl)) && (!K.fos || nm(r.fos) === nm(K.fos)); });
 }
 /* ================= Model Days Report (godown + market stock) ================= */
-var DY = {d: null, err: '', loading: false, area: 'M', mode: 'mod', q: '', sort: 1};
+var DY = {d: null, err: '', loading: false, area: 'M', mode: 'mod', q: '', sort: 1, off: null};
+function dyOffAll() {
+  if (DY.off) return DY.off;
+  DY.off = {M: {}, J: {}};
+  try { var v = JSON.parse(localStorage.getItem('dyOff') || 'null'); if (v && v.t === todayS() && v.u) { ['M', 'J'].forEach(function (a) { (v.u[a] || []).forEach(function (n) { DY.off[a][n] = 1; }); }); } } catch (e) {}
+  return DY.off;
+}
+function dySave() {
+  var o = dyOffAll(), u = {M: Object.keys(o.M), J: Object.keys(o.J)};
+  try { localStorage.setItem('dyOff', JSON.stringify({t: todayS(), u: u})); } catch (e) {}
+}
+function dyOff() { return dyOffAll()[DY.area === 'J' ? 'J' : 'M']; }
 function loadDays(silent) {
   if (DY.loading) return; DY.loading = true;
   google.script.run
@@ -1790,7 +1802,7 @@ function dySel() {
   return s.length ? s : a.slice(0, 1);
 }
 function dyDaysOf(t, r) { return r > 0 ? (t <= 0 ? 0 : Math.max(1, Math.ceil(t / r - 1e-9))) : null; }
-function dyData() {
+function dyData(all) {
   var sel = dySel(), D = 0, colOk = true, mm = {}, src = [];
   sel.forEach(function (k) { var x = k === 'M' ? DY.d.m : DY.d.j; if (!x) return; src.push(x); if (!D) D = x.meta.days; if (!x.hasCol) colOk = false; });
   src.forEach(function (x) {
@@ -1801,17 +1813,24 @@ function dyData() {
       o.c.forEach(function (c) { var k = c.n.toLowerCase(), u = t.c[k] = t.c[k] || {n: c.n, g: 0, m: 0, r: 0}; u.g += c.g; u.m += c.m; u.r += c.s / dd; });
     });
   });
-  var q = nm(DY.q), tot = {g: 0, m: 0, r: 0};
+  var q = all ? '' : nm(DY.q), tot = {g: 0, m: 0, r: 0}, off = dyOff();
   var list = Object.keys(mm).map(function (k) { return mm[k]; }).filter(function (o) { return !q || nm(o.n).indexOf(q) > -1 || Object.keys(o.c).some(function (k) { return nm(o.c[k].n).indexOf(q) > -1; }); });
   list.forEach(function (o) {
     o.t = o.g + o.m; o.s = Math.round(o.r * D); o.d = dyDaysOf(o.t, o.r);
     o.cl = Object.keys(o.c).map(function (k) { var c = o.c[k]; c.t = c.g + c.m; c.s = Math.round(c.r * D); c.d = colOk ? dyDaysOf(c.t, c.r) : null; return c; }).filter(function (c) { return c.t > 0 || c.s > 0; });
     o.cl.sort(function (a, b) { return dyCmp(a, b); });
-    tot.g += o.g; tot.m += o.m; tot.r += o.r;
+    o.ck = !off[o.n]; tot.g += o.g; tot.m += o.m; tot.r += o.r;
   });
   list.sort(dyCmp);
   tot.t = tot.g + tot.m; tot.s = Math.round(tot.r * D); tot.d = dyDaysOf(tot.t, tot.r);
   return {list: list, tot: tot, D: D, colOk: colOk, meta: src[0] ? src[0].meta : {}};
+}
+function dyPick() {
+  var r = dyData(true), n = r.list.length;
+  r.list = r.list.filter(function (o) { return o.ck; });
+  var tot = {g: 0, m: 0, r: 0}; r.list.forEach(function (o) { tot.g += o.g; tot.m += o.m; tot.r += o.r; });
+  tot.t = tot.g + tot.m; tot.s = Math.round(tot.r * r.D); tot.d = dyDaysOf(tot.t, tot.r);
+  r.tot = tot; r.n = n; return r;
 }
 function dyCmp(a, b) {
   var x = a.d == null ? 1e9 : a.d, y = b.d == null ? 1e9 : b.d;
@@ -1835,15 +1854,16 @@ function fillDays() {
   var r = dyData(), m = r.meta || {}, h = '';
   h += '<div class="fnote">Stock: <b style="cursor:default">' + esc(fdate(m.date)) + '</b> · Sale <b style="cursor:default">' + r.D + ' din</b> ka · Stock = godown + market · ' + esc(dyAreaName()) + '</div>';
   if (DY.mode === 'col' && !r.colOk) h += '<div class="msgb m-a">⚠ Colour wise sale ke liye <b>Stock aur Sale sheet dobara upload</b> karein (purane upload me sale ka colour save nahi tha). Tab tak colour ka Days "–" dikhega.</div>';
+  var pk = dyPick(); h += '<div class="dybar"><span data-a="dyall">☑ Sab chunein</span><span data-a="dynone">☐ Sab hatayein</span><span data-a="dylow">🔴 Kam din wale</span></div>';
   var rows = '';
   r.list.forEach(function (o) {
-    rows += '<tr class="dym"><td>' + esc(o.n) + '</td><td>' + o.g + '</td><td>' + o.m + '</td><td>' + o.t + '</td><td>' + o.s + '</td><td>' + dyPill(o.d) + '</td></tr>';
+    rows += '<tr class="dym' + (o.ck ? '' : ' dyoff') + '"><td><span class="dyck' + (o.ck ? ' on' : '') + '" data-a="dytick" data-v="' + esc(o.n) + '">' + (o.ck ? '✓' : '') + '</span>' + esc(o.n) + '</td><td>' + o.g + '</td><td>' + o.m + '</td><td>' + o.t + '</td><td>' + o.s + '</td><td>' + dyPill(o.d) + '</td></tr>';
     if (DY.mode === 'col') o.cl.forEach(function (c) { rows += '<tr><td class="dyc">' + esc(c.n) + '</td><td>' + c.g + '</td><td>' + c.m + '</td><td>' + c.t + '</td><td>' + (r.colOk ? c.s : '–') + '</td><td>' + dyPill(c.d, r.colOk) + '</td></tr>'; });
   });
   h += '<div class="dyw"><table class="dyt"><thead><tr><th>' + (DY.mode === 'col' ? 'Model / Colour' : 'Model') + '</th><th>Godown</th><th>Market</th><th>Kul</th><th>Sale</th><th data-a="dysort" style="cursor:pointer">Days ' + (DY.sort > 0 ? '↑' : '↓') + '</th></tr></thead><tbody>' + (rows || '<tr><td colspan="6" class="mute">Koi model nahi mila.</td></tr>') +
     '<tr class="dyto"><td>Total</td><td>' + r.tot.g + '</td><td>' + r.tot.m + '</td><td>' + r.tot.t + '</td><td>' + r.tot.s + '</td><td>' + dyPill(r.tot.d) + '</td></tr></tbody></table></div>';
   h += '<div class="fnote">Days = Kul stock ÷ (Sale ÷ ' + r.D + '). 🔴 10 din se kam · 🟡 10 se 25 · 🟢 25 se zyada.</div>';
-  h += '<div class="btn" style="margin:12px 16px 0"><button class="bt" data-a="dyxl">⬇ Excel nikaalo</button></div><div class="btn" style="margin:8px 16px 20px"><button class="bt p" data-a="dyshare">🟢 WhatsApp card banao</button></div>';
+  h += '<div class="dystk"><div class="fnote" style="margin:0 0 6px"><b style="cursor:default">' + pk.list.length + ' model chune hain</b> (' + pk.n + ' me se)</div><div class="btn" style="margin:0"><button class="bt" data-a="dyxl">⬇ Excel nikaalo (' + pk.list.length + ' model)</button></div><div class="btn" style="margin:8px 0 0"><button class="bt p" data-a="dyshare">🟢 WhatsApp card banao (' + pk.list.length + ' model)</button></div></div>';
   box.innerHTML = h;
 }
 function dyAct(a, btn) {
@@ -1851,11 +1871,17 @@ function dyAct(a, btn) {
   if (a === 'dyarea') { DY.area = btn.getAttribute('data-v'); return render(); }
   if (a === 'dymode') { DY.mode = btn.getAttribute('data-v'); return render(); }
   if (a === 'dysort') { DY.sort = -DY.sort; return fillDays(); }
+  if (a === 'dytick') { var n = btn.getAttribute('data-v'), of = dyOff(); if (of[n]) delete of[n]; else of[n] = 1; dySave(); return fillDays(); }
+  if (a === 'dyall' || a === 'dynone' || a === 'dylow') {
+    var of2 = dyOff(), all = dyData(true).list; Object.keys(of2).forEach(function (k) { delete of2[k]; });
+    all.forEach(function (o) { if (a === 'dynone' || (a === 'dylow' && !(o.d != null && o.d < 10))) of2[o.n] = 1; });
+    dySave(); return fillDays();
+  }
   if (a === 'dyxl') return dyExcel();
   if (a === 'dyshare') return dyShare(btn);
 }
 function dyExcel() {
-  var r = dyData(); if (!r.list.length) return say('Koi data nahi hai.');
+  var r = dyPick(); if (!r.list.length) return say('Pehle model chunein.');
   var col = DY.mode === 'col', aoa = [[col ? 'Model' : 'Model', col ? 'Colour' : '', 'Godown', 'Market', 'Kul stock', 'Sale (' + r.D + ' din)', 'Days']];
   if (!col) aoa[0].splice(1, 1);
   r.list.forEach(function (o) {
@@ -1879,10 +1905,10 @@ function dyCardHtml(r) {
     if (col && r.colOk) o.cl.forEach(function (c) { rows += '<tr><td class="dyc">' + esc(c.n) + '</td><td>' + c.t + '</td><td>' + dyPill(c.d) + '</td></tr>'; });
   });
   return '<div class="fsin k-over">' + head + '<table class="fst"><thead><tr><th>' + (col ? 'Model / Colour' : 'Model') + ' / मॉडल</th><th>Kul stock<br>कुल स्टॉक</th><th>Days<br>दिन</th></tr></thead><tbody>' + rows +
-    '<tr class="tot"><td>Total / कुल</td><td>' + r.tot.t + '</td><td>' + dyPill(r.tot.d) + '</td></tr></tbody></table><div class="fsf">🔴 10 din se kam · 🟡 10–25 · 🟢 25+ &nbsp;·&nbsp; Shree Siddhi Enterprises</div>' + WM + '</div>';
+    '<tr class="tot"><td>Total / कुल (' + r.list.length + ' model)</td><td>' + r.tot.t + '</td><td>' + dyPill(r.tot.d) + '</td></tr></tbody></table><div class="fsf">🔴 10 din se kam · 🟡 10–25 · 🟢 25+ &nbsp;·&nbsp; Shree Siddhi Enterprises</div>' + WM + '</div>';
 }
 function dyShare(btn) {
-  var r = dyData(); if (!r.list.length) return say('Koi data nahi hai.');
+  var r = dyPick(); if (!r.list.length) return say('Pehle model chunein.');
   if (DY.mode === 'col' && !r.colOk) return say('Colour wise card ke liye pehle Stock aur Sale sheet dobara upload karein.');
   var low = r.list.filter(function (o) { return o.d != null && o.d < 10; }).slice(0, 8).map(function (o) { return '• ' + o.n + ': ' + o.d + ' din'; }).join('\n');
   var text = '*Shree Siddhi Enterprises*\n' + (DY.mode === 'col' ? 'Colour wise' : 'Model wise') + ' Days Report (' + fdate(r.meta.date) + ')\nGodown + market stock, sale ' + r.D + ' din ka\nKul stock: *' + r.tot.t + '* pcs' + (r.tot.d != null ? ' (~' + r.tot.d + ' din)' : '') + (low ? '\n\n🔴 10 din se kam:\n' + low : '');
