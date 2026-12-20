@@ -2890,6 +2890,30 @@ function alTlHtml(rows, title, sub, bk, date) {
   return '<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + alH(title) + ' ' + dmy + '</title><style>' + AL_TLCSS + '</style></head><body><header><b>' + alH(title) + ' — ' + dmy + '</b><small id="c"></small><small>' + alH(sub) + '</small></header><main><p class="h"><b>WhatsApp pe Card + Text bhejo</b> dabao: share menu khulega, usme WhatsApp aur wahi outlet chuno. Card aur poora text ek saath jayega.</p><input type="search" id="q" placeholder="Outlet search karo..."><div class="chips" id="chips"></div><div id="list"></div></main><script>' + AL_FNS() + '\nvar ALSENDER=' + alJ(ALSENDER) + ',ALDATE=' + alJ(dmy) + ',D=' + alJ(rows) + ',BK=' + (bk ? 'true' : 'false') + ',KEY=' + alJ('al' + date + (bk ? 'bk' : title)) + ';\nalTlMain();\n<\/script></body></html>';
 }
 /* Backend combined file: aapki Allocation_13-12-2026.html jaisa. Neela=Yes, Laal=Blank, Baingani=Check, Dhoosar=No */
+
+/* Final Allocation file: sirf Yes + Check wali parties, WhatsApp card ke saath, TL filter, "Bhej diya" tick */
+function alFinalHtml(rows, date) {
+  var dmy = alDmy(date), rs = rows.filter(function (r) { return r.s === 'y' || r.s === 'c'; }), cy = 0, cc = 0, tq = 0, tls = []; ALDATE = dmy; ALSENDER = 'Shree Siddhi Enterprises';
+  rs.forEach(function (r) { if (r.s === 'c') cc++; else cy++; tq += alQt(r); var t = r.tl || ''; if (t && tls.indexOf(t) < 0) tls.push(t); });
+  tls.sort();
+  var css = 'body{font-family:Arial,sans-serif;background:#f3f4f6;color:#111;margin:0;padding:12px}main{max-width:640px;margin:auto}h1{font-size:20px;margin:4px 0}p{margin:4px 0 12px}input.s,select{width:100%;box-sizing:border-box;padding:10px;font-size:16px;margin-bottom:8px}section{background:#fff;border:1px solid #ccc;border-radius:8px;overflow:hidden;margin-bottom:12px}h2{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin:0;padding:10px;background:#1e3a8a;color:#fff}h2 b{white-space:nowrap}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 10px;border-top:1px solid #ddd;text-align:left}th:last-child,td:last-child{text-align:right;width:50px}.card{display:block;width:calc(100% - 20px);margin:10px;padding:12px;border:0;border-radius:6px;background:#1e3a8a;color:#fff;font-size:15px;font-weight:bold}.num{text-align:center;font-size:13px;margin:-4px 0 10px}section.chk{border:2px solid #6d28d9}section.chk h2{background:#6d28d9}section.chk .card{background:#6d28d9}.tg{padding:8px 10px;font-size:13px;font-weight:bold;border-top:1px solid #ddd}.tg.c{color:#6d28d9;background:#f5f3ff}small.tl{font-weight:normal;opacity:.9}.tick{display:block;padding:10px;font-size:14px;border-top:1px solid #ddd;cursor:pointer}section.sent{opacity:.55}@media print{.card,.num,.tick,input,select{display:none!important}body{background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
+  var body = rs.map(function (r, i) {
+    var t = alQt(r), msg = alMsg({p: r.p, v: r.v, s: 'y'});
+    var tag = r.s === 'c' ? '<div class="tg c">Baingani = Check: PO confirm/approval ke baad bill</div>' : '';
+    return '<section class="' + (r.s === 'c' ? 'chk' : '') + '" data-tl="' + alH(r.tl || '') + '" data-k="' + alH(r.p) + '"><h2><span>' + (i + 1) + '. ' + alH(r.p) + (r.tl ? ' <small class="tl">(TL ' + alH(r.tl) + ')</small>' : '') + '</span><b>Qty ' + t + '</b></h2><table><tr><th>Model</th><th>Qty</th></tr>' + r.v.map(function (v) { return '<tr><td>' + alH(v[0]) + '</td><td>' + v[1] + '</td></tr>'; }).join('') + '</table>' + tag +
+      '<button class="card" data-c="' + alH(alJ({p: r.p, v: r.v, t: msg, n: r.m})) + '" onclick="card(this)">WhatsApp par bhejein (Card + Message)</button>' + (r.m ? '<div class="num">Number: +' + alH(r.m) + '</div>' : '') +
+      '<label class="tick"><input type="checkbox" style="width:auto;margin:0 8px 0 0" onchange="tk(this)">Bhej diya</label></section>';
+  }).join('');
+  var js = 'var ALSENDER=' + alJ(ALSENDER) + ',ALDATE=' + alJ(dmy) + ',SK="alfin' + dmy.replace(/\//g, '') + '";\n' + AL_FNS() +
+    '\nfunction card(btn){var d=JSON.parse(btn.dataset.c);alShare(alDrawInfo(d),d.p.replace(/[^A-Za-z0-9]+/g," ").trim()+" ' + dmy.replace(/\//g, '-') + '",d.t,d.n)}' +
+    '\nfunction ld(){try{return JSON.parse(localStorage.getItem(SK)||"{}")}catch(e){return {}}}' +
+    '\nfunction tk(c){var s=c.closest("section"),m=ld();if(c.checked)m[s.dataset.k]=1;else delete m[s.dataset.k];try{localStorage.setItem(SK,JSON.stringify(m))}catch(e){}s.classList.toggle("sent",c.checked);cnt()}' +
+    '\nfunction cnt(){document.getElementById("sent").textContent=document.querySelectorAll("section.sent").length}' +
+    '\nfunction flt(){var t=document.getElementById("tl").value,q=document.getElementById("q").value.toLowerCase();document.querySelectorAll("section").forEach(function(s){s.style.display=(!t||s.dataset.tl===t)&&s.textContent.toLowerCase().includes(q)?"":"none"})}' +
+    '\n(function(){var m=ld();document.querySelectorAll("section").forEach(function(s){if(m[s.dataset.k]){s.classList.add("sent");s.querySelector("input").checked=true}});cnt()})();';
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Final Allocation ' + dmy + '</title><style>' + css + '</style></head><body><main><h1>' + alH(ALSENDER) + ' - Final Allocation ' + dmy + '</h1><p>Neela = Yes (' + cy + ') | Baingani = Check (' + cc + ') | Parties: ' + rs.length + ' | Total Qty: ' + tq + ' | Bheje gaye: <b id="sent">0</b>/' + rs.length + '</p>' +
+    '<select id="tl" onchange="flt()"><option value="">Sab TL</option>' + tls.map(function (t) { return '<option>' + alH(t) + '</option>'; }).join('') + '</select><input class="s" id="q" placeholder="Party ya model search karein" oninput="flt()">' + body + '</main><script>' + js + '<\/script></body></html>';
+}
 function alBackHtml(rows, date) {
   var dmy = alDmy(date), cnt = {y: 0, b: 0, c: 0, n: 0}, tq = 0; ALDATE = dmy;
   rows.forEach(function (r) { cnt[r.s]++; tq += alQt(r); });
@@ -3091,6 +3115,7 @@ function alResHtml() {
   h += '<div class="dh">BACKEND / SAB TL</div>';
   var fb = function (title, sub, k) { return '<div class="led" style="cursor:default"><b>' + title + '</b><div class="mute" style="margin:3px 0 8px">' + sub + '</div><div class="row g8"><button class="bt w" data-a="' + k + '">📤 Share</button><button class="bt" data-a="' + k + '" data-dl="1">⬇️ Download</button></div></div>'; };
   h += fb('Backend Allocation file', 'Sab party, rang ke saath (neela Yes, laal Blank, baingani Check, dhoosar No)', 'al_fback');
+  h += fb('Final Allocation file', 'Sirf Yes + Check wali parties, WhatsApp card ke saath, TL filter aur Bhej diya tick', 'al_ffin');
   h += fb('Sab TL ka Hold file', 'No + Blank wali sab parties, TL chips ke saath', 'al_fhold');
   h += '<div class="dh">EXCEL</div>' + '<div class="led" style="cursor:default"><b>Final Excel</b><div class="mute" style="margin:3px 0 8px">Party | Fund | Stock OD | OD | days | Above 18 | models | Total | Remark | Number | TL</div><button class="bt p" style="width:100%" data-a="al_fxl">\ud83d\udce5 Final Excel download</button></div>';
   h += '<div class="dh">CARD (IMAGE)</div>';
@@ -3171,6 +3196,7 @@ function alAct(a, btn) {
   ALDATE = alDmy(t.date); day = t.date;
   if (a === 'al_fxl') return alFinalXl(t);
   if (a === 'al_ftl') { var tn = alTls(t.rows)[i], rs2 = alTlRows(t.rows.filter(function (r) { return (r.tl || '(TL nahi)') === tn; })); return alSaveFile('TL ' + alFnm(tn) + ' Allocation ' + ALDATE.replace(/\//g, '-') + '.html', alTlHtml(rs2, 'TL ' + tn + ' - Allocation', 'Sirf aapke outlet · Hold aur Allocation', false, day), dl); }
+  if (a === 'al_ffin') { if (!t.rows.some(function (r) { return r.s === 'y' || r.s === 'c'; })) return say('Final allocation me koi party nahi (Yes/Check).'); return alSaveFile('Final Allocation ' + ALDATE.replace(/\//g, '-') + '.html', alFinalHtml(t.rows, day), dl); }
   if (a === 'al_fback') return alSaveFile('Backend Allocation ' + ALDATE.replace(/\//g, '-') + '.html', alBackHtml(t.rows, day), dl);
   if (a === 'al_fhold') { var hr = alTlRows(t.rows.filter(function (r) { return r.s === 'n' || r.s === 'b'; })); if (!hr.length) return say('Aaj koi Hold allocation nahi hai.'); return alSaveFile('ALL hold whatsapp ' + ALDATE.replace(/\//g, '-') + '.html', alTlHtml(hr, 'ALL TL - Hold Allocation', 'Sab TL ke hold outlet', true, day), dl); }
   if (a === 'al_card') {
