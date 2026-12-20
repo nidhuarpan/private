@@ -3092,6 +3092,7 @@ function alResHtml() {
   var fb = function (title, sub, k) { return '<div class="led" style="cursor:default"><b>' + title + '</b><div class="mute" style="margin:3px 0 8px">' + sub + '</div><div class="row g8"><button class="bt w" data-a="' + k + '">📤 Share</button><button class="bt" data-a="' + k + '" data-dl="1">⬇️ Download</button></div></div>'; };
   h += fb('Backend Allocation file', 'Sab party, rang ke saath (neela Yes, laal Blank, baingani Check, dhoosar No)', 'al_fback');
   h += fb('Sab TL ka Hold file', 'No + Blank wali sab parties, TL chips ke saath', 'al_fhold');
+  h += '<div class="dh">EXCEL</div>' + '<div class="led" style="cursor:default"><b>Final Excel</b><div class="mute" style="margin:3px 0 8px">Party | Fund | Stock OD | OD | days | Above 18 | models | Total | Remark | Number | TL</div><button class="bt p" style="width:100%" data-a="al_fxl">\ud83d\udce5 Final Excel download</button></div>';
   h += '<div class="dh">CARD (IMAGE)</div>';
   var cb = function (title, sub, k) { return '<div class="led" style="cursor:default"><b>' + title + '</b><div class="mute" style="margin:3px 0 8px">' + sub + '</div><button class="bt p" style="width:100%" data-a="al_card" data-k="' + k + '">🖼️ Card banayein</button></div>'; };
   h += cb('Final Allocation card', 'Outlet | Models | Final qty (Yes + Check). Front-end group ke liye.', 'f');
@@ -3099,6 +3100,25 @@ function alResHtml() {
   h += cb('Backend Billing card', 'Kisko bill karna hai: rang ke saath', 'b');
   h += '<div style="padding:10px 16px 0"><button class="bt" style="width:100%" data-a="al_del">🗑️ Aaj ki allocation hataayein</button></div><div style="height:30px"></div>';
   return h;
+}
+
+function alFinalXl(t) {
+  var ms = [], seen = {};
+  t.rows.forEach(function (r) { r.v.forEach(function (x) { if (!seen[x[0]] && x[1] > 0) { seen[x[0]] = 1; ms.push(x[0]); } }); });
+  ms.sort(function (a, b) { return a < b ? -1 : a > b ? 1 : 0; });
+  var rem = {y: 'yes', n: 'no', c: 'check', b: ''}, num = function (v) { return v == null || v === '' || isNaN(Number(v)) ? '' : Number(v); };
+  var aoa = [['Party', 'Fund', 'Stock OD', 'OD', 'days', 'Above 18 days'].concat(ms, ['Total', 'Remark', 'WhatsApp', 'TL'])];
+  t.rows.forEach(function (r) {
+    var q = {}, tot = 0; r.v.forEach(function (x) { q[x[0]] = (q[x[0]] || 0) + x[1]; tot += x[1]; });
+    var mob = String(r.m || '').replace(/\D/g, ''); if (mob.length === 10) mob = '91' + mob;
+    aoa.push([r.p, r.s === 'y' ? '' : (Number(r.f) > 0 ? Number(r.f) : ''), num(r.df), num(r.od), num(r.odd), num(r.o18)].concat(ms.map(function (m) { return q[m] || ''; }), [tot, rem[r.s] || '', mob ? Number(mob) : '', r.tl || '']));
+  });
+  say('Excel ban rahi hai\u2026');
+  loadLib(XLSX_URL, function () { return window.XLSX; }, function () {
+    var ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{wch: 40}, {wch: 10}, {wch: 12}, {wch: 12}, {wch: 6}, {wch: 14}].concat(ms.map(function () { return {wch: 14}; }), [{wch: 8}, {wch: 8}, {wch: 14}, {wch: 16}]);
+    var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Allocation');
+    XLSX.writeFile(wb, 'Allocation_' + alDmy(t.date).replace(/\//g, '-') + '.xlsx'); say('');
+  }, function () { say('Excel tool load nahi hua. Internet check karein.'); });
 }
 function alTls(rows) { var o = []; rows.forEach(function (r) { var t = r.tl || '(TL nahi)'; if (o.indexOf(t) < 0) o.push(t); }); return o; }
 function alSaveFile(name, html, dl) {
@@ -3149,6 +3169,7 @@ function alAct(a, btn) {
   if (a === 'al_make') return alMake();
   if (!t) return;
   ALDATE = alDmy(t.date); day = t.date;
+  if (a === 'al_fxl') return alFinalXl(t);
   if (a === 'al_ftl') { var tn = alTls(t.rows)[i], rs2 = alTlRows(t.rows.filter(function (r) { return (r.tl || '(TL nahi)') === tn; })); return alSaveFile('TL ' + alFnm(tn) + ' Allocation ' + ALDATE.replace(/\//g, '-') + '.html', alTlHtml(rs2, 'TL ' + tn + ' - Allocation', 'Sirf aapke outlet · Hold aur Allocation', false, day), dl); }
   if (a === 'al_fback') return alSaveFile('Backend Allocation ' + ALDATE.replace(/\//g, '-') + '.html', alBackHtml(t.rows, day), dl);
   if (a === 'al_fhold') { var hr = alTlRows(t.rows.filter(function (r) { return r.s === 'n' || r.s === 'b'; })); if (!hr.length) return say('Aaj koi Hold allocation nahi hai.'); return alSaveFile('ALL hold whatsapp ' + ALDATE.replace(/\//g, '-') + '.html', alTlHtml(hr, 'ALL TL - Hold Allocation', 'Sab TL ke hold outlet', true, day), dl); }
