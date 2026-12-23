@@ -1020,12 +1020,13 @@ function render() {
   if (data.user.role !== 'admin' && view === 'adh') view = 'work';
   if (!schMgr() && view === 'sch') view = 'schv';
   if (!schMgr() && view === 'exp') view = 'work';
+  if (!schMgr() && view === 'fuh') view = 'work';
   if (data.user.rep && N.list === null && !N.loading) loadNotes(true);
   if (data.user.role !== 'admin' && view === 'baccess') view = 'brep';
   if (AL_VIEWS.indexOf(view) > -1) { var okA = data.user.role === 'admin' || (view === 'alcards' && data.user.area === 'J'); if (!okA || ((view === 'alsheet' || view === 'alrev' || view === 'almod') && !AL.d) || (view === 'alres' && !AL.today) || (view === 'alprio' && !AL.pe)) view = (data.user.role === 'admin' && view !== 'alhome' && view !== 'alcards') ? 'alhome' : 'work'; }
   if (data.user.role !== 'admin' && data.user.role !== 'backend' && view === 'bupload') view = 'brep';
   if (data.user.role !== 'admin' && data.user.role !== 'backend' && view === 'bstkup') view = 'bstk';
-  var h = {exp: expHtml, schv: schvHtml, sch: schAdmHtml, bdays: bdaysHtml, almod: alModHtml, adh: adhHtml, task: taskHtml, alhome: alHomeHtml, alprio: alPrioHtml, alsheet: alSheetHtml, alrev: alRevHtml, alres: alResHtml, alcards: alcHtml, work: workHtml, bfu: bfuHtml, brep: brepHtml, bstk: bstkHtml, bmod: bmodHtml, bzero: bzeroHtml, bstkup: bstkupHtml, bupload: buploadHtml, baccess: baccessHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
+  var h = {fuh: fuhHtml, exp: expHtml, schv: schvHtml, sch: schAdmHtml, bdays: bdaysHtml, almod: alModHtml, adh: adhHtml, task: taskHtml, alhome: alHomeHtml, alprio: alPrioHtml, alsheet: alSheetHtml, alrev: alRevHtml, alres: alResHtml, alcards: alcHtml, work: workHtml, bfu: bfuHtml, brep: brepHtml, bstk: bstkHtml, bmod: bmodHtml, bzero: bzeroHtml, bstkup: bstkupHtml, bupload: buploadHtml, baccess: baccessHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
   $('screen').innerHTML = h;
   if (view === 'srn') fillList();
   if (view === 'bucket') fillBucket();
@@ -1083,6 +1084,8 @@ function go(v, el) {
   if (v === 'alcards' && (data.user.role === 'admin' || data.user.area === 'J')) { view = 'alcards'; AL.sh = undefined; render(); alcLoad(); return window.scrollTo(0, 0); }
   if (v === 'back' && view === 'task') v = data.user.rep ? 'work' : 'home';
   if (v === 'back' && view === 'adh') v = 'work';
+  if (v === 'back' && view === 'fuh') v = 'work';
+  if (v === 'fuh' && schMgr()) { view = 'fuh'; FH.d = null; FH.err = ''; FH.f = 'all'; FH.by = ''; FH.q = ''; render(); fhLoad(); return window.scrollTo(0, 0); }
   if (v === 'back' && view === 'exp') { if (EXP.m) { EXP.m = ''; return render(); } v = 'work'; }
   if (v === 'exp' && schMgr()) { view = 'exp'; EXP.d = null; EXP.m = ''; EXP.form = false; EXP.err = ''; render(); expLoad(); return window.scrollTo(0, 0); }
   if (v === 'back' && view === 'schv') v = 'work';
@@ -1226,6 +1229,8 @@ $('overlay').addEventListener('click', function (ev) {
 $('screen').addEventListener('input', function (ev) {
   var t = ev.target;
   if (data && data.user.role === 'admin' && alInput(t)) return;
+  if (t.id === 'fhq') { FH.q = t.value; return fhFill(); }
+  if (t.id === 'fhby') { FH.by = t.value; return fhFill(); }
   if (t.id === 'search') { q = t.value; return fillList(); }
   if (t.id === 'tsearch') { q = t.value; var s = q.toLowerCase(), live = data.entries.filter(function (e) { return e.status !== 'rejected'; }); return ($('tlist').innerHTML = tlistHtml(live.filter(function (e) { return (ttab === 'open' ? !allDel(e) : allDel(e)) && hit(e, s); }))); }
   if (t.id === 'dysearch') { DY.q = t.value; return fillDays(); }
@@ -1296,6 +1301,7 @@ function doAct(btn) {
   if (a.indexOf('alc_') === 0) return alcAct(a, btn);
   if (a.indexOf('sc_') === 0) return scAct(a, btn);
   if (a.indexOf('ex_') === 0) return exAct(a, btn);
+  if (a.indexOf('fh_') === 0) return fhAct(a, btn);
   if (a.indexOf('adh_') === 0) { if (data.user.role !== 'admin') return; return adhAct(a, btn); }
   if (a.indexOf('tk_') === 0) return tkAct(a, btn);
   if (a.indexOf('al_') === 0) { if (data.user.role !== 'admin') return; return alAct(a, btn); }
@@ -1496,7 +1502,7 @@ function workHtml() {
     tile('data-go="bstk"', '📱', 'Stock Report', 'Model wise kitne din ka stock') +
     tile('data-go="bzero"', '🚫', '0 Days Stock Report', 'Kahan kaun sa model khatam') +
     (u.role === 'admin' || u.role === 'backend' || u.area === 'J' ? tile('data-go="bdays"', '📊', 'Model Days Report', 'Godown + market stock kitne din ka') : '') +
-    tile('data-go="bmod"', '🔍', 'Model Search', 'Kaun sa model kahan rakha hai') + (u.role === 'admin' ? '<div class="dh" style="margin:6px 2px 8px">ALLOCATION</div>' + alTile() + '<div class="dh" style="margin:6px 2px 8px">ADMIN</div>' + tile('data-go="adh"', '🧩', 'Adhure Outlet', 'TL / FOS / naam adhura wale outlet', ADH.d && ADH.d.items.length ? ADH.d.items.length : '') + tile('data-go="sch"', '📂', 'Scheme files', 'Daily Sale file lagayein, kise dikhani hai tay karein') + tile('data-go="exp"', '💼', 'Expense', 'Backend ko di rakam aur unka kharch') + tile('data-go="task"', '📝', 'Task', 'Kisi ko kaam dein', tkOpenAll() || '') : (schMgr() ? tile('data-go="sch"', '📂', 'Scheme files', 'Daily Sale file lagayein') + tile('data-go="exp"', '💼', 'Expense', 'Meri rakam aur kharch') : '') + tile('data-go="task"', '📝', 'Mere Task', 'Aaj ke kaam', tkMine().length || '')) + '</div>';
+    tile('data-go="bmod"', '🔍', 'Model Search', 'Kaun sa model kahan rakha hai') + (u.role === 'admin' ? '<div class="dh" style="margin:6px 2px 8px">ALLOCATION</div>' + alTile() + '<div class="dh" style="margin:6px 2px 8px">ADMIN</div>' + tile('data-go="adh"', '🧩', 'Adhure Outlet', 'TL / FOS / naam adhura wale outlet', ADH.d && ADH.d.items.length ? ADH.d.items.length : '') + tile('data-go="sch"', '📂', 'Scheme files', 'Daily Sale file lagayein, kise dikhani hai tay karein') + tile('data-go="exp"', '💼', 'Expense', 'Backend ko di rakam aur unka kharch') + tile('data-go="fuh"', '🗂️', 'Follow-up history', 'Kisne kya likha, pending / complete') + tile('data-go="task"', '📝', 'Task', 'Kisi ko kaam dein', tkOpenAll() || '') : (schMgr() ? tile('data-go="sch"', '📂', 'Scheme files', 'Daily Sale file lagayein') + tile('data-go="exp"', '💼', 'Expense', 'Meri rakam aur kharch') + tile('data-go="fuh"', '🗂️', 'Follow-up history', 'Kisne kya likha, pending / complete') : '') + tile('data-go="task"', '📝', 'Mere Task', 'Aaj ke kaam', tkMine().length || '')) + '</div>';
   return h;
 }
 
@@ -3605,6 +3611,76 @@ function exAct(a, btn) {
     return loadLib(XLSX_URL, function () { return window.XLSX; }, function () {
       var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sum), 'Summary'); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Hisaab');
       XLSX.writeFile(wb, 'Expense_' + (data.user.area === 'J' ? 'Jhabua_' : 'Main_') + todayS().replace(/-/g, '_') + '.xlsx'); say('');
+    }, function () { say('Excel tool load nahi hua. Internet check karein.'); });
+  }
+}
+
+/* ================= Follow-up history (Admin + Backend) ================= */
+var FH = {d: null, err: '', loading: false, f: 'all', by: '', q: '', days: 30};
+function fhLoad() {
+  if (FH.loading) return; FH.loading = true;
+  google.script.run
+    .withSuccessHandler(function (r) { FH.loading = false; FH.d = r; FH.err = ''; if (view === 'fuh') render(); })
+    .withFailureHandler(function (er) { FH.loading = false; if (/LOGIN$/.test(er.message)) { out(); return say('Dobara login karein.'); } FH.err = er.message.replace(/^Error: /, ''); FH.d = {list: [], today: todayS(), days: FH.days}; if (view === 'fuh') render(); })
+    .getNoteHist(token, {days: FH.days});
+}
+function fhSt(x) { return x.st === 'done' ? 'd' : (x.d < todayS() ? 'o' : 'p'); }
+function fhView() {
+  var q = FH.q.trim().toLowerCase();
+  return (FH.d ? FH.d.list : []).filter(function (x) {
+    var s = fhSt(x);
+    if (FH.f !== 'all' && s !== FH.f) return false;
+    if (FH.by && x.by !== FH.by) return false;
+    if (q && (x.n + ' ' + x.m + ' ' + x.t).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  }).sort(function (a, b) { var o = {o: 0, p: 1, d: 2}, sa = fhSt(a), sb = fhSt(b); if (sa !== sb) return o[sa] - o[sb]; return sa === 'd' ? (a.da < b.da ? 1 : -1) : (a.d < b.d ? -1 : 1); });
+}
+function fhDt(s) { var m = String(s || '').match(/(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}:\d{2}))?/); return m ? m[3] + '/' + m[2] + (m[4] ? ' ' + m[4] : '') : ''; }
+function fhCard(x) {
+  var s = fhSt(x), lb = {p: 'Pending', o: 'Late', d: 'Complete'}[s], cl = {p: ['#fef3c7', '#92400e'], o: ['#fee2e2', '#991b1b'], d: ['#dcfce7', '#166534']}[s];
+  var tl = 'Likha: ' + esc(fhDt(x.at)) + ' \u00b7 ' + esc(x.by) + '<br>Commitment date: ' + esc(fhDt(x.d)) + (x.mv ? ' \u00b7 date ' + x.mv + ' baar aage badhi' : '');
+  if (s === 'd') tl += '<br>Complete: ' + esc(fhDt(x.da)) + (x.db ? ' \u00b7 ' + esc(x.db) : '');
+  return '<div class="led" style="cursor:default"><div class="row"><div style="flex:1;min-width:0"><b>' + esc(x.n) + '</b>' + (x.m ? ' <span class="sub">' + esc(x.m) + '</span>' : '') + '</div><b>' + (x.a ? inr(x.a) : '') + '</b></div>' +
+    (x.t ? '<div class="sub" style="margin-top:2px">' + esc(x.t) + '</div>' : '') +
+    '<span style="display:inline-block;font-size:11px;padding:2px 8px;border-radius:8px;margin-top:6px;background:' + cl[0] + ';color:' + cl[1] + '">' + lb + (s === 'o' ? ' \u00b7 ' + esc(fhDt(x.d)) + ' ko thi' : '') + '</span>' +
+    '<div class="sub" style="margin-top:6px;line-height:1.6">' + tl + '</div></div>';
+}
+function fhSum() {
+  var p = 0, o = 0, d = 0, r = 0;
+  (FH.d ? FH.d.list : []).forEach(function (x) { var s = fhSt(x); if (s === 'p') p++; else if (s === 'o') o++; else d++; if (s !== 'd') r += (x.a || 0); });
+  var bx = function (t, v, c) { return '<div style="background:var(--card,#fff);border:1px solid #e5e7eb;border-radius:10px;padding:8px 10px"><div style="font-size:11px;color:#6b7280">' + t + '</div><div style="font-size:19px;font-weight:700;' + (c ? 'color:' + c : '') + '">' + v + '</div></div>'; };
+  return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + bx('Pending (aage ki date)', p) + bx('Late (date nikal gayi)', o, '#991b1b') + bx('Complete (' + (FH.days ? 'pichhle ' + FH.days + ' din' : 'sab') + ')', d, '#166534') + bx('Baaki rakam', inr(r)) + '</div>';
+}
+function fhListHtml() {
+  var L = fhView();
+  return '<div class="dh" style="margin:10px 16px 6px">FOLLOW-UP (' + L.length + ')</div>' + (L.map(fhCard).join('') || '<div class="fnote">Koi follow-up nahi mila.</div>') + '<div style="height:24px"></div>';
+}
+function fhFill() { var e = $('fhl'); if (e) e.innerHTML = fhListHtml(); }
+function fuhHtml() {
+  var h = backbar('Follow-up history', '<button class="ic2" data-a="fh_xl">\u2b07</button><button class="ic2" data-a="fh_ref">\u21bb</button>') + arBar();
+  if (FH.err) h += '<div class="msgb m-r" style="margin:8px 16px 0">' + esc(FH.err) + '</div>';
+  if (!FH.d) return h + '<div class="fnote">Load ho raha hai\u2026</div>';
+  var names = []; FH.d.list.forEach(function (x) { if (names.indexOf(x.by) < 0) names.push(x.by); }); names.sort();
+  h += '<div style="padding:10px 16px 0">' + fhSum() + '</div>';
+  h += '<div style="display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px 0">' + [['all', 'Sab'], ['p', 'Pending'], ['o', 'Late'], ['d', 'Complete']].map(function (z) {
+    return '<span class="chip' + (FH.f === z[0] ? ' on' : '') + '" data-a="fh_f" data-v="' + z[0] + '" style="padding:5px 12px;border-radius:16px;border:1px solid #d1d5db;font-size:13px;cursor:pointer;' + (FH.f === z[0] ? 'background:#dbeafe;border-color:#93c5fd;color:#1e3a8a' : '') + '">' + z[1] + '</span>';
+  }).join('') + '<span data-a="fh_days" style="padding:5px 12px;border-radius:16px;border:1px dashed #d1d5db;font-size:12px;cursor:pointer;color:#6b7280">Complete: ' + (FH.days ? 'pichhle ' + FH.days + ' din' : 'sab') + ' \u25be</span></div>';
+  h += '<div style="display:flex;gap:6px;padding:8px 16px 0"><select class="in" id="fhby" style="flex:1;min-width:0"><option value="">Sab log</option>' + names.map(function (n) { return '<option' + (FH.by === n ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select>' +
+    '<input class="in" id="fhq" placeholder="Outlet khojein" value="' + esc(FH.q) + '" style="flex:1;min-width:0"></div>';
+  return h + '<div id="fhl">' + fhListHtml() + '</div>';
+}
+function fhAct(a, btn) {
+  if (a === 'fh_ref') { FH.d = null; render(); return fhLoad(); }
+  if (a === 'fh_f') { FH.f = btn.getAttribute('data-v'); return render(); }
+  if (a === 'fh_days') { FH.days = FH.days === 30 ? 90 : FH.days === 90 ? 0 : 30; FH.d = null; render(); return fhLoad(); }
+  if (a === 'fh_xl') {
+    var L = fhView(); if (!L.length) return say('Koi follow-up nahi hai.');
+    var aoa = [['Status', 'Outlet', 'Mobile', 'Note', 'Rakam', 'Commitment date', 'Date badhi (baar)', 'Kisne likha', 'Kab likha', 'Complete kab', 'Complete kisne']];
+    L.forEach(function (x) { aoa.push([{p: 'Pending', o: 'Late', d: 'Complete'}[fhSt(x)], x.n, x.m, x.t, x.a || '', x.d, x.mv, x.by, x.at, x.da, x.db]); });
+    say('Excel ban rahi hai\u2026');
+    return loadLib(XLSX_URL, function () { return window.XLSX; }, function () {
+      var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Follow-up');
+      XLSX.writeFile(wb, 'Followup_' + (data.user.area === 'J' ? 'Jhabua_' : 'Main_') + todayS().replace(/-/g, '_') + '.xlsx'); say('');
     }, function () { say('Excel tool load nahi hua. Internet check karein.'); });
   }
 }
