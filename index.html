@@ -2383,19 +2383,20 @@ function kparse(file, kind) {
         var wb = XLSX.read(new Uint8Array(e.target.result), {type: 'array'}), rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1, defval: null, raw: true});
         var c = colMap(rows[0]); if (c['latest operation time'] == null && c['background activation time'] != null) c['latest operation time'] = c['background activation time'];
         ['imei', 'business status', 'product model (spu)', 'account name'].concat(kind === 'sale' ? ['latest operation time'] : []).forEach(function (k) { if (c[k] == null) throw new Error('"' + k + '" column nahi mila. Vivo portal ki "Export all IMEI info" file chunein.'); });
-        var agg = {}, accts = {}, ni = 0, ns = 0, minD = '9999', maxD = '', cut = addDays(todayS(), -120);
+        var agg = {}, val = {}, npr = {}, mp = {}, bad = 0, accts = {}, ni = 0, ns = 0, minD = '9999', maxD = '', cut = addDays(todayS(), -120);
         rows.slice(1).forEach(function (r) {
           var stt = nm(r[c['business status']]), a = String(r[c['account name']] == null ? '' : r[c['account name']]).trim(), mdl = kmodel(r[c['product model (spu)']]);
           if (!a || !mdl) return;
           if (stt === 'in stock') { ni++; if (kind === 'stock') { var col = String(r[c.colors] == null ? '' : r[c.colors]).trim(), k = a + '\u0001' + mdl + '\u0001' + col; agg[k] = (agg[k] || 0) + 1; accts[a] = 1; } }
-          else if (stt === 'sold') { ns++; if (kind === 'sale') { var d = kdate(r[c['latest operation time']]); if (!d || d < cut) return; var col2 = String(r[c.colors] == null ? '' : r[c.colors]).trim(), k2 = a + '\u0001' + mdl + '\u0001' + d + '\u0001' + col2; agg[k2] = (agg[k2] || 0) + 1; if (d < minD) minD = d; if (d > maxD) maxD = d; } }
+          else if (stt === 'sold') { ns++; if (kind === 'sale') { var d = kdate(r[c['latest operation time']]); if (!d || d < cut) return; var col2 = String(r[c.colors] == null ? '' : r[c.colors]).trim(), k2 = a + '\u0001' + mdl + '\u0001' + d + '\u0001' + col2; agg[k2] = (agg[k2] || 0) + 1; var pr = Number(String(r[c['dealer price']] == null ? '' : r[c['dealer price']]).replace(/[^\d.]/g, '')) || 0; if (pr > 0) { val[k2] = (val[k2] || 0) + pr; mp[mdl] = pr; } else (npr[k2] = npr[k2] || []).push(mdl); if (d < minD) minD = d; if (d > maxD) maxD = d; } }
         });
         if (kind === 'stock' && !ni) throw new Error('Is file me "In stock" IMEI nahi mile. Ye Stock sheet nahi lagti.');
         if (kind === 'stock' && ns > ni) throw new Error('Is file me zyada "Sold" IMEI hain, ye Sale sheet lagti hai. Isse Sale wale box me daalein.');
         if (kind === 'sale' && !ns) throw new Error('Is file me "Sold" IMEI nahi mile. Ye Sale sheet nahi lagti.');
-        var out2 = Object.keys(agg).map(function (k) { var p = k.split('\u0001'); return kind === 'stock' ? [p[0], p[1], agg[k], p[2]] : [p[0], p[1], p[2], agg[k], p[3] || '']; });
+        Object.keys(npr).forEach(function (k) { npr[k].forEach(function (md) { if (mp[md]) val[k] = (val[k] || 0) + mp[md]; else bad++; }); }); // price khaali: usi model ki price
+        var out2 = Object.keys(agg).map(function (k) { var p = k.split('\u0001'); return kind === 'stock' ? [p[0], p[1], agg[k], p[2]] : [p[0], p[1], p[2], agg[k], p[3] || '', Math.round(val[k] || 0) || '']; });
         if (kind === 'stock') K.fs = {name: file.name, rows: out2, info: ni + ' IMEI · ' + Object.keys(accts).length + ' outlet'};
-        else K.ss = {name: file.name, rows: out2, info: ns + ' IMEI (Sold) padhe' + (maxD ? ' · ' + fdate(minD) + ' se ' + fdate(maxD) : '')};
+        else K.ss = {name: file.name, rows: out2, info: ns + ' IMEI (Sold) padhe' + (maxD ? ' · ' + fdate(minD) + ' se ' + fdate(maxD) : '') + (c['dealer price'] == null ? '<br>\u26a0 "Dealer Price" column nahi hai, incentive me value nahi judegi.' : bad ? '<br>\u26a0 ' + bad + ' IMEI ki price nahi mili, unki value 0 maani gayi.' : '')};
       } catch (er) { K.err2 = er.message; if (kind === 'stock') K.fs = null; else K.ss = null; }
       K.days = ($('kdays') && $('kdays').value) || K.days; render();
     };
@@ -3740,8 +3741,8 @@ function msDownload() {
     if (d.day >= 25) ms.push(addDays(d.cur + '-28', 5).slice(0, 7));
     d.rows.forEach(function (r) { if (r[5]) fs[msN(r[5])] = r[5]; });
     d.tgt.slice().sort(function (a, b) { return a[0] < b[0] ? -1 : 1; }).forEach(function (r) { T[r[0] + '|' + msN(r[1])] = r; lw[msN(r[1])] = r; });
-    var aoa = [['Mahina', 'FOS', 'Stock vs OD limit (lakh)', 'Sale target (pcs)', 'Stock vs OD %', 'Sale %']];
-    ms.forEach(function (m) { Object.keys(fs).sort().forEach(function (f) { var t = T[m + '|' + f], w = t || lw[f]; aoa.push([msMon(m), fs[f], t ? +t[2] / 1e5 : '', t ? +t[3] : '', w ? +w[4] : '', w ? +w[5] : '']); }); });
+    var aoa = [['Mahina', 'FOS', 'Stock vs OD limit (lakh)', 'Sale target (lakh)', 'Stock vs OD %', 'Sale %']];
+    ms.forEach(function (m) { Object.keys(fs).sort().forEach(function (f) { var t = T[m + '|' + f], w = t || lw[f]; aoa.push([msMon(m), fs[f], t ? +t[2] / 1e5 : '', t ? +t[3] / 1e5 : '', w ? +w[4] : '', w ? +w[5] : '']); }); });
     var w2 = XLSX.utils.aoa_to_sheet(aoa); w2['!cols'] = [{wch: 11}, {wch: 20}, {wch: 23}, {wch: 17}, {wch: 14}, {wch: 9}]; XLSX.utils.book_append_sheet(wb, w2, 'FOS Target');
     XLSX.writeFile(wb, 'TL_FOS_Master_' + (d.area === 'J' ? 'Jhabua_' : 'Main_') + todayS().replace(/-/g, '_') + '.xlsx'); say('');
   }, function () { say('Excel tool load nahi hua. Internet check karein.'); });
@@ -3765,8 +3766,13 @@ function msRead(wb) {
   var raw = rows.map(function (r) { return r.slice(); }); rows = msMerge(rows);
   rows.forEach(function (o) { var q = msK(o[2]); if (!q || msHalf(o)) return; if (byT[q] && (byT[q][4] !== o[4] || byT[q][5] !== o[5])) clash[o[2]] = 1; else byT[q] = o; });
   var s2 = sheetRows(wb, 'FOS Target'), tgt = [], num = function (v, w, n) { if (v == null || String(v).trim() === '') return ''; var x = Number(String(v).replace(/[,%\s]/g, '')); if (isNaN(x)) throw new Error('FOS Target: ' + w + ' me "' + v + '" number nahi hai (' + n + ').'); return x; };
+  if (s2 && s2.length && colMap(s2[0])['sale target (pcs)'] != null) { // purani Excel (pcs wali)
+    var hp = colMap(s2[0]);
+    if (s2.slice(1).some(function (r) { return String(r[hp['sale target (pcs)']] == null ? '' : r[hp['sale target (pcs)']]).trim() !== ''; })) throw new Error('Sale target ab rupaye (lakh) me hai, pcs me nahi. FOS Target sheet me heading "Sale target (pcs)" ko "Sale target (lakh)" karein aur target lakh me likhein.');
+    s2 = null;
+  }
   if (s2 && s2.length) {
-    var h = colMap(s2[0]), H = ['mahina', 'fos', 'stock vs od limit (lakh)', 'sale target (pcs)', 'stock vs od %', 'sale %'];
+    var h = colMap(s2[0]), H = ['mahina', 'fos', 'stock vs od limit (lakh)', 'sale target (lakh)', 'stock vs od %', 'sale %'];
     H.forEach(function (k) { if (h[k] == null) throw new Error('FOS Target sheet me "' + k + '" column nahi mila.'); });
     s2.slice(1).forEach(function (r) {
       var f = msT(r[h.fos]), l = num(r[h[H[2]]], f, 'limit'), q = num(r[h[H[3]]], f, 'sale'); if (!f || (l === '' && q === '')) return;
@@ -3775,7 +3781,8 @@ function msRead(wb) {
       if (a !== '' && b !== '' && Math.abs(a + b - 1) < 0.0001) { a = Math.round(a * 1e4) / 100; b = Math.round(b * 1e4) / 100; }
       if (l === '' || q === '' || !(l > 0) || !(q > 0)) throw new Error('FOS Target: ' + f + ' (' + msMon(m) + ') ki limit aur sale target dono 0 se bade bharein.');
       if (a === '' || b === '' || Math.abs(a + b - 100) > 0.01) throw new Error('FOS Target: ' + f + ' (' + msMon(m) + ') ke dono % ka total 100 hona chahiye.');
-      if (l > 1000) throw new Error('FOS Target: ' + f + ' ki limit lakh me likhein (jaise 20), rupaye me nahi.');
+      if (l > 1000) throw new Error('FOS Target: ' + f + ' ki limit lakh me likhein (jaise 20), poore rupaye me nahi.');
+      if (q > 5000) throw new Error('FOS Target: ' + f + ' ka sale target lakh me likhein (jaise 75), poore rupaye me nahi.');
       tgt.push([m, f, l, q, a, b]);
     });
   }
@@ -3883,7 +3890,7 @@ function msAct(a) {
       ans[q.k][q.v] = {a: z.a, to: z.to, ol: z.ol, nl: z.nl};
     });
     if (bad) { MS.msg = bad; render(); return window.scrollTo(0, document.body.scrollHeight); }
-    return call('saveMaster', [token, {rows: U.raw, tgt: U.tgt, ans: ans}], function (r) { msFresh(); load(null, '<b>\u2714 Master final ho gaya: ' + r.n + ' outlet.</b>' + (r.acc ? ' ' + r.acc + ' login ka access badla.' : '')); msLoad(); window.scrollTo(0, 0); });
+    return call('saveMaster', [token, {rows: U.raw, tgt: U.tgt, unit: 'V', ans: ans}], function (r) { msFresh(); load(null, '<b>\u2714 Master final ho gaya: ' + r.n + ' outlet.</b>' + (r.acc ? ' ' + r.acc + ' login ka access badla.' : '')); msLoad(); window.scrollTo(0, 0); });
   }
 }
 
@@ -3901,7 +3908,7 @@ function icAll(o) { return o.ok1 === false || o.ok2 === false ? false : o.ok1 ==
 function icWhy(o) { // mahine ke baad: kya mila, kya nahi aur kyon
   var l = [];
   if (o.ok1 == null) l.push('Stock vs OD ka data nahi tha, isliye ' + o.w1 + '% nahi mila.'); else if (!o.ok1) l.push('Stock vs OD average limit se ' + inr(o.avg - o.lim) + ' zyada raha, isliye ' + o.w1 + '% nahi mila.');
-  if (!o.ok2) l.push('Sale target se ' + (o.q - o.s) + ' pcs kam rahi, isliye ' + o.w2 + '% nahi mila.');
+  if (!o.ok2) l.push('Sale target se ' + inr(o.q - o.v) + ' kam rahi, isliye ' + o.w2 + '% nahi mila.');
   return l;
 }
 function icFull(o, D) {
@@ -3910,8 +3917,8 @@ function icFull(o, D) {
   if (run && o.n && o.rem > 0) h += o.nd < 0 ? icNote(false, 'Average itna upar hai ki baaki ' + o.rem + ' din me limit ke andar lana mushkil hai. Jitna ho sake kam karein.')
     : o.ok1 ? icNote(true, 'Baaki ' + o.rem + ' din average ' + icL(o.nd) + ' tak rakh sakte hain.')
     : icNote(false, 'Average limit se ' + icL(o.avg - o.lim) + ' zyada hai. Baaki ' + o.rem + ' din average ' + icL(o.nd) + ' ke andar rakhein' + (o.now > o.nd ? ', yaani aakhri Stock vs OD se ' + icL(o.now - o.nd) + ' kam.' : '.'));
-  h += '</div>' + W + '<div class="row"><b style="font-size:16px">Total sale</b>' + icPill(o.ok2, run ? (o.s >= o.q ? 'Target poora' : 'Track par') : o.w2 + '% mila', run ? 'Peeche' : o.w2 + '% nahi mila') + '</div><div class="bar"><i style="width:' + Math.min(100, Math.round(o.s / o.q * 100)) + '%"></i></div><div style="margin-top:6px">' + icRow('Ho gayi', o.s + ' / ' + o.q + ' pcs') + (run && o.sd ? icRow('Ab tak roz ka average', (o.s / o.sd).toFixed(1) + ' pcs') : '') + icRow('Weightage', o.w2 + '%') + '</div>';
-  if (run) h += o.rq === 0 ? icNote(true, 'Sale target poora ho gaya.') : o.rq != null ? icNote(!!o.ok2, 'Target ke liye baaki ' + o.srem + ' din roz ' + o.rq + ' pcs sale chahiye.') : '';
+  h += '</div>' + W + '<div class="row"><b style="font-size:16px">Total sale</b>' + icPill(o.ok2, run ? (o.v >= o.q ? 'Target poora' : 'Track par') : o.w2 + '% mila', run ? 'Peeche' : o.w2 + '% nahi mila') + '</div><div class="bar"><i style="width:' + Math.min(100, Math.round(o.v / o.q * 100)) + '%"></i></div><div style="margin-top:6px">' + icRow('Ho gayi', icL(o.v) + ' / ' + icL(o.q)) + icRow('Pcs', o.s) + (run && o.sd ? icRow('Ab tak roz ka average', icL(o.v / o.sd)) : '') + icRow('Weightage', o.w2 + '%') + '</div>';
+  if (run) h += o.rq === 0 ? icNote(true, 'Sale target poora ho gaya.') : o.rq != null ? icNote(!!o.ok2, 'Target ke liye baaki ' + o.srem + ' din roz ' + icL(o.rq) + ' ki sale chahiye.') : '';
   return h + '</div>';
 }
 function icSent(f) { try { return !!JSON.parse(localStorage.getItem('icS' + IC.m + data.user.area) || '{}')[msN(f)]; } catch (e) { return false; } }
@@ -3932,8 +3939,8 @@ function icHtml() {
   if (nt) h += '<div class="msgb m-a">' + nt + ' FOS ka target nahi bhara. TL / FOS Master ki Excel me "FOS Target" sheet bharein. <b data-go="mst" style="text-decoration:underline;cursor:pointer">Master kholein</b></div>';
   h += D.list.map(function (o, i) {
     var x = W + '<div class="row"><div><b style="font-size:16px">' + esc(o.f) + '</b>' + (o.tl ? '<div class="sub">TL ' + esc(o.tl) + (D.run && o.st > 1 ? ' \u00b7 ' + o.st + ' tareekh se' : '') + '</div>' : '') + '</div>' + (o.lim == null ? '<span class="pill" style="margin:0;background:#eef0f6;color:#4b5563">' + (o.gone ? 'Ab Master me nahi' : 'Target nahi') + '</span>' : D.run ? icPill(icAll(o), 'Track par', 'Peeche') : D.done ? '<b style="font-size:20px">' + o.sc + '%</b>' : '') + '</div><div style="margin-top:6px">' +
-      icRow('Stock vs OD average', icL(o.avg) + (o.lim == null ? '' : ' / ' + icL(o.lim)) + (o.ok1 == null ? '' : o.ok1 ? ' \u2705' : ' \u274c')) + icRow('Sale', o.s + (o.q == null ? '' : ' / ' + o.q) + ' pcs' + (o.ok2 == null || o.q == null ? '' : o.ok2 ? ' \u2705' : ' \u274c')) + '</div>';
-    if (o.lim != null && D.run) x += '<div class="sub" style="margin-top:4px">' + (o.nd != null && o.nd >= 0 ? 'Baaki din average ' + icL(o.nd) + ' tak' : '') + (o.rq ? (o.nd != null && o.nd >= 0 ? ' \u00b7 ' : '') + 'roz ' + o.rq + ' pcs sale chahiye' : '') + '</div>';
+      icRow('Stock vs OD average', icL(o.avg) + (o.lim == null ? '' : ' / ' + icL(o.lim)) + (o.ok1 == null ? '' : o.ok1 ? ' \u2705' : ' \u274c')) + icRow('Sale', icL(o.v) + (o.q == null ? '' : ' / ' + icL(o.q)) + (o.ok2 == null || o.q == null ? '' : o.ok2 ? ' \u2705' : ' \u274c')) + icRow('Pcs', o.s) + '</div>';
+    if (o.lim != null && D.run) x += '<div class="sub" style="margin-top:4px">' + (o.nd != null && o.nd >= 0 ? 'Baaki din average ' + icL(o.nd) + ' tak' : '') + (o.rq ? (o.nd != null && o.nd >= 0 ? ' \u00b7 ' : '') + 'roz ' + icL(o.rq) + ' ki sale chahiye' : '') + '</div>';
     if (o.lim != null && D.done) x += (D.det ? '<button class="bt p" data-a="ic_sh" data-i="' + i + '" style="width:100%;margin-top:10px">WhatsApp par bhejein</button>' : '') + (icSent(o.f) ? '<div class="sub" style="margin-top:6px;color:#166534">\u2714 Bhej diya</div>' : '');
     return x + '</div>';
   }).join('');
@@ -3941,18 +3948,18 @@ function icHtml() {
 }
 function icCard(o, D) {
   var tb = function (a, b) { var h = '<table style="width:100%;border-collapse:collapse;font-size:15px"><tr style="color:#6b7280;font-size:13px"><td style="padding:4px 6px">' + MS_MON[+D.month.slice(5) - 1] + '</td><td style="text-align:right;padding:4px 6px">S/OD</td><td style="text-align:right;padding:4px 6px">Sale</td></tr>', s = Math.max(1, o.st || 1);
-    for (var d = a; d <= b; d++) { var v = o.od[d - s], up = v != null && v > o.lim; h += '<tr style="border-top:1px solid #e5e7eb"><td style="padding:4px 6px">' + d + '</td><td style="text-align:right;padding:4px 6px;' + (up ? 'background:#fef3c7;color:#92400e' : '') + '">' + (v == null ? '\u2014' : (v / 1e5).toFixed(2)) + '</td><td style="text-align:right;padding:4px 6px">' + (o.sl[d] || 0) + '</td></tr>'; }
+    for (var d = a; d <= b; d++) { var v = o.od[d - s], up = v != null && v > o.lim; h += '<tr style="border-top:1px solid #e5e7eb"><td style="padding:4px 6px">' + d + '</td><td style="text-align:right;padding:4px 6px;' + (up ? 'background:#fef3c7;color:#92400e' : '') + '">' + (v == null ? '\u2014' : (v / 1e5).toFixed(2)) + '</td><td style="text-align:right;padding:4px 6px">' + (o.vl[d] ? (o.vl[d] / 1e5).toFixed(2) : '0') + '</td></tr>'; }
     return h + '</table>'; };
   var ln = function (a, b, ok, w) { return '<div style="border:1px solid #e5e7eb;border-radius:12px;padding:12px;flex:1"><div style="font-size:14px;color:#6b7280">' + a + '</div><div style="font-size:21px;font-weight:800;margin:2px 0">' + b[0] + '</div><div style="font-size:14px;color:#374151">' + b[1] + '</div><div style="margin-top:8px;font-size:15px;font-weight:700;color:' + (ok ? '#166534' : '#b91c1c') + '">' + (ok ? '\u2714 ' + w + '% mila' : '\u2716 ' + w + '% nahi mila') + '</div></div>'; };
   var why = icWhy(o), half = Math.ceil(o.T / 2);
   return '<div style="width:600px;background:#fff;color:#111827;font:16px/1.45 \'Segoe UI\',Roboto,\'Noto Sans\',sans-serif"><div style="background:#4338ca;color:#fff;padding:18px 22px"><div style="font-size:14px">Shree Siddhi Enterprises</div><div style="font-size:25px;font-weight:800">' + esc(o.f) + '</div><div style="font-size:16px">' + msMon(D.month) + ' ka incentive hisaab</div></div><div style="padding:18px 22px">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><div style="font-size:19px;font-weight:700">Kul incentive mila</div><div style="font-size:36px;font-weight:800">' + o.sc + '%</div></div><div style="display:flex;gap:12px">' +
-    ln('Stock vs OD average', [icL(o.avg), 'Limit ' + icL(o.lim)], o.ok1, o.w1) + ln('Total sale', [o.s + ' pcs', 'Target ' + o.q + ' pcs'], o.ok2, o.w2) + '</div>' +
+    ln('Stock vs OD average', [icL(o.avg), 'Limit ' + icL(o.lim)], o.ok1, o.w1) + ln('Total sale', [icL(o.v), 'Target ' + icL(o.q) + ' \u00b7 ' + o.s + ' pcs'], o.ok2, o.w2) + '</div>' +
     '<div style="border-radius:12px;padding:12px;margin-top:14px;' + (why.length ? 'background:#fef3c7;color:#92400e' : 'background:#dcfce7;color:#166534') + '">' + (why.map(esc).join('<br>') || 'Dono target poore. Badhiya kaam!') + '</div>' +
-    '<div style="font-size:17px;font-weight:700;margin:18px 0 6px">Roz ka hisaab</div><div style="display:flex;gap:22px"><div style="flex:1">' + tb(1, half) + '</div><div style="flex:1">' + tb(half + 1, o.T) + '</div></div><div style="font-size:13px;color:#6b7280;margin-top:10px">S/OD = Stock vs OD ka pending, lakh me. Rangeen din limit se upar the.</div></div></div>';
+    '<div style="font-size:17px;font-weight:700;margin:18px 0 6px">Roz ka hisaab</div><div style="display:flex;gap:22px"><div style="flex:1">' + tb(1, half) + '</div><div style="flex:1">' + tb(half + 1, o.T) + '</div></div><div style="font-size:13px;color:#6b7280;margin-top:10px">S/OD = Stock vs OD ka pending. S/OD aur Sale dono lakh me. Rangeen din limit se upar the.</div></div></div>';
 }
 function icMsg(o, D) {
-  return 'Namaste *' + o.f + '* ji,\n\n*' + msMon(D.month) + '* ka incentive hisaab:\n\nStock vs OD average: ' + icL(o.avg) + ' (limit ' + icL(o.lim) + ') - ' + o.w1 + '% ' + (o.ok1 ? 'mila' : 'nahi mila') + '\nSale: ' + o.s + ' pcs (target ' + o.q + ') - ' + o.w2 + '% ' + (o.ok2 ? 'mila' : 'nahi mila') + '\n\n*Kul: ' + o.sc + '%*\n\nRoz ka hisaab card me hai.\n\nShree Siddhi Enterprises';
+  return 'Namaste *' + o.f + '* ji,\n\n*' + msMon(D.month) + '* ka incentive hisaab:\n\nStock vs OD average: ' + icL(o.avg) + ' (limit ' + icL(o.lim) + ') - ' + o.w1 + '% ' + (o.ok1 ? 'mila' : 'nahi mila') + '\nSale: ' + icL(o.v) + ' (target ' + icL(o.q) + ', ' + o.s + ' pcs) - ' + o.w2 + '% ' + (o.ok2 ? 'mila' : 'nahi mila') + '\n\n*Kul: ' + o.sc + '%*\n\nRoz ka hisaab card me hai.\n\nShree Siddhi Enterprises';
 }
 function icAct(a, btn) {
   var D = IC.d;
@@ -3967,9 +3974,9 @@ function icAct(a, btn) {
     if (!D || !D.list.length) return say('Is mahine ka data nahi hai.');
     say('Excel ban rahi hai\u2026');
     return loadLib(XLSX_URL, function () { return window.XLSX; }, function () {
-      var wb = XLSX.utils.book_new(), A = [['FOS', 'TL', 'Stock vs OD average', 'Limit', 'Sale', 'Sale target', 'Stock vs OD %', 'Sale %', 'Mila %']], B = [['Tareekh', 'FOS', 'Stock vs OD', 'Sale']];
-      D.list.forEach(function (o) { A.push([o.f, o.tl, o.avg, o.lim, o.s, o.q, o.w1, o.w2, D.done && o.sc != null ? o.sc : ''].map(function (v) { return v == null ? '' : v; }));
-        if (o.od) for (var d = 1; d <= o.T; d++) { var v = o.st ? o.od[d - o.st] : null; if (v != null || o.sl[d]) B.push([D.month + '-' + p2(d), o.f, v == null ? '' : Math.round(v), o.sl[d] || 0]); } });
+      var wb = XLSX.utils.book_new(), A = [['FOS', 'TL', 'Stock vs OD average', 'Limit', 'Sale value', 'Sale target', 'Sale pcs', 'Stock vs OD %', 'Sale %', 'Mila %']], B = [['Tareekh', 'FOS', 'Stock vs OD', 'Sale value', 'Sale pcs']];
+      D.list.forEach(function (o) { A.push([o.f, o.tl, o.avg, o.lim, o.v, o.q, o.s, o.w1, o.w2, D.done && o.sc != null ? o.sc : ''].map(function (v) { return v == null ? '' : v; }));
+        if (o.od) for (var d = 1; d <= o.T; d++) { var v = o.st ? o.od[d - o.st] : null; if (v != null || o.sl[d]) B.push([D.month + '-' + p2(d), o.f, v == null ? '' : Math.round(v), Math.round(o.vl[d] || 0), o.sl[d] || 0]); } });
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(A), 'Summary'); if (B.length > 1) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(B), 'Roz ka hisaab');
       XLSX.writeFile(wb, 'Incentive_' + (data.user.area === 'J' ? 'Jhabua_' : 'Main_') + D.month + '.xlsx'); say('');
     }, function () { say('Excel tool load nahi hua. Internet check karein.'); });
