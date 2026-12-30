@@ -302,7 +302,7 @@ function showLock(kind, title, text) {
 }
 function isBack() { return data && (data.user.role === 'backend' || data.user.role === 'admin'); }
 function out() {
-  DR = {f: '', t: ''}; aq = ''; EXP.d = null; EXP.m = ''; SC.mine = null; SC.html = ''; SC.idx = null; SC.cur = null; SC.msg = ''; DY.d = null; DY.off = null; DY.loading = false; DY.q = '';
+  DR = {f: '', t: ''}; aq = ''; MS.d = null; MS.up = null; IC.d = null; IC.err = ''; IC.m = ''; EXP.d = null; EXP.m = ''; SC.mine = null; SC.html = ''; SC.idx = null; SC.cur = null; SC.msg = ''; DY.d = null; DY.off = null; DY.loading = false; DY.q = '';
   try { localStorage.removeItem('srn_tok'); } catch (e) {}
   lastV = null; N.list = null; N.loading = false; TK.d = null; TK.loading = false; TK.to = {}; TK.err = ''; ADH.d = null; ADH.loading = false; R.d = null; K.d = null; AL.d = null; AL.today = null; AL.pr = null; token = ''; data = null; sel = {}; view = 'home'; $('toast').hidden = true; $('msg').hidden = true; $('app').hidden = true; $('loginv').hidden = false; $('overlay').hidden = true;
   $('pin').value = ''; pinDraw(); $('lbtn').disabled = false;
@@ -602,12 +602,12 @@ function srnHtml() {
   return h;
 }
 function cardBtns(e, mode) {
-  var back = isBack(), role = data.user.role, mine = role !== 'market' || e.by === data.user.name, o = [];
+  var back = isBack(), role = data.user.role, mine = role !== 'market' || e.by === data.user.name || !!e.ho, o = [];
   var see = '<button class="bt">Dekhein ›</button>';
   if (mode === 'transit') {
     if (!allDel(e) && mine) o.push('<button class="bt p">' + (anyDisp(e) ? '✅ Pahunch gaya' : '🚚 Dispatch darj karein') + '</button>'); else o.push(see);
   } else if (e.status === 'rejected') {
-    o.push(role === 'admin' || (role === 'market' && e.by === data.user.name) ? '<button class="bt p">✏️ Edit karke bhejein</button>' : see);
+    o.push(role === 'admin' || (role === 'market' && (e.by === data.user.name || e.ho)) ? '<button class="bt p">✏️ Edit karke bhejein</button>' : see);
   } else if (e.status === 'new') {
     if (back) o.push('<button class="bt">❌ Reject</button><button class="bt w" data-a="qapprove" data-srn="' + esc(e.srn) + '">✔ Approve</button>'); else o.push(see);
   } else if (e.status === 'open') {
@@ -784,7 +784,7 @@ function legTitle(e, leg) {
   return '<b>Handset ' + leg + ' · ' + esc(leg === 1 ? e.colour : e.colour2) + '</b> <span class="mute">IMEI ' + esc(leg === 1 ? e.imei : e.imei2) + ' · ' + esc(leg === 1 ? e.from : e.to) + ' → ' + esc(leg === 1 ? e.to : e.from) + '</span>';
 }
 function legBlock(e, leg) {
-  var s = tsl(e, leg), mine = data.user.role === 'admin' || (data.user.role === 'market' && e.by === data.user.name), h = legTitle(e, leg);
+  var s = tsl(e, leg), mine = data.user.role === 'admin' || (data.user.role === 'market' && (e.by === data.user.name || e.ho)), h = legTitle(e, leg);
   var L = function (f) { return tf(e, leg, f); };
   var info = function () { return (tdesc(e, leg) ? esc(tdesc(e, leg)) + '<br>' : '') + 'Transit: ' + esc(L('tBy')) + ', ' + fmtT(L('tAt')); };
   if (s === 'delivered') h += '<div class="mute">✅ ' + info() + '<br>Receive: ' + esc(L('tRecvBy')) + ', ' + fmtT(L('tDelAt')) + (L('rNote') ? ' · ' + esc(L('rNote')) : '') + '</div>' + (L('tLr') ? '<button class="bt" data-a="viewlr">📦 LR / parcel photo</button>' : '');
@@ -813,11 +813,11 @@ function statusActions(e) {
   var role = data.user.role, back = isBack(), h = '';
   if (e.status === 'rejected') {
     h += '<div class="rj">Reject kaaran: ' + esc(e.reason) + '</div>';
-    if (role === 'admin' || (role === 'market' && e.by === data.user.name)) h += editForm(e);
+    if (role === 'admin' || (role === 'market' && (e.by === data.user.name || e.ho))) h += editForm(e);
     return h;
   }
   if (e.receipt) h += '<button class="bt" data-a="view" style="width:100%">🧾 Receipt dekhein</button>';
-  if (e.status === 'new' && (role === 'admin' || (role === 'market' && e.by === data.user.name))) h += '<details class="opt"><summary>✏️ Galti ho gayi? Entry edit karein</summary>' + editForm(e, 'editsave', 'Badlav save karein', 'Jo galat hai use theek karein (amount, outlet, IMEI, model):') + '</details>';
+  if (e.status === 'new' && (role === 'admin' || (role === 'market' && (e.by === data.user.name || e.ho)))) h += '<details class="opt"><summary>✏️ Galti ho gayi? Entry edit karein</summary>' + editForm(e, 'editsave', 'Badlav save karein', 'Jo galat hai use theek karein (amount, outlet, IMEI, model):') + '</details>';
   if (back && e.status === 'new') h += '<input class="in" data-f="reason" placeholder="Reject ka kaaran (reject ke liye)" style="margin:8px 0"><div class="btn"><button class="bt w" data-a="approve">✔ Approve</button><button class="bt" data-a="reject">❌ Reject</button></div>';
   if (e.status === 'new' && e.type === 'cash' && role !== 'backend') h += '<div class="mute" style="margin-top:8px">📎 Payment receipt (photo / PDF) · approval ka intezaar kiye bina bhi laga sakte hain</div><div class="leg"><input type="file" accept="image/*,application/pdf" data-a="file"><button class="bt p" data-a="rcsubmit" hidden>📤 Receipt submit karein</button></div>';
   if (e.status === 'open') {
@@ -1021,12 +1021,13 @@ function render() {
   if (!schMgr() && view === 'sch') view = 'schv';
   if (!schMgr() && view === 'exp') view = 'work';
   if (!schMgr() && view === 'fuh') view = 'work';
+  if (data.user.role !== 'admin' && (view === 'mst' || (view === 'inc' && !data.user.rep))) view = 'work';
   if (data.user.rep && N.list === null && !N.loading) loadNotes(true);
   if (data.user.role !== 'admin' && view === 'baccess') view = 'brep';
   if (AL_VIEWS.indexOf(view) > -1) { var okA = data.user.role === 'admin' || (view === 'alcards' && data.user.area === 'J'); if (!okA || ((view === 'alsheet' || view === 'alrev' || view === 'almod') && !AL.d) || (view === 'alres' && !AL.today) || (view === 'alprio' && !AL.pe)) view = (data.user.role === 'admin' && view !== 'alhome' && view !== 'alcards') ? 'alhome' : 'work'; }
   if (data.user.role !== 'admin' && data.user.role !== 'backend' && view === 'bupload') view = 'brep';
   if (data.user.role !== 'admin' && data.user.role !== 'backend' && view === 'bstkup') view = 'bstk';
-  var h = {fuh: fuhHtml, exp: expHtml, schv: schvHtml, sch: schAdmHtml, bdays: bdaysHtml, almod: alModHtml, adh: adhHtml, task: taskHtml, alhome: alHomeHtml, alprio: alPrioHtml, alsheet: alSheetHtml, alrev: alRevHtml, alres: alResHtml, alcards: alcHtml, work: workHtml, bfu: bfuHtml, brep: brepHtml, bstk: bstkHtml, bmod: bmodHtml, bzero: bzeroHtml, bstkup: bstkupHtml, bupload: buploadHtml, baccess: baccessHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
+  var h = {mst: msHtml, inc: icHtml, fuh: fuhHtml, exp: expHtml, schv: schvHtml, sch: schAdmHtml, bdays: bdaysHtml, almod: alModHtml, adh: adhHtml, task: taskHtml, alhome: alHomeHtml, alprio: alPrioHtml, alsheet: alSheetHtml, alrev: alRevHtml, alres: alResHtml, alcards: alcHtml, work: workHtml, bfu: bfuHtml, brep: brepHtml, bstk: bstkHtml, bmod: bmodHtml, bzero: bzeroHtml, bstkup: bstkupHtml, bupload: buploadHtml, baccess: baccessHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
   $('screen').innerHTML = h;
   if (view === 'srn') fillList();
   if (view === 'bucket') fillBucket();
@@ -1085,6 +1086,10 @@ function go(v, el) {
   if (v === 'back' && view === 'task') v = data.user.rep ? 'work' : 'home';
   if (v === 'back' && view === 'adh') v = 'work';
   if (v === 'back' && view === 'fuh') v = 'work';
+  if (v === 'back' && view === 'mst') { if (MS.up) { MS.up = null; return render(); } v = 'work'; }
+  if (v === 'back' && view === 'inc') v = 'work';
+  if (v === 'mst' && data.user.role === 'admin') { view = 'mst'; MS.d = null; MS.up = null; MS.err = ''; MS.msg = ''; render(); msLoad(); return window.scrollTo(0, 0); }
+  if (v === 'inc') { view = 'inc'; IC.d = null; IC.err = ''; IC.m = ''; render(); icLoad(); return window.scrollTo(0, 0); }
   if (v === 'fuh' && schMgr()) { view = 'fuh'; FH.d = null; FH.err = ''; FH.f = 'all'; FH.by = ''; FH.q = ''; render(); fhLoad(); return window.scrollTo(0, 0); }
   if (v === 'back' && view === 'exp') { if (EXP.m) { EXP.m = ''; return render(); } v = 'work'; }
   if (v === 'exp' && schMgr()) { view = 'exp'; EXP.d = null; EXP.m = ''; EXP.form = false; EXP.err = ''; render(); expLoad(); return window.scrollTo(0, 0); }
@@ -1138,16 +1143,17 @@ $('pin').onfocus = pinDraw;
 $('login').onsubmit = function (ev) {
   ev.preventDefault();
   if ($('pin').value.length !== 6) { $('pins').className = 'pins err'; return say('PIN 6 ank ka hota hai.'); }
-  busy(true); say('');
+  busy(true); say(''); $('lbtn').textContent = 'Login ho raha hai\u2026';
   google.script.run
-    .withSuccessHandler(function (r) { busy(false); token = r.token; try { localStorage.setItem('srn_tok', token); } catch (e) {} $('pin').value = ''; pinDraw(); view = 'work'; tab = 'open'; q = ''; filt = {d: 'all', p: '', m: ''}; load(); })
-    .withFailureHandler(function (er) { busy(false); $('pin').value = ''; pinDraw(); var mm = er.message.replace(/^Error: /, '').match(/^(DEVLOCK|BLOCKED)\|([^|]*)\|(.*)$/); if (mm) return showLock(mm[1], mm[2], mm[3]); $('pins').className = 'pins err'; say(er.message.replace(/^Error: /, '')); })
+    .withSuccessHandler(function (r) { busy(false); $('lbtn').textContent = 'Login'; token = r.token; try { localStorage.setItem('srn_tok', token); } catch (e) {} $('pin').value = ''; pinDraw(); view = 'work'; tab = 'open'; q = ''; filt = {d: 'all', p: '', m: ''}; if (r.d) { data = r.d; sel = {}; $('loginv').hidden = true; $('app').hidden = false; render(); } else load(); })
+    .withFailureHandler(function (er) { busy(false); $('lbtn').textContent = 'Login'; $('pin').value = ''; pinDraw(); var mm = er.message.replace(/^Error: /, '').match(/^(DEVLOCK|BLOCKED)\|([^|]*)\|(.*)$/); if (mm) return showLock(mm[1], mm[2], mm[3]); $('pins').className = 'pins err'; say(er.message.replace(/^Error: /, '')); })
     .login($('lname').value, $('pin').value, dev(), uaShort());
 };
 $('nav').onclick = function (ev) { var el = ev.target.closest('[data-go]'); if (el) go(el.getAttribute('data-go'), el); };
 $('fab').onclick = function () { go('form'); };
 $('toast').onclick = function (ev) {
   var t = ev.target, el;
+  if (t.closest('[data-rl]')) return location.reload();
   if (t.closest('[data-undo]') && lastUndo) { var u2 = lastUndo; lastUndo = null; $('toast').hidden = true; return call('undoMany', [token, u2.kind, u2.items], function (r) { load(null, '<b>↩ ' + r.ok.length + ' wapas ho gaye.</b>' + (r.fail.length ? ' ' + r.fail.length + ' wapas nahi ho paaye (3 minute se zyada ho gaye).' : '')); }); }
   if ((el = t.closest('[data-gd]'))) { $('toast').hidden = true; openDetail(el.getAttribute('data-gd')); }
 };
@@ -1251,6 +1257,8 @@ $('screen').addEventListener('focusout', function (ev) {
 });
 $('screen').onchange = function (ev) {
   var t = ev.target, kind = t.getAttribute('data-a');
+  if (view === 'mst' && msChange(t)) return;
+  if (t.id === 'icm') { IC.m = t.value; IC.d = null; render(); return icLoad(); }
   if (data && data.user.role === 'admin' && alChange(t)) return;
   if (t.id === 'drf' || t.id === 'drt') { DR[t.id === 'drf' ? 'f' : 't'] = t.value; alimit = 40; return render(); }
   if (t.id === 'rfile') return rparse(t.files[0]);
@@ -1302,6 +1310,8 @@ function doAct(btn) {
   if (a.indexOf('sc_') === 0) return scAct(a, btn);
   if (a.indexOf('ex_') === 0) return exAct(a, btn);
   if (a.indexOf('fh_') === 0) return fhAct(a, btn);
+  if (a.indexOf('ms_') === 0) return msAct(a);
+  if (a.indexOf('ic_') === 0) return icAct(a, btn);
   if (a.indexOf('adh_') === 0) { if (data.user.role !== 'admin') return; return adhAct(a, btn); }
   if (a.indexOf('tk_') === 0) return tkAct(a, btn);
   if (a.indexOf('al_') === 0) { if (data.user.role !== 'admin') return; return alAct(a, btn); }
@@ -1494,7 +1504,7 @@ function workHtml() {
   bkeys().forEach(function (k) { bitems(k).forEach(function (i) { if (isLate(i, k) && k !== 'market') late++; }); });
   var h = '<div class="hd"><div class="row"><small>SHREE SIDDHI ENTERPRISES</small><div class="row g8"><button class="ic2" data-a="refresh">↻</button><div class="av2" data-go="profile">' + esc(u.name.charAt(0).toUpperCase()) + '</div></div></div><h1>Namaste, ' + esc(u.name) + ' 👋</h1><small>' + (u.area === 'J' ? 'Jhabua ke Work Place me aapka swagat hai' : 'Shree Siddhi Enterprises ke Work Place me aapka swagat hai') + '</small></div>';
   var tile = function (attr, ic, title, sub, badge) { return '<div class="hero2" ' + attr + ' style="margin-bottom:12px"><div class="hn" style="font-size:34px">' + ic + '</div><div style="flex:1"><b style="font-size:19px">' + title + '</b><div class="sub">' + sub + '</div></div>' + (badge ? '<span class="late" style="font-weight:800;font-size:16px;margin-right:6px">' + badge + '</span>' : '') + '<div class="arr">›</div></div>'; };
-  h += '<div class="wrap">' + arBar() + tkCard() + (u.area === 'J' ? tile('data-go="alcards"', '\ud83c\udfaf', 'Aaj ka Allocation', 'Retailers ko card bhejein (Jhabua)') : '') + fuTile() +
+  h += '<div class="wrap">' + arBar() + tkCard() + (u.area === 'J' ? tile('data-go="alcards"', '\ud83c\udfaf', 'Aaj ka Allocation', 'Retailers ko card bhejein (Jhabua)') : '') + fuTile() + (u.role === 'market' && data.inc ? tile('data-go="inc"', '🏆', 'Mera incentive', 'Track par hain ya nahi dekhein') : '') +
     tile('data-go="home"', '📦', 'SRN', late ? '<span class="late">⏰ ' + late + ' kaam atke hue hain</span>' : p.length ? 'Khule SRN dekhein' : 'Handset transfer aur adjustment', p.length) +
     '<div class="dh" style="margin:6px 2px 8px">REPORT</div>' + schTile() +
     tile('data-go="brep" data-rgo="sod"', '💰', 'Stock vs OD Report', 'Outlet wise') +
@@ -1502,7 +1512,7 @@ function workHtml() {
     tile('data-go="bstk"', '📱', 'Stock Report', 'Model wise kitne din ka stock') +
     tile('data-go="bzero"', '🚫', '0 Days Stock Report', 'Kahan kaun sa model khatam') +
     (u.role === 'admin' || u.role === 'backend' || u.area === 'J' ? tile('data-go="bdays"', '📊', 'Model Days Report', 'Godown + market stock kitne din ka') : '') +
-    tile('data-go="bmod"', '🔍', 'Model Search', 'Kaun sa model kahan rakha hai') + (u.role === 'admin' ? '<div class="dh" style="margin:6px 2px 8px">ALLOCATION</div>' + alTile() + '<div class="dh" style="margin:6px 2px 8px">ADMIN</div>' + tile('data-go="adh"', '🧩', 'Adhure Outlet', 'TL / FOS / naam adhura wale outlet', ADH.d && ADH.d.items.length ? ADH.d.items.length : '') + tile('data-go="sch"', '📂', 'Scheme files', 'Daily Sale file lagayein, kise dikhani hai tay karein') + tile('data-go="exp"', '💼', 'Expense', 'Backend ko di rakam aur unka kharch') + tile('data-go="fuh"', '🗂️', 'Follow-up history', 'Kisne kya likha, pending / complete') + tile('data-go="task"', '📝', 'Task', 'Kisi ko kaam dein', tkOpenAll() || '') : (schMgr() ? tile('data-go="sch"', '📂', 'Scheme files', 'Daily Sale file lagayein') + tile('data-go="exp"', '💼', 'Expense', 'Meri rakam aur kharch') + tile('data-go="fuh"', '🗂️', 'Follow-up history', 'Kisne kya likha, pending / complete') : '') + tile('data-go="task"', '📝', 'Mere Task', 'Aaj ke kaam', tkMine().length || '')) + '</div>';
+    tile('data-go="bmod"', '🔍', 'Model Search', 'Kaun sa model kahan rakha hai') + (u.role === 'admin' ? '<div class="dh" style="margin:6px 2px 8px">ALLOCATION</div>' + alTile() + '<div class="dh" style="margin:6px 2px 8px">ADMIN</div>' + tile('data-go="mst"', '👥', 'TL / FOS Master', 'Excel se TL, FOS aur target badlein') + tile('data-go="inc"', '🏆', 'Incentive', 'Kaun track par hai, final share karein') + tile('data-go="adh"', '🧩', 'Adhure Outlet', 'TL / FOS / naam adhura wale outlet', ADH.d && ADH.d.items.length ? ADH.d.items.length : '') + tile('data-go="sch"', '📂', 'Scheme files', 'Daily Sale file lagayein, kise dikhani hai tay karein') + tile('data-go="exp"', '💼', 'Expense', 'Backend ko di rakam aur unka kharch') + tile('data-go="fuh"', '🗂️', 'Follow-up history', 'Kisne kya likha, pending / complete') + tile('data-go="task"', '📝', 'Task', 'Kisi ko kaam dein', tkOpenAll() || '') : (schMgr() ? tile('data-go="sch"', '📂', 'Scheme files', 'Daily Sale file lagayein') + tile('data-go="exp"', '💼', 'Expense', 'Meri rakam aur kharch') + tile('data-go="fuh"', '🗂️', 'Follow-up history', 'Kisne kya likha, pending / complete') : '') + tile('data-go="task"', '📝', 'Mere Task', 'Aaj ke kaam', tkMine().length || '')) + '</div>';
   return h;
 }
 
@@ -2524,8 +2534,9 @@ function fuInfo(x) {
   var o = d.over.filter(ok)[0]; if (o && o.a > 0) return {a: o.a, k: '18 din se upar'};
   return null;
 }
+function nMine(x) { return x.mine == null ? x.by === data.user.name : x.mine; }
 function fuCount() {
-  var l = (N.list || []).filter(function (x) { return x.st === 'open' && x.by === data.user.name; }), t = todayS();
+  var l = (N.list || []).filter(function (x) { return x.st === 'open' && nMine(x); }), t = todayS();
   return {od: l.filter(function (x) { return x.d < t; }).length, td: l.filter(function (x) { return x.d === t; }).length};
 }
 function fuTile() {
@@ -2545,7 +2556,7 @@ function fucard(x) {
   return '<div class="card"><div class="n">' + esc(x.n) + '</div>' +
     (x.a ? '<div class="sub">Commitment ki rakam</div><div class="cn2" style="color:#c2570c;margin:2px 0">' + rm(x.a) + '</div>' + (i ? '<div class="sub">Kul bakaya (' + i.k + '): ' + rm(i.a) + '</div>' : '')
          : (i ? '<div class="sub">' + i.k + '</div><div class="cn2" style="color:#c2570c;margin:4px 0">' + rm(i.a) + '</div>' : '')) +
-    nline(x) +
+    nline(x) + (x.own && !nMine(x) ? '<div class="sub" style="margin-top:6px">Ab zimmedari: <b>' + esc(x.own) + '</b></div>' : '') +
     '<div class="rbt">' + callBtn(x.m) + (t ? '<a class="rb g" target="_blank" rel="noopener" href="https://wa.me/91' + t + '?text=' + encodeURIComponent(fumsg(x)) + '">WhatsApp</a>' : '') + '</div>' +
     '<div class="rbt"><button class="rb k" data-a="notedone" data-id="' + esc(x.id) + '">✅ Ho gaya</button><button class="rb" data-a="notemove" data-id="' + esc(x.id) + '" data-nn="' + esc(x.n) + '">📅 Nayi date</button></div></div>';
 }
@@ -2555,9 +2566,8 @@ function bfuHtml() {
   if (N.list === null) return h + '<div class="led" style="cursor:default">Follow-up aa raha hai…</div>';
   if (N.err) h += '<div class="fnote"><span class="late">' + esc(N.err) + '</span></div>';
   if (wide) h += '<div class="chips"><div class="chip ' + (N.tab === 'mine' ? 'on' : '') + '" data-ftab="mine">Mere</div><div class="chip ' + (N.tab === 'all' ? 'on' : '') + '" data-ftab="all">Sabke</div></div>';
-  var t = todayS(), l = N.list.filter(function (x) { return x.st === 'open' && (!wide || N.tab === 'all' ? (wide || x.by === u.name) : x.by === u.name); })
+  var t = todayS(), l = N.list.filter(function (x) { return x.st === 'open' && (wide && N.tab === 'all' ? true : nMine(x)); })
     .sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
-  if (!wide) l = l.filter(function (x) { return x.by === u.name; });
   var od = l.filter(function (x) { return x.d < t; }), td = l.filter(function (x) { return x.d === t; }), up = l.filter(function (x) { return x.d > t; });
   var sec = function (cls, title, a) { return a.length ? '<div class="fsec ' + cls + '">' + title + ' · ' + a.length + '</div>' + a.map(fucard).join('') : ''; };
   h += '<div class="fu2"><div>' + sec('r', '⚠ Pending follow-up', od) + '</div><div>' + sec('a', 'Aaj ka follow-up', td) + sec('m', 'Aane wale din', up) + '</div></div>';
@@ -2567,7 +2577,7 @@ function bfuHtml() {
 
 
 function isDesk() { try { return window.matchMedia('(min-width: 900px)').matches; } catch (e) { return false; } }
-var navKey = {exp: 'work', schv: 'work', sch: 'work', almod: 'alhome', adh: 'adh', task: 'task', alhome: 'alhome', alprio: 'alhome', alsheet: 'alhome', alrev: 'alhome', alres: 'alhome', alcards: 'alhome', work: 'work', bfu: 'bfu', home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'hisaab', brep: 'brep', bupload: 'brep', baccess: 'brep', bstk: 'bstk', bstkup: 'bstk', bmod: 'bmod', bzero: 'bzero', bdays: 'bzero', profile: 'profile', report: 'profile', activity: 'profile'};
+var navKey = {mst: 'work', inc: 'work', fuh: 'work', exp: 'work', schv: 'work', sch: 'work', almod: 'alhome', adh: 'adh', task: 'task', alhome: 'alhome', alprio: 'alhome', alsheet: 'alhome', alrev: 'alhome', alres: 'alhome', alcards: 'alhome', work: 'work', bfu: 'bfu', home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'hisaab', brep: 'brep', bupload: 'brep', baccess: 'brep', bstk: 'bstk', bstkup: 'bstk', bmod: 'bmod', bzero: 'bzero', bdays: 'bzero', profile: 'profile', report: 'profile', activity: 'profile'};
 function deskNav() {
   var u = data.user, rep = u.rep, c = rep ? fuCount() : {od: 0, td: 0}, tot = c.od + c.td;
   var items = rep ? [['work', '🏠', 'Work Place'], ['bfu', '🔔', 'Follow-up', tot], ['home', '📦', 'SRN'], ['srn', '📋', 'Sab SRN'], ['brep:sod', '💰', 'Stock vs OD'], ['brep:o18', '⏳', 'Above 18 Days'], ['bstk', '📱', 'Stock Report'], ['bzero', '🚫', '0 Days Stock Report'], ['bmod', '🔍', 'Model Search']].concat(u.role === 'admin' ? [['alhome', '🎯', 'Allocation'], ['adh', '🧩', 'Adhure Outlet', ADH.d ? ADH.d.items.length : 0]] : []).concat([['task', '📝', 'Task', tkMine().length], ['hisaab', '📒', 'Outlet Hisaab'], ['profile', '👤', 'Profile']])
@@ -2673,14 +2683,21 @@ function autoSync() {
 setInterval(autoSync, SYNC_MS);
 document.addEventListener('visibilitychange', function () { if (!document.hidden) autoSync(); });
 pinDraw();
+// Naya version peeche se aa chuka: ek tap me lagayein (likhte waqt apne aap reload nahi karte)
+try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', function () { toast('<b>\ud83c\udd95 App ka naya version aa gaya.</b> <u data-rl="1" style="cursor:pointer">Abhi lagayein</u>'); }); } catch (e) {}
 // Refresh / dobara kholne par login bana rahe (session 6 ghante chalta hai)
 function restore() {
   var t = ''; try { t = localStorage.getItem('srn_tok') || ''; } catch (e) {}
   if (!t) return;
-  token = t; $('lbtn').disabled = true;
+  token = t; $('lbtn').disabled = true; $('lbtn').textContent = 'Khul raha hai\u2026';
+  var ready = function () { $('lbtn').disabled = false; $('lbtn').textContent = 'Login'; };
   google.script.run
-    .withSuccessHandler(function (d) { $('lbtn').disabled = false; data = d; view = 'work'; $('loginv').hidden = true; $('app').hidden = false; render(); })
-    .withFailureHandler(function () { $('lbtn').disabled = false; out(); })
+    .withSuccessHandler(function (d) { ready(); data = d; view = 'work'; $('loginv').hidden = true; $('app').hidden = false; render(); })
+    .withFailureHandler(function (er) {
+      ready(); if (/LOGIN$/.test(er.message || '')) return out();
+      // Sirf network ki dikkat: login na hataye, dobara khulne par wahin se chale
+      token = ''; say('Internet ya server se connect nahi ho paya. App dobara kholein, ya PIN se login karein.');
+    })
     .getData(t);
 }
 /* ================= Allocation: cards (canvas) + HTML files ================= */
@@ -3681,6 +3698,270 @@ function fhAct(a, btn) {
     return loadLib(XLSX_URL, function () { return window.XLSX; }, function () {
       var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Follow-up');
       XLSX.writeFile(wb, 'Followup_' + (data.user.area === 'J' ? 'Jhabua_' : 'Main_') + todayS().replace(/-/g, '_') + '.xlsx'); say('');
+    }, function () { say('Excel tool load nahi hua. Internet check karein.'); });
+  }
+}
+
+/* ================= TL / FOS Master (Excel) - sirf Admin ================= */
+var MS = {d: null, err: '', loading: false, up: null, ans: {}, msg: ''};
+var MS_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function msN(v) { return String(v == null ? '' : v).trim().replace(/\s+/g, ' ').toLowerCase(); }
+function msK(v) { return String(v == null ? '' : v).toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]/g, ''); }
+function msT(v) { return msN(String(v == null ? '' : v).replace(/[|:]/g, ' ')).replace(/(^|\s)([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+function msMon(m) { return MS_MON[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4); }
+function msFail(o, v) { return function (er) { o.loading = false; if (/LOGIN$/.test(er.message)) { out(); return say('Dobara login karein.'); } o.err = er.message.replace(/^Error: /, ''); if (view === v) render(); }; }
+function msLoad() {
+  if (MS.loading) return; MS.loading = true;
+  google.script.run.withSuccessHandler(function (r) { MS.loading = false; MS.d = r; MS.err = ''; if (view === 'mst') render(); }).withFailureHandler(msFail(MS, 'mst')).getMaster(token);
+}
+function msHalf(r) { return !r[4] || !r[5]; }
+function msHtml() {
+  var h = backbar('TL / FOS Master', '<button class="ic2" data-a="ms_ref">\u21bb</button>') + arBar(), d = MS.d, W = '<div class="led" style="cursor:default">';
+  if (MS.err) h += '<div class="msgb m-r">' + esc(MS.err) + '</div>';
+  if (!d) return h + (MS.err ? '' : '<div class="fnote">Load ho raha hai\u2026</div>');
+  if (MS.up) return h + msRev();
+  var half = d.rows.filter(msHalf).length;
+  h += W + '<b style="font-size:17px">' + d.rows.length + ' outlet' + (half ? ', ' + half + ' adhure' : '') + '</b><div class="mute" style="margin-top:3px">' +
+    (d.at ? 'Aakhri final: ' + esc(fdate(d.at)) + (d.by ? ' \u00b7 ' + esc(d.by) : '') + '. Har report me yahi TL / FOS chal raha hai.' : 'Abhi TL / FOS roz ki file se aa raha hai. Pehli baar final karne ke baad yahi Master chalega.') + '</div>' +
+    '<button class="big" data-a="ms_dl" style="margin-top:14px">\u2b07 Excel download</button>' +
+    '<label class="bt p" style="display:block;text-align:center;margin-top:10px;padding:14px">\u2b06 Badli hui Excel upload karein<input type="file" id="msfile" accept=".xlsx,.xls" hidden></label></div>';
+  h += W + '<b>Kaise karein</b><div class="mute" style="margin-top:4px;line-height:1.6">1. Excel download karein. Adhure outlet sabse upar honge.<br>2. "Master" sheet me TL / FOS badlein. "FOS Target" sheet me mahine ka target bharein.<br>3. Wapas upload karein. Final se pehle poora badlav dikhega.</div></div>';
+  if (d.undo) h += W + '<b>Pichhla final wapas lein</b><div class="mute" style="margin:3px 0 10px">' + esc(fdate(d.undo)) + ' wala final hatega. Master aur access usse pehle jaisa ho jayega. Target nahi hatenge.</div><button class="bt" data-a="ms_undo" style="width:100%">\u21a9 Wapas</button></div>';
+  return h + '<div style="height:24px"></div>';
+}
+function msDownload() {
+  var d = MS.d; say('Excel ban rahi hai\u2026');
+  loadLib(XLSX_URL, function () { return window.XLSX; }, function () {
+    var wb = XLSX.utils.book_new(), rows = d.rows.slice().sort(function (a, b) { return (msHalf(b) - msHalf(a)) || (a[2] || a[1]).localeCompare(b[2] || b[1]); });
+    var ws = XLSX.utils.aoa_to_sheet([['DMS Name', 'Tally Name', 'Mobile', 'TL', 'FOS']].concat(rows.map(function (r) { return r.slice(1); })));
+    ws['!cols'] = [{wch: 34}, {wch: 34}, {wch: 14}, {wch: 18}, {wch: 18}]; ws['!autofilter'] = {ref: 'A1:E' + (rows.length + 1)};
+    XLSX.utils.book_append_sheet(wb, ws, 'Master');
+    var fs = {}, ms = [d.cur], T = {}, lw = {};
+    if (d.day >= 25) ms.push(addDays(d.cur + '-28', 5).slice(0, 7));
+    d.rows.forEach(function (r) { if (r[5]) fs[msN(r[5])] = r[5]; });
+    d.tgt.slice().sort(function (a, b) { return a[0] < b[0] ? -1 : 1; }).forEach(function (r) { T[r[0] + '|' + msN(r[1])] = r; lw[msN(r[1])] = r; });
+    var aoa = [['Mahina', 'FOS', 'Stock vs OD limit (lakh)', 'Sale target (pcs)', 'Stock vs OD %', 'Sale %']];
+    ms.forEach(function (m) { Object.keys(fs).sort().forEach(function (f) { var t = T[m + '|' + f], w = t || lw[f]; aoa.push([msMon(m), fs[f], t ? +t[2] / 1e5 : '', t ? +t[3] : '', w ? +w[4] : '', w ? +w[5] : '']); }); });
+    var w2 = XLSX.utils.aoa_to_sheet(aoa); w2['!cols'] = [{wch: 11}, {wch: 20}, {wch: 23}, {wch: 17}, {wch: 14}, {wch: 9}]; XLSX.utils.book_append_sheet(wb, w2, 'FOS Target');
+    XLSX.writeFile(wb, 'TL_FOS_Master_' + (d.area === 'J' ? 'Jhabua_' : 'Main_') + todayS().replace(/-/g, '_') + '.xlsx'); say('');
+  }, function () { say('Excel tool load nahi hua. Internet check karein.'); });
+}
+function msMonth(v) {
+  if (typeof v === 'number' && v > 40000) { var d = new Date(Math.round((v - 25569) * 864e5)); return d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1); }
+  var s = String(v == null ? '' : v).trim(), m = s.match(/^(\d{4})\D(\d{1,2})/); if (m) return m[1] + '-' + p2(+m[2]);
+  m = s.match(/^([A-Za-z]{3})[A-Za-z]*\D*(\d{2,4})$/); if (!m) return '';
+  var i = MS_MON.map(msN).indexOf(m[1].toLowerCase()); return i < 0 ? '' : (m[2].length === 2 ? '20' + m[2] : m[2]) + '-' + p2(i + 1);
+}
+function msRead(wb) {
+  var s = sheetRows(wb, 'Master'); if (!s || !s.length) throw new Error('Is file me "Master" sheet nahi mili. App se download ki hui Excel hi upload karein.');
+  var c = colMap(s[0]), X = function (v) { return String(v == null ? '' : v).trim(); };
+  ['dms name', 'tally name', 'mobile', 'tl', 'fos'].forEach(function (k) { if (c[k] == null) throw new Error('Master sheet me "' + k.toUpperCase() + '" column nahi mila. Upar ki heading na badlein.'); });
+  var rows = [], seen = {}, dup = 0, byT = {}, clash = {};
+  s.slice(1).forEach(function (r) {
+    var d = X(r[c['dms name']]), t = X(r[c['tally name']]), k = msK(d) + '|' + msK(t); if (k === '|') return;
+    if (seen[k]) { dup++; return; } seen[k] = 1;
+    var o = [k, d, t, X(r[c.mobile]).replace(/\D/g, ''), msT(r[c.tl]), msT(r[c.fos])]; rows.push(o);
+    var q = msK(t); if (q) { if (byT[q] && (byT[q][4] !== o[4] || byT[q][5] !== o[5])) clash[t] = 1; else byT[q] = o; }
+  });
+  var s2 = sheetRows(wb, 'FOS Target'), tgt = [], num = function (v, w, n) { if (v == null || String(v).trim() === '') return ''; var x = Number(String(v).replace(/[,%\s]/g, '')); if (isNaN(x)) throw new Error('FOS Target: ' + w + ' me "' + v + '" number nahi hai (' + n + ').'); return x; };
+  if (s2 && s2.length) {
+    var h = colMap(s2[0]), H = ['mahina', 'fos', 'stock vs od limit (lakh)', 'sale target (pcs)', 'stock vs od %', 'sale %'];
+    H.forEach(function (k) { if (h[k] == null) throw new Error('FOS Target sheet me "' + k + '" column nahi mila.'); });
+    s2.slice(1).forEach(function (r) {
+      var f = msT(r[h.fos]), l = num(r[h[H[2]]], f, 'limit'), q = num(r[h[H[3]]], f, 'sale'); if (!f || (l === '' && q === '')) return;
+      var m = msMonth(r[h.mahina]); if (!m) throw new Error('FOS Target: ' + f + ' ka mahina "' + X(r[h.mahina]) + '" samajh nahi aaya. Jaise "Jan 2027" likhein.');
+      var a = num(r[h[H[4]]], f, '%'), b = num(r[h[H[5]]], f, '%');
+      if (a !== '' && b !== '' && Math.abs(a + b - 1) < 0.0001) { a = Math.round(a * 1e4) / 100; b = Math.round(b * 1e4) / 100; }
+      if (l === '' || q === '' || !(l > 0) || !(q > 0)) throw new Error('FOS Target: ' + f + ' (' + msMon(m) + ') ki limit aur sale target dono 0 se bade bharein.');
+      if (a === '' || b === '' || Math.abs(a + b - 100) > 0.01) throw new Error('FOS Target: ' + f + ' (' + msMon(m) + ') ke dono % ka total 100 hona chahiye.');
+      if (l > 1000) throw new Error('FOS Target: ' + f + ' ki limit lakh me likhein (jaise 20), rupaye me nahi.');
+      tgt.push([m, f, l, q, a, b]);
+    });
+  }
+  return {rows: rows, tgt: tgt, dup: dup, clash: Object.keys(clash)};
+}
+function msDiff(U) {
+  var O = {}, N = {}, g = {}, x = {gone: [], add: 0, fill: 0, blank: 0, ch: [], rm: [], nw: {T: {}, F: {}}, oth: 0};
+  MS.d.rows.forEach(function (r) { O[r[0]] = r; }); U.rows.forEach(function (r) { N[r[0]] = r; });
+  var S = {T: {}, F: {}}, W = {T: {}, F: {}}, mv = {T: {}, F: {}};
+  [['T', 4], ['F', 5]].forEach(function (z) {
+    MS.d.rows.forEach(function (r) { if (r[z[1]]) S[z[0]][msN(r[z[1]])] = r[z[1]]; }); U.rows.forEach(function (r) { if (r[z[1]]) W[z[0]][msN(r[z[1]])] = r[z[1]]; });
+  });
+  U.rows.forEach(function (r) {
+    var o = O[r[0]]; if (!o) { x.add++; return; }
+    if (msHalf(o) && !msHalf(r)) x.fill++;
+    if (o[3] !== r[3] && r[3]) x.oth++;
+    [['T', 4, 'TL'], ['F', 5, 'FOS']].forEach(function (z) {
+      var a = o[z[1]], b = r[z[1]]; if (msN(a) === msN(b)) return;
+      if (a && !b) x.blank++;
+      if (a && b) { var k = z[2] + ' ' + a + ' \u2192 ' + b; g[k] = (g[k] || 0) + 1; var m = mv[z[0]][msN(a)] = mv[z[0]][msN(a)] || {}; m[b] = (m[b] || 0) + 1; }
+    });
+  });
+  MS.d.rows.forEach(function (r) { if (!N[r[0]]) x.gone.push(r[2] || r[1]); });
+  x.ch = Object.keys(g).sort(function (a, b) { return g[b] - g[a]; }).map(function (k) { return [k, g[k]]; });
+  ['F', 'T'].forEach(function (k) {
+    x.nw[k] = Object.keys(W[k]).filter(function (v) { return !S[k][v]; }).map(function (v) { return W[k][v]; });
+    Object.keys(S[k]).forEach(function (v) { if (W[k][v]) return; var m = mv[k][v] || {}, b = Object.keys(m).sort(function (p, q) { return m[q] - m[p]; })[0] || ''; x.rm.push({k: k, v: v, n: S[k][v], to: b}); });
+    x['all' + k] = Object.keys(W[k]).sort().map(function (v) { return W[k][v]; });
+  });
+  x.half = U.rows.filter(msHalf).length;
+  return x;
+}
+function msHas(u, k, v) { var p = (k === 'F' ? 'FOS' : 'TL') + ':'; return u.acc.split('|').some(function (z) { z = z.trim(); return z.toUpperCase().indexOf(p) === 0 && msN(z.slice(p.length)) === v; }); }
+function msParse(file) {
+  if (!file) return; MS.err = ''; say('Excel padh rahe hain\u2026');
+  loadLib(XLSX_URL, function () { return window.XLSX; }, function () {
+    var rd = new FileReader();
+    rd.onload = function () {
+      try {
+        var U = msRead(XLSX.read(new Uint8Array(rd.result), {type: 'array'})); if (!U.rows.length) throw new Error('Master sheet khaali hai.');
+        U.x = msDiff(U); MS.ans = {};
+        U.x.rm.forEach(function (q) {
+          var h = MS.d.users.filter(function (u) { return msHas(u, q.k, q.v); }), one = h.filter(function (u) { return q.k === 'T' || !/TL:/i.test(u.acc); });
+          MS.ans[q.k + q.v] = {a: '', to: q.to, ol: one.length === 1 ? one[0].n : '', nl: '', h: h.map(function (u) { return u.n; })};
+        });
+        MS.up = U;
+      } catch (er) { MS.up = null; MS.err = er.message; }
+      say(''); render(); window.scrollTo(0, 0);
+    };
+    rd.readAsArrayBuffer(file);
+  }, function () { say(''); MS.err = 'Excel padhne ka tool load nahi hua. Internet check karein.'; render(); });
+}
+function msRev() {
+  var U = MS.up, x = U.x, W = '<div class="led" style="cursor:default">', li = [];
+  x.ch.slice(0, 40).forEach(function (c) { li.push('<b>' + c[1] + ' outlet</b>: ' + esc(c[0])); });
+  if (x.fill) li.push('<b>' + x.fill + ' adhure outlet</b> bhar gaye'); if (x.add) li.push('<b>' + x.add + ' naye outlet</b> jude'); if (x.oth) li.push('<b>' + x.oth + ' outlet</b> ka mobile badla'); if (U.tgt.length) li.push('<b>' + U.tgt.length + ' FOS target</b> save honge');
+  var h = W + '<b style="font-size:17px">Final karne se pehle dekh lein</b><div style="margin-top:8px;line-height:1.8;font-size:14px">' + (li.join('<br>') || 'TL / FOS me koi badlav nahi mila.' + (MS.d.at ? '' : ' Final karne par yahi Master lagu ho jayega.')) + '</div></div>';
+  var w = [];
+  if (x.gone.length) w.push(x.gone.length + ' outlet is Excel me nahi hain: ' + x.gone.slice(0, 6).join(', ') + (x.gone.length > 6 ? '\u2026' : '') + '. Inka TL / FOS khaali ho jayega.');
+  if (x.blank) w.push(x.blank + ' jagah pehle TL / FOS tha, ab khaali hai.');
+  if (x.half) w.push(x.half + ' outlet abhi bhi adhure hain. Ye sirf Admin aur Backend ko dikhenge.');
+  if (U.dup) w.push(U.dup + ' line do baar thi, ek hi li gayi.');
+  if (U.clash.length) w.push('Ek hi Tally naam par alag TL / FOS hai, pehli line li jayegi: ' + U.clash.slice(0, 5).join(', '));
+  if (x.nw.F.length || x.nw.T.length) w.push('Naye naam (spelling dekh lein): ' + x.nw.F.map(function (n) { return 'FOS ' + n; }).concat(x.nw.T.map(function (n) { return 'TL ' + n; })).join(', '));
+  if (w.length) h += '<div class="msgb m-a" style="line-height:1.7">' + w.map(function (t) { return '\u2022 ' + esc(t); }).join('<br>') + '</div>';
+  var sel = function (id, l, cur, no) { return '<select class="in" id="' + id + '" style="margin-top:4px">' + (no ? '<option value="">' + no + '</option>' : '') + l.map(function (n) { return '<option' + (n === cur ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select>'; };
+  x.rm.forEach(function (q, i) {
+    var a = MS.ans[q.k + q.v], t = q.k === 'F' ? 'FOS' : 'TL', us = MS.d.users.map(function (u) { return u.n; });
+    var op = function (v, b, s) { return '<label style="display:flex;gap:10px;border:1px solid ' + (a.a === v ? 'var(--acc)' : '#e5e7eb') + ';background:' + (a.a === v ? '#eef0ff' : '#fff') + ';border-radius:12px;padding:11px;margin-top:8px;cursor:pointer"><input type="radio" name="msq' + i + '" id="msq' + i + v + '" value="' + v + '"' + (a.a === v ? ' checked' : '') + ' style="width:20px;height:20px;flex:none"><span><b>' + b + '</b><span class="sub" style="display:block">' + s + '</span></span></label>'; };
+    h += W + '<b style="font-size:16px">' + t + ' "' + esc(q.n) + '" ab Master me nahi hai. Kya hua?</b>' + op('n', 'Naam badla hai', 'Aadmi wahi. Login aur PIN wahi, access naye naam par.') + op('r', 'Uski jagah naya aadmi', 'Access, baaki follow-up aur atki SRN naye aadmi ko.') + op('g', esc(q.n) + ' chala gaya', 'Outlet bant gaye. Follow-up us FOS ko jise outlet mila.');
+    if (a.a === 'n' || a.a === 'r') h += '<label class="fl">Naya naam</label>' + sel('msto' + i, x['all' + q.k], a.to, '\u2014 chunein \u2014');
+    if (a.a === 'r' || a.a === 'g') h += (a.h.length ? '<label class="fl">' + esc(q.n) + ' ka login</label>' + sel('msol' + i, a.h, a.ol, '\u2014 chunein \u2014') : '<div class="fnote" style="margin:10px 0 0">Kisi login ke paas is naam ka access nahi tha.</div>') +
+      '<label class="fl">' + (a.a === 'r' ? 'Naye aadmi ka login' : 'Atki SRN kaun poori karega') + '</label>' + sel('msnl' + i, us.filter(function (n) { return n !== a.ol; }), a.nl, a.a === 'r' ? 'Login abhi nahi bana' : 'Koi nahi (sirf Admin)') +
+      (a.a === 'r' && !a.nl ? '<div class="fnote" style="margin:6px 0 0">Users sheet me login banakar access dena hoga. Tab tak atki SRN sirf Admin poori kar sakta hai.</div>' : '');
+    h += '</div>';
+  });
+  return h + (MS.msg ? '<div class="msgb m-r">' + esc(MS.msg) + '</div>' : '') + '<div style="padding:0 16px"><button class="big" data-a="ms_go">Final karein</button><button class="bt" data-a="ms_no" style="width:100%;margin-top:10px">Upload rad karein</button></div><div style="height:30px"></div>';
+}
+function msChange(t) {
+  var m = String(t.id || '').match(/^ms(q|to|ol|nl)(\d+)/); if (t.id === 'msfile') { msParse(t.files[0]); return true; }
+  if (!m || !MS.up) return false;
+  var q = MS.up.x.rm[+m[2]], a = MS.ans[q.k + q.v], y = window.scrollY; a[m[1] === 'q' ? 'a' : m[1]] = t.value; if (m[1] === 'ol' && a.nl === a.ol) a.nl = ''; MS.msg = '';
+  render(); window.scrollTo(0, y); return true;
+}
+function msFresh() { MS.d = null; MS.up = null; MS.ans = {}; MS.msg = ''; R.d = null; R.ac = null; K.d = null; N.list = null; ADH.d = null; IC.d = null; }
+function msAct(a) {
+  if (a === 'ms_ref') { MS.d = null; MS.up = null; MS.err = ''; render(); return msLoad(); }
+  if (a === 'ms_dl') return msDownload();
+  if (a === 'ms_no') { MS.up = null; MS.msg = ''; render(); return window.scrollTo(0, 0); }
+  if (a === 'ms_undo') { if (!confirm('Pakka? Master aur access pichhle final se pehle jaisa ho jayega.')) return; return call('undoMaster', [token], function (r) { msFresh(); load(null, '<b>\u21a9 Pehle jaisa ho gaya.</b>' + (r.skip.length ? ' Inka access haath se badla tha, use nahi chheda: ' + esc(r.skip.join(', ')) : '')); msLoad(); }); }
+  if (a === 'ms_go') {
+    var U = MS.up, ans = {F: {}, T: {}}, bad = '';
+    U.x.rm.forEach(function (q) {
+      var z = MS.ans[q.k + q.v], n = (q.k === 'F' ? 'FOS' : 'TL') + ' "' + q.n + '"'; if (bad) return;
+      if (!z.a) bad = n + ' ka jawab chunein.'; else if (z.a !== 'g' && !z.to) bad = n + ' ka naya naam chunein.'; else if (z.a === 'r' && z.h.length && !z.ol) bad = n + ' ka purana login chunein.';
+      ans[q.k][q.v] = {a: z.a, to: z.to, ol: z.ol, nl: z.nl};
+    });
+    if (bad) { MS.msg = bad; render(); return window.scrollTo(0, document.body.scrollHeight); }
+    return call('saveMaster', [token, {rows: U.rows, tgt: U.tgt, ans: ans}], function (r) { msFresh(); load(null, '<b>\u2714 Master final ho gaya: ' + r.n + ' outlet.</b>' + (r.acc ? ' ' + r.acc + ' login ka access badla.' : '')); msLoad(); window.scrollTo(0, 0); });
+  }
+}
+
+/* ================= Incentive ================= */
+var IC = {d: null, err: '', loading: false, m: '', cl: {}};
+function icL(n) { return n == null ? '\u2014' : (n < 0 ? '-' : '') + '\u20b9' + (Math.abs(n) / 1e5).toFixed(2) + ' lakh'; }
+function icLoad() {
+  if (IC.loading) return; IC.loading = true;
+  google.script.run.withSuccessHandler(function (r) { IC.loading = false; IC.d = r; IC.m = r.month; IC.err = ''; if (view === 'inc') render(); }).withFailureHandler(msFail(IC, 'inc')).getInc(token, IC.m);
+}
+function icPill(ok, a, b) { return ok == null ? '<span class="pill" style="margin:0;background:#eef0f6;color:#4b5563">Data nahi</span>' : '<span class="pill" style="margin:0;background:' + (ok ? '#dcfce7;color:#166534' : '#fef3c7;color:#92400e') + '">' + (ok ? a : b) + '</span>'; }
+function icRow(a, b) { return '<div class="row" style="padding:3px 0;font-size:14px"><span class="sub">' + a + '</span><b>' + b + '</b></div>'; }
+function icNote(ok, t) { return '<div style="border-radius:10px;padding:10px;font-size:14px;line-height:1.5;margin-top:8px;background:' + (ok ? '#dcfce7;color:#166534' : '#fef3c7;color:#92400e') + '">' + t + '</div>'; }
+function icAll(o) { return o.ok1 === false || o.ok2 === false ? false : o.ok1 == null || o.ok2 == null ? null : true; }
+function icWhy(o) { // mahine ke baad: kya mila, kya nahi aur kyon
+  var l = [];
+  if (o.ok1 == null) l.push('Stock vs OD ka data nahi tha, isliye ' + o.w1 + '% nahi mila.'); else if (!o.ok1) l.push('Stock vs OD average limit se ' + inr(o.avg - o.lim) + ' zyada raha, isliye ' + o.w1 + '% nahi mila.');
+  if (!o.ok2) l.push('Sale target se ' + (o.q - o.s) + ' pcs kam rahi, isliye ' + o.w2 + '% nahi mila.');
+  return l;
+}
+function icFull(o, D) {
+  var W = '<div class="led" style="cursor:default">', run = D.run, h = '';
+  h += W + '<div class="row"><b style="font-size:16px">Stock vs OD ka average</b>' + icPill(o.ok1, run ? 'Track par' : o.w1 + '% mila', run ? 'Peeche' : o.w1 + '% nahi mila') + '</div><div style="margin-top:6px">' + icRow(run ? 'Abhi tak ka average' : 'Mahine ka average', icL(o.avg)) + icRow('Limit', icL(o.lim)) + (run && o.now != null ? icRow('Aakhri Stock vs OD', icL(o.now)) : '') + icRow('Weightage', o.w1 + '%') + '</div>';
+  if (run && o.n && o.rem > 0) h += o.nd < 0 ? icNote(false, 'Average itna upar hai ki baaki ' + o.rem + ' din me limit ke andar lana mushkil hai. Jitna ho sake kam karein.')
+    : o.ok1 ? icNote(true, 'Baaki ' + o.rem + ' din average ' + icL(o.nd) + ' tak rakh sakte hain.')
+    : icNote(false, 'Average limit se ' + icL(o.avg - o.lim) + ' zyada hai. Baaki ' + o.rem + ' din average ' + icL(o.nd) + ' ke andar rakhein' + (o.now > o.nd ? ', yaani aakhri Stock vs OD se ' + icL(o.now - o.nd) + ' kam.' : '.'));
+  h += '</div>' + W + '<div class="row"><b style="font-size:16px">Total sale</b>' + icPill(o.ok2, run ? (o.s >= o.q ? 'Target poora' : 'Track par') : o.w2 + '% mila', run ? 'Peeche' : o.w2 + '% nahi mila') + '</div><div class="bar"><i style="width:' + Math.min(100, Math.round(o.s / o.q * 100)) + '%"></i></div><div style="margin-top:6px">' + icRow('Ho gayi', o.s + ' / ' + o.q + ' pcs') + (run && o.sd ? icRow('Ab tak roz ka average', (o.s / o.sd).toFixed(1) + ' pcs') : '') + icRow('Weightage', o.w2 + '%') + '</div>';
+  if (run) h += o.rq === 0 ? icNote(true, 'Sale target poora ho gaya.') : o.rq != null ? icNote(!!o.ok2, 'Target ke liye baaki ' + o.srem + ' din roz ' + o.rq + ' pcs sale chahiye.') : '';
+  return h + '</div>';
+}
+function icSent(f) { try { return !!JSON.parse(localStorage.getItem('icS' + IC.m + data.user.area) || '{}')[msN(f)]; } catch (e) { return false; } }
+function icHtml() {
+  var D = IC.d, adm = data.user.role === 'admin', W = '<div class="led" style="cursor:default">';
+  var h = backbar(adm ? 'Incentive' : 'Mera incentive', (adm ? '<button class="ic2" data-a="ic_xl">\u2b07</button>' : '') + '<button class="ic2" data-a="ic_ref">\u21bb</button>') + arBar();
+  if (IC.err) return h + '<div class="msgb m-r">' + esc(IC.err) + '</div>';
+  if (!D) return h + '<div class="fnote">Load ho raha hai\u2026</div>';
+  if (D.months.length > 1) h += '<div style="padding:10px 16px 0"><select class="in" id="icm">' + D.months.map(function (m) { return '<option value="' + m + '"' + (m === D.month ? ' selected' : '') + '>' + msMon(m) + '</option>'; }).join('') + '</select></div>';
+  h += '<div class="fnote">' + (D.run ? (D.od.slice(0, 7) === D.month ? 'Stock vs OD ' + fdate(D.od) + ' tak' : 'Is mahine ki Stock vs OD report abhi nahi aayi') + (D.list[0] && D.list[0].sEnd ? ' \u00b7 Sale ' + fdate(D.month + '-' + p2(D.list[0].sEnd)) + ' tak' : '')
+    : D.done ? (D.open ? 'Final taiyaar. Aaj dobara upload hui to badal sakta hai, isliye kal bhejna behtar.' : 'Final hisaab') + (D.det ? ' \u00b7 roz ka hisaab ' + (new Date().getDate() > 15 ? 'agli upload par hatega' : '15 tareekh tak rahega') : ' \u00b7 roz ka hisaab hat chuka hai')
+    : 'Aakhri din ki sale abhi aani hai. Agli Stock / Sale file ke baad final hoga.') + '</div>';
+  if (!D.list.length) return h + W + (adm ? 'Is mahine ka koi data nahi.' : 'Is mahine ka target abhi nahi bhara gaya.') + '</div>';
+  if (!adm) return h + D.list.map(function (o) {
+    return W + '<div class="row"><b style="font-size:17px">' + esc(o.f) + ', ' + msMon(D.month) + '</b>' + (D.run ? icPill(icAll(o), 'Track par', 'Peeche') : D.done ? '<b style="font-size:20px">' + o.sc + '%</b>' : '') + '</div>' + (D.done ? icNote(!icWhy(o).length, icWhy(o).map(esc).join('<br>') || 'Dono target poore. Badhiya kaam!') : '') + '</div>' + (D.run || D.done ? icFull(o, D) : '');
+  }).join('') + '<div style="height:24px"></div>';
+  var nt = D.list.filter(function (o) { return o.lim == null && !o.gone; }).length;
+  if (nt) h += '<div class="msgb m-a">' + nt + ' FOS ka target nahi bhara. TL / FOS Master ki Excel me "FOS Target" sheet bharein. <b data-go="mst" style="text-decoration:underline;cursor:pointer">Master kholein</b></div>';
+  h += D.list.map(function (o, i) {
+    var x = W + '<div class="row"><div><b style="font-size:16px">' + esc(o.f) + '</b>' + (o.tl ? '<div class="sub">TL ' + esc(o.tl) + (D.run && o.st > 1 ? ' \u00b7 ' + o.st + ' tareekh se' : '') + '</div>' : '') + '</div>' + (o.lim == null ? '<span class="pill" style="margin:0;background:#eef0f6;color:#4b5563">' + (o.gone ? 'Ab Master me nahi' : 'Target nahi') + '</span>' : D.run ? icPill(icAll(o), 'Track par', 'Peeche') : D.done ? '<b style="font-size:20px">' + o.sc + '%</b>' : '') + '</div><div style="margin-top:6px">' +
+      icRow('Stock vs OD average', icL(o.avg) + (o.lim == null ? '' : ' / ' + icL(o.lim)) + (o.ok1 == null ? '' : o.ok1 ? ' \u2705' : ' \u274c')) + icRow('Sale', o.s + (o.q == null ? '' : ' / ' + o.q) + ' pcs' + (o.ok2 == null || o.q == null ? '' : o.ok2 ? ' \u2705' : ' \u274c')) + '</div>';
+    if (o.lim != null && D.run) x += '<div class="sub" style="margin-top:4px">' + (o.nd != null && o.nd >= 0 ? 'Baaki din average ' + icL(o.nd) + ' tak' : '') + (o.rq ? (o.nd != null && o.nd >= 0 ? ' \u00b7 ' : '') + 'roz ' + o.rq + ' pcs sale chahiye' : '') + '</div>';
+    if (o.lim != null && D.done) x += (D.det ? '<button class="bt p" data-a="ic_sh" data-i="' + i + '" style="width:100%;margin-top:10px">WhatsApp par bhejein</button>' : '') + (icSent(o.f) ? '<div class="sub" style="margin-top:6px;color:#166534">\u2714 Bhej diya</div>' : '');
+    return x + '</div>';
+  }).join('');
+  return h + '<div style="height:24px"></div>';
+}
+function icCard(o, D) {
+  var tb = function (a, b) { var h = '<table style="width:100%;border-collapse:collapse;font-size:15px"><tr style="color:#6b7280;font-size:13px"><td style="padding:4px 6px">' + MS_MON[+D.month.slice(5) - 1] + '</td><td style="text-align:right;padding:4px 6px">S/OD</td><td style="text-align:right;padding:4px 6px">Sale</td></tr>', s = Math.max(1, o.st || 1);
+    for (var d = a; d <= b; d++) { var v = o.od[d - s], up = v != null && v > o.lim; h += '<tr style="border-top:1px solid #e5e7eb"><td style="padding:4px 6px">' + d + '</td><td style="text-align:right;padding:4px 6px;' + (up ? 'background:#fef3c7;color:#92400e' : '') + '">' + (v == null ? '\u2014' : (v / 1e5).toFixed(2)) + '</td><td style="text-align:right;padding:4px 6px">' + (o.sl[d] || 0) + '</td></tr>'; }
+    return h + '</table>'; };
+  var ln = function (a, b, ok, w) { return '<div style="border:1px solid #e5e7eb;border-radius:12px;padding:12px;flex:1"><div style="font-size:14px;color:#6b7280">' + a + '</div><div style="font-size:21px;font-weight:800;margin:2px 0">' + b[0] + '</div><div style="font-size:14px;color:#374151">' + b[1] + '</div><div style="margin-top:8px;font-size:15px;font-weight:700;color:' + (ok ? '#166534' : '#b91c1c') + '">' + (ok ? '\u2714 ' + w + '% mila' : '\u2716 ' + w + '% nahi mila') + '</div></div>'; };
+  var why = icWhy(o), half = Math.ceil(o.T / 2);
+  return '<div style="width:600px;background:#fff;color:#111827;font:16px/1.45 \'Segoe UI\',Roboto,\'Noto Sans\',sans-serif"><div style="background:#4338ca;color:#fff;padding:18px 22px"><div style="font-size:14px">Shree Siddhi Enterprises</div><div style="font-size:25px;font-weight:800">' + esc(o.f) + '</div><div style="font-size:16px">' + msMon(D.month) + ' ka incentive hisaab</div></div><div style="padding:18px 22px">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><div style="font-size:19px;font-weight:700">Kul incentive mila</div><div style="font-size:36px;font-weight:800">' + o.sc + '%</div></div><div style="display:flex;gap:12px">' +
+    ln('Stock vs OD average', [icL(o.avg), 'Limit ' + icL(o.lim)], o.ok1, o.w1) + ln('Total sale', [o.s + ' pcs', 'Target ' + o.q + ' pcs'], o.ok2, o.w2) + '</div>' +
+    '<div style="border-radius:12px;padding:12px;margin-top:14px;' + (why.length ? 'background:#fef3c7;color:#92400e' : 'background:#dcfce7;color:#166534') + '">' + (why.map(esc).join('<br>') || 'Dono target poore. Badhiya kaam!') + '</div>' +
+    '<div style="font-size:17px;font-weight:700;margin:18px 0 6px">Roz ka hisaab</div><div style="display:flex;gap:22px"><div style="flex:1">' + tb(1, half) + '</div><div style="flex:1">' + tb(half + 1, o.T) + '</div></div><div style="font-size:13px;color:#6b7280;margin-top:10px">S/OD = Stock vs OD ka pending, lakh me. Rangeen din limit se upar the.</div></div></div>';
+}
+function icMsg(o, D) {
+  return 'Namaste *' + o.f + '* ji,\n\n*' + msMon(D.month) + '* ka incentive hisaab:\n\nStock vs OD average: ' + icL(o.avg) + ' (limit ' + icL(o.lim) + ') - ' + o.w1 + '% ' + (o.ok1 ? 'mila' : 'nahi mila') + '\nSale: ' + o.s + ' pcs (target ' + o.q + ') - ' + o.w2 + '% ' + (o.ok2 ? 'mila' : 'nahi mila') + '\n\n*Kul: ' + o.sc + '%*\n\nRoz ka hisaab card me hai.\n\nShree Siddhi Enterprises';
+}
+function icAct(a, btn) {
+  var D = IC.d;
+  if (a === 'ic_ref') { IC.d = null; IC.err = ''; render(); return icLoad(); }
+  if (a === 'ic_sh') {
+    var o = D.list[+btn.getAttribute('data-i')], k = 'icS' + IC.m + data.user.area;
+    try { var s = JSON.parse(localStorage.getItem(k) || '{}'); s[msN(o.f)] = 1; localStorage.setItem(k, JSON.stringify(s)); } catch (e) {}
+    if (!/Bhej diya/.test(btn.parentNode.textContent)) btn.insertAdjacentHTML('afterend', '<div class="sub" style="margin-top:6px;color:#166534">\u2714 Bhej diya</div>');
+    return renderShare(icCard(o, D), 'Incentive_' + safeName(o.f) + '_' + D.month + '.png', icMsg(o, D), '', btn);
+  }
+  if (a === 'ic_xl') {
+    if (!D || !D.list.length) return say('Is mahine ka data nahi hai.');
+    say('Excel ban rahi hai\u2026');
+    return loadLib(XLSX_URL, function () { return window.XLSX; }, function () {
+      var wb = XLSX.utils.book_new(), A = [['FOS', 'TL', 'Stock vs OD average', 'Limit', 'Sale', 'Sale target', 'Stock vs OD %', 'Sale %', 'Mila %']], B = [['Tareekh', 'FOS', 'Stock vs OD', 'Sale']];
+      D.list.forEach(function (o) { A.push([o.f, o.tl, o.avg, o.lim, o.s, o.q, o.w1, o.w2, D.done && o.sc != null ? o.sc : ''].map(function (v) { return v == null ? '' : v; }));
+        if (o.od) for (var d = 1; d <= o.T; d++) { var v = o.st ? o.od[d - o.st] : null; if (v != null || o.sl[d]) B.push([D.month + '-' + p2(d), o.f, v == null ? '' : Math.round(v), o.sl[d] || 0]); } });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(A), 'Summary'); if (B.length > 1) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(B), 'Roz ka hisaab');
+      XLSX.writeFile(wb, 'Incentive_' + (data.user.area === 'J' ? 'Jhabua_' : 'Main_') + D.month + '.xlsx'); say('');
     }, function () { say('Excel tool load nahi hua. Internet check karein.'); });
   }
 }
