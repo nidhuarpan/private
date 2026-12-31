@@ -302,7 +302,7 @@ function showLock(kind, title, text) {
 }
 function isBack() { return data && (data.user.role === 'backend' || data.user.role === 'admin'); }
 function out() {
-  DR = {f: '', t: ''}; aq = ''; BL.d = null; BL.k = ''; BL.loading = false; MS.d = null; MS.up = null; IC.d = null; IC.err = ''; IC.m = ''; EXP.d = null; EXP.m = ''; SC.mine = null; SC.html = ''; SC.idx = null; SC.cur = null; SC.msg = ''; DY.d = null; DY.off = null; DY.loading = false; DY.q = '';
+  DR = {f: '', t: ''}; aq = ''; BL.d = null; BL.k = ''; BL.fm = null; BL.ky = null; BL.loading = false; MS.d = null; MS.up = null; GS.d = null; GS.up = null; GS.loading = false; IC.d = null; IC.err = ''; IC.m = ''; EXP.d = null; EXP.m = ''; SC.mine = null; SC.html = ''; SC.idx = null; SC.cur = null; SC.msg = ''; DY.d = null; DY.off = null; DY.loading = false; DY.q = '';
   try { localStorage.removeItem('srn_tok'); } catch (e) {}
   lastV = null; N.list = null; N.loading = false; TK.d = null; TK.loading = false; TK.to = {}; TK.err = ''; ADH.d = null; ADH.loading = false; R.d = null; K.d = null; AL.d = null; AL.today = null; AL.pr = null; token = ''; data = null; sel = {}; view = 'home'; $('toast').hidden = true; $('msg').hidden = true; $('app').hidden = true; $('loginv').hidden = false; $('overlay').hidden = true;
   $('pin').value = ''; pinDraw(); $('lbtn').disabled = false;
@@ -1020,7 +1020,7 @@ function render() {
   if (data.user.role !== 'admin' && view === 'adh') view = 'work';
   if (!schMgr() && view === 'sch') view = 'schv';
   if (!schMgr() && view === 'exp') view = 'work';
-  if (!schMgr() && view === 'fuh') view = 'work';
+  if (!schMgr() && (view === 'fuh' || view === 'gst')) view = 'work';
   if (view === 'bal' && !data.user.rep) view = 'home';
   if (data.user.role !== 'admin' && (view === 'mst' || (view === 'inc' && !data.user.rep))) view = 'work';
   if (data.user.rep && N.list === null && !N.loading) loadNotes(true);
@@ -1028,7 +1028,7 @@ function render() {
   if (AL_VIEWS.indexOf(view) > -1) { var okA = data.user.role === 'admin' || (view === 'alcards' && data.user.area === 'J'); if (!okA || ((view === 'alsheet' || view === 'alrev' || view === 'almod') && !AL.d) || (view === 'alres' && !AL.today) || (view === 'alprio' && !AL.pe)) view = (data.user.role === 'admin' && view !== 'alhome' && view !== 'alcards') ? 'alhome' : 'work'; }
   if (data.user.role !== 'admin' && data.user.role !== 'backend' && view === 'bupload') view = 'brep';
   if (data.user.role !== 'admin' && data.user.role !== 'backend' && view === 'bstkup') view = 'bstk';
-  var h = {bal: balHtml, mst: msHtml, inc: icHtml, fuh: fuhHtml, exp: expHtml, schv: schvHtml, sch: schAdmHtml, bdays: bdaysHtml, almod: alModHtml, adh: adhHtml, task: taskHtml, alhome: alHomeHtml, alprio: alPrioHtml, alsheet: alSheetHtml, alrev: alRevHtml, alres: alResHtml, alcards: alcHtml, work: workHtml, bfu: bfuHtml, brep: brepHtml, bstk: bstkHtml, bmod: bmodHtml, bzero: bzeroHtml, bstkup: bstkupHtml, bupload: buploadHtml, baccess: baccessHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
+  var h = {bal: balHtml, mst: msHtml, gst: gsHtml, inc: icHtml, fuh: fuhHtml, exp: expHtml, schv: schvHtml, sch: schAdmHtml, bdays: bdaysHtml, almod: alModHtml, adh: adhHtml, task: taskHtml, alhome: alHomeHtml, alprio: alPrioHtml, alsheet: alSheetHtml, alrev: alRevHtml, alres: alResHtml, alcards: alcHtml, work: workHtml, bfu: bfuHtml, brep: brepHtml, bstk: bstkHtml, bmod: bmodHtml, bzero: bzeroHtml, bstkup: bstkupHtml, bupload: buploadHtml, baccess: baccessHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
   $('screen').innerHTML = h;
   if (view === 'srn') fillList();
   if (view === 'bucket') fillBucket();
@@ -1089,6 +1089,8 @@ function go(v, el) {
   if (v === 'back' && view === 'fuh') v = 'work';
   if (v === 'back' && view === 'bal') { if (BL.k && blGet()) { BL.k = ''; render(); return window.scrollTo(0, BL.y || 0); } v = 'work'; }
   if (v === 'bal' && data.user.rep) { view = 'bal'; BL.d = null; BL.err = ''; BL.k = ''; BL.f = 'p'; BL.tl = ''; BL.q = ''; render(); blLoad(); return window.scrollTo(0, 0); }
+  if (v === 'back' && view === 'gst') { if (GS.up) { GS.up = null; return render(); } v = 'work'; }
+  if (v === 'gst' && schMgr()) { view = 'gst'; GS.d = null; GS.up = null; GS.err = ''; render(); gsLoad(); return window.scrollTo(0, 0); }
   if (v === 'back' && view === 'mst') { if (MS.up) { MS.up = null; return render(); } v = 'work'; }
   if (v === 'back' && view === 'inc') v = 'work';
   if (v === 'mst' && data.user.role === 'admin') { view = 'mst'; MS.d = null; MS.up = null; MS.err = ''; MS.msg = ''; render(); msLoad(); return window.scrollTo(0, 0); }
@@ -1241,6 +1243,10 @@ $('screen').addEventListener('input', function (ev) {
   if (t.id === 'fhq') { FH.q = t.value; return fhFill(); }
   if (t.id === 'fhby') { FH.by = t.value; return fhFill(); }
   if (t.id === 'blq') { BL.q = t.value; $('bll').innerHTML = blListHtml(); return; }
+  if (BL.fm && /^bl(own|sg|post)$/.test(t.id)) { BL.fm[t.id.slice(2)] = t.value; return; }
+  if (BL.ky && /^bky(no|own|shop)$/.test(t.id)) { BL.ky[t.id.slice(3)] = t.value; return; }
+  if (BL.ky && t.id === 'bkyph') { var ks = BL.ky, kf = t.files && t.files[0]; if (kf) expPhoto(kf, function (b) { ks.b64 = b; if (view === 'bal' && BL.ky === ks) render(); }); return; }
+  if (BL.fm && t.id === 'blrole') { BL.fm.role = t.value; return render(); }
   if (t.id === 'blmon') { BL.d = null; BL.tl = ''; render(); return blLoad(t.value); }
   if (t.id === 'search') { q = t.value; return fillList(); }
   if (t.id === 'tsearch') { q = t.value; var s = q.toLowerCase(), live = data.entries.filter(function (e) { return e.status !== 'rejected'; }); return ($('tlist').innerHTML = tlistHtml(live.filter(function (e) { return (ttab === 'open' ? !allDel(e) : allDel(e)) && hit(e, s); }))); }
@@ -1262,6 +1268,7 @@ $('screen').addEventListener('focusout', function (ev) {
 });
 $('screen').onchange = function (ev) {
   var t = ev.target, kind = t.getAttribute('data-a');
+  if (t.id === 'gsfile') return gsParse(t.files[0]);
   if (view === 'mst' && msChange(t)) return;
   if (t.id === 'icm') { IC.m = t.value; IC.d = null; render(); return icLoad(); }
   if (data && data.user.role === 'admin' && alChange(t)) return;
@@ -1316,6 +1323,7 @@ function doAct(btn) {
   if (a.indexOf('ex_') === 0) return exAct(a, btn);
   if (a.indexOf('fh_') === 0) return fhAct(a, btn);
   if (a.indexOf('bl_') === 0) return blAct(a, btn);
+  if (a.indexOf('gs_') === 0) return gsAct(a);
   if (a.indexOf('ms_') === 0) return msAct(a);
   if (a.indexOf('ic_') === 0) return icAct(a, btn);
   if (a.indexOf('adh_') === 0) { if (data.user.role !== 'admin') return; return adhAct(a, btn); }
@@ -1510,7 +1518,7 @@ function workHtml() {
   bkeys().forEach(function (k) { bitems(k).forEach(function (i) { if (isLate(i, k) && k !== 'market') late++; }); });
   var h = '<div class="hd"><div class="row"><small>SHREE SIDDHI ENTERPRISES</small><div class="row g8"><button class="ic2" data-a="refresh">↻</button><div class="av2" data-go="profile">' + esc(u.name.charAt(0).toUpperCase()) + '</div></div></div><h1>Namaste, ' + esc(u.name) + ' 👋</h1><small>' + (u.area === 'J' ? 'Jhabua ke Work Place me aapka swagat hai' : 'Shree Siddhi Enterprises ke Work Place me aapka swagat hai') + '</small></div>';
   var tile = function (attr, ic, title, sub, badge) { return '<div class="hero2" ' + attr + ' style="margin-bottom:12px"><div class="hn" style="font-size:34px">' + ic + '</div><div style="flex:1"><b style="font-size:19px">' + title + '</b><div class="sub">' + sub + '</div></div>' + (badge ? '<span class="late" style="font-weight:800;font-size:16px;margin-right:6px">' + badge + '</span>' : '') + '<div class="arr">›</div></div>'; };
-  h += '<div class="wrap">' + arBar() + tkCard() + (u.area === 'J' ? tile('data-go="alcards"', '\ud83c\udfaf', 'Aaj ka Allocation', 'Retailers ko card bhejein (Jhabua)') : '') + fuTile() + tile('data-go="bal"', '🤝', 'Balance Confirmation', 'Har mahine, Aadhaar e-sign') + (u.role === 'market' && data.inc ? tile('data-go="inc"', '🏆', 'Mera incentive', 'Track par hain ya nahi dekhein') : '') +
+  h += '<div class="wrap">' + arBar() + tkCard() + (u.area === 'J' ? tile('data-go="alcards"', '\ud83c\udfaf', 'Aaj ka Allocation', 'Retailers ko card bhejein (Jhabua)') : '') + fuTile() + tile('data-go="bal"', '🤝', 'Balance Confirmation', 'Har mahine, Aadhaar e-sign') + (schMgr() ? tile('data-go="gst"', '\ud83e\uddfe', 'GST / Maalik ke naam', 'Excel se GST number aur naam bharein') : '') + (u.role === 'market' && data.inc ? tile('data-go="inc"', '🏆', 'Mera incentive', 'Track par hain ya nahi dekhein') : '') +
     tile('data-go="home"', '📦', 'SRN', late ? '<span class="late">⏰ ' + late + ' kaam atke hue hain</span>' : p.length ? 'Khule SRN dekhein' : 'Handset transfer aur adjustment', p.length) +
     '<div class="dh" style="margin:6px 2px 8px">REPORT</div>' + schTile() +
     tile('data-go="brep" data-rgo="sod"', '💰', 'Stock vs OD Report', 'Outlet wise') +
@@ -2584,7 +2592,7 @@ function bfuHtml() {
 
 
 function isDesk() { try { return window.matchMedia('(min-width: 900px)').matches; } catch (e) { return false; } }
-var navKey = {bal: 'bal', mst: 'work', inc: 'work', fuh: 'work', exp: 'work', schv: 'work', sch: 'work', almod: 'alhome', adh: 'adh', task: 'task', alhome: 'alhome', alprio: 'alhome', alsheet: 'alhome', alrev: 'alhome', alres: 'alhome', alcards: 'alhome', work: 'work', bfu: 'bfu', home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'hisaab', brep: 'brep', bupload: 'brep', baccess: 'brep', bstk: 'bstk', bstkup: 'bstk', bmod: 'bmod', bzero: 'bzero', bdays: 'bzero', profile: 'profile', report: 'profile', activity: 'profile'};
+var navKey = {gst: 'work', bal: 'bal', mst: 'work', inc: 'work', fuh: 'work', exp: 'work', schv: 'work', sch: 'work', almod: 'alhome', adh: 'adh', task: 'task', alhome: 'alhome', alprio: 'alhome', alsheet: 'alhome', alrev: 'alhome', alres: 'alhome', alcards: 'alhome', work: 'work', bfu: 'bfu', home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'hisaab', brep: 'brep', bupload: 'brep', baccess: 'brep', bstk: 'bstk', bstkup: 'bstk', bmod: 'bmod', bzero: 'bzero', bdays: 'bzero', profile: 'profile', report: 'profile', activity: 'profile'};
 function deskNav() {
   var u = data.user, rep = u.rep, c = rep ? fuCount() : {od: 0, td: 0}, tot = c.od + c.td;
   var items = rep ? [['work', '🏠', 'Work Place'], ['bfu', '🔔', 'Follow-up', tot], ['bal', '🤝', 'Balance Confirmation'], ['home', '📦', 'SRN'], ['srn', '📋', 'Sab SRN'], ['brep:sod', '💰', 'Stock vs OD'], ['brep:o18', '⏳', 'Above 18 Days'], ['bstk', '📱', 'Stock Report'], ['bzero', '🚫', '0 Days Stock Report'], ['bmod', '🔍', 'Model Search']].concat(u.role === 'admin' ? [['alhome', '🎯', 'Allocation'], ['adh', '🧩', 'Adhure Outlet', ADH.d ? ADH.d.items.length : 0]] : []).concat([['task', '📝', 'Task', tkMine().length], ['hisaab', '📒', 'Outlet Hisaab'], ['profile', '👤', 'Profile']])
@@ -3710,7 +3718,7 @@ function fhAct(a, btn) {
 }
 
 /* ================= Balance Confirmation (Leegality Aadhaar e-sign) ================= */
-var BL = {d: null, err: '', loading: false, f: 'p', tl: '', q: '', k: '', sy: 0};
+var BL = {d: null, err: '', loading: false, f: 'p', tl: '', q: '', k: '', sy: 0, fm: null, ky: null};
 var BL_ST = {'new': ['Baaki', '#fef3c7', '#92400e'], mk: ['Ban raha hai', '#e5e7eb', '#374151'], sent: ['Link bheja', '#dbeafe', '#1e3a8a'], sign: ['Sign hua', '#dcfce7', '#166534'], rej: ['Aapatti', '#fee2e2', '#991b1b']};
 function blD(s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : ''; }
 function blA(n) { return '\u20b9' + Number(n).toLocaleString('en-IN', {maximumFractionDigits: 2, minimumFractionDigits: n % 1 ? 2 : 0}); }
@@ -3728,12 +3736,65 @@ function blSync(n, id) {
   var me = ++BL.sy, mo = BL.d.month, tk = token;
   google.script.run.withSuccessHandler(function (r) {
     if (token !== tk || !BL.d) return;
-    if (r.d && BL.d.month === mo) { BL.d = r.d; if (view === 'bal') { if (document.activeElement && document.activeElement.id === 'blq') $('bll').innerHTML = blListHtml(); else render(); } }
+    if (r.d && BL.d.month === mo) { BL.d = r.d; if (view === 'bal') { var ae = document.activeElement; if (ae && ae.id === 'blq') $('bll').innerHTML = blListHtml(); else if (!(ae && /^b(l|ky)(own|sg|post|no|shop)$/.test(ae.id))) render(); } }
     if (id && view === 'bal') { var x = blGet(); toast(x && x.s === 'sign' ? '<b>\u2705 Sign ho gaya</b>' : x && x.s === 'rej' ? '<b>Retailer ne aapatti ki hai</b>' : 'Abhi sign nahi hua.'); }
     if (r.more && me === BL.sy && view === 'bal') blSync(n + 1);
   }).withFailureHandler(function (e) { if (token === tk && view === 'bal' && !/LOGIN$/.test(e.message)) say(e.message.replace(/^Error: /, '')); }).balSync(token, mo, id || '');
 }
-function blMsg(x) { return 'नमस्ते 🙏 ' + x.n + '\nकृपया ' + blD(x.d) + ' तक का अपना बैलेंस देखकर आधार से ई-साइन करें:\n' + x.url + '\nShree Siddhi Enterprises'; }
+function blMsg(x) { return 'नमस्ते 🙏 ' + x.n + '\nकृपया ' + blD(x.d) + ' तक का अपना बैलेंस देखकर आधार से ई-साइन करें:\n' + x.url + '\n' + BL.d.firm; }
+var BL_RL = {owner: 'Maalik', partner: 'Saajhedaar', auth: 'Adhikrit vyakti'};
+/* Aadhaar ka naam aur bhara hua naam: chhote naam ke saare shabd bade me hone chahiye */
+function blSame(a, b) {
+  var t = function (v) { return nm(v).replace(/[^a-z\u0900-\u097f ]/g, ' ').split(/\s+/).filter(Boolean); }, x = t(a), y = t(b); if (!x.length || !y.length) return true;
+  if (/[\u0900-\u097f]/.test(x.join('')) !== /[\u0900-\u097f]/.test(y.join(''))) return true;
+  if (x.length > y.length) { var z = x; x = y; y = z; }
+  return x.join('') === y.join('') || x.every(function (w) { return y.indexOf(w) > -1; });
+}
+function blRoles(x) { return x.kt === 'P' ? ['owner'] : x.ky === 'P' ? ['owner', 'auth'] : x.ky === 'F' ? ['partner', 'auth'] : ['auth']; }
+function blForm(x) { var L = blRoles(x); if (!BL.fm || BL.fm.k !== x.k || L.indexOf(BL.fm.role) < 0) { var o = L.indexOf(x.role) > -1; BL.fm = {k: x.k, role: o ? x.role : L[0], sg: o && x.role !== 'owner' ? x.sg || '' : '', post: o ? x.post || '' : ''}; } return BL.fm; }
+function blWho(x) {
+  var f = blForm(x), t = function (v) { return String(v || '').trim(); };
+  if (f.role !== 'owner' && t(f.sg).length < 3) { say('Sign karne wale ka poora naam likhein.'); return null; }
+  if (f.role === 'auth' && x.ky !== 'P' && t(f.post).length < 2) { say('Pad likhein (jaise Director).'); return null; }
+  return {role: f.role, sg: t(f.sg), post: t(f.post)};
+}
+/* Party ki pehchaan: GST nahi hai to PAN ki window khulti hai */
+function gstOk(g) {
+  if (!/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(g)) return false;
+  var C = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ', s = 0; for (var i = 0; i < 14; i++) { var p = C.indexOf(g[i]) * (1 + i % 2); s += Math.floor(p / 36) + p % 36; }
+  return C[(36 - s % 36) % 36] === g[14];
+}
+function kyOpen(x, t) { return BL.ky = {k: x.k, t: t || (x.nd === 'name' || x.nd === 'gst' || x.kt === 'G' ? 'G' : 'P'), no: (x.kt === 'G' || x.kt === 'E') && t !== 'P' ? x.ki : '', own: x.ko || '', shop: x.ks || (x.nd === 'name' || x.nd === 'gst' ? '' : x.n), b64: ''}; }
+function kyHtml(x) {
+  var f = BL.ky && BL.ky.k === x.k ? BL.ky : kyOpen(x), G = f.t === 'G', nm1 = x.nd === 'name', adm = data.user.role === 'admin';
+  var inp = function (id, l, v, m, ex) { return '<label class="fl" for="' + id + '">' + l + '</label><input class="in" id="' + id + '" maxlength="' + m + '" autocomplete="off" ' + (ex || '') + ' value="' + esc(v) + '">'; }, up = 'autocapitalize="characters" style="text-transform:uppercase"';
+  return '<div style="margin:10px 16px 0;padding:13px 14px;border-radius:14px;line-height:1.5;background:#fef3c7;color:#78350f"><b>' + (!x.nd ? 'Jaankari badlein' : x.nd === 'gst' && G ? 'Master me is party ka GST number galat hai. Sahi number likhein.' : nm1 ? 'GST number hai, maalik ka naam baaki hai.' : G ? 'GST ki jaankari bharein.' : 'Is party ka GST number nahi hai.') + '</b><br>' + (G ? 'Naam GST ki site ya certificate se hubahu likhein.' : 'Pehle PAN ki jaankari bharein.') + ' Ye sirf ek baar bharni hai.</div><div class="led" style="cursor:default">' +
+    inp('bkyno', G ? 'GST number' : 'PAN number', f.no, 15, up + (nm1 && !adm ? ' readonly' : '')) + inp('bkyown', G ? 'GST me Legal Name' : 'PAN card par naam', f.own, 90) + inp('bkyshop', G ? 'GST me Trade Name' : 'Dukaan ka naam', f.shop, 90) +
+    (G ? '' : '<div class="fl">PAN card ki photo</div><label class="bt" style="display:block;text-align:center;padding:13px">' + (f.b64 ? '\u2705 Photo lag gayi (badlein)' : x.ph ? 'Pehle wali photo lagi hai (badlein)' : '\ud83d\udcf7 Photo lein') + '<input type="file" id="bkyph" accept="image/*" hidden></label>') +
+    '<button class="big" data-a="bl_kys" style="margin-top:14px">Save karke aage badhein</button>' +
+    (x.nd === 'pan' || x.nd === 'gst' || adm ? '<button class="bt" data-a="bl_kyt" style="width:100%;margin-top:10px">' + (G ? 'GST nahi hai, PAN bharein' : 'GST number mil gaya? Yahan daalein') + '</button>' : '') + (x.nd ? '' : '<button class="bt" data-a="bl_kyx" style="width:100%;margin-top:10px">Rehne dein</button>') + '</div>';
+}
+function kySave(x, dup) {
+  var f = BL.ky, G = f.t === 'G', no = f.no.toUpperCase().replace(/\s/g, ''), t = function (v) { return String(v || '').trim(); };
+  if (G && !gstOk(no)) return say('GST number sahi nahi hai. Dobara dekhkar likhein.');
+  if (!G && no.length !== 10) return say('PAN me 10 akshar hote hain. Dobara dekhein.');
+  if (!G && !/^[A-Z]{5}\d{4}[A-Z]$/.test(no)) return say('PAN number sahi nahi hai. Dobara dekhein.');
+  if (!G && no[3] !== 'P') return say('Ye PAN kisi vyakti ka nahi hai. Maalik ka apna PAN daalein.');
+  if (t(f.own).length < 3) return say(G ? 'GST ka Legal Name likhein.' : 'PAN card wala naam likhein.');
+  if (t(f.shop).length < 3) return say(G ? 'GST ka Trade Name likhein.' : 'Dukaan ka naam likhein.');
+  if (!G && !f.b64 && !x.ph) return say('PAN card ki photo lagayein.');
+  busy(true); say('');
+  google.script.run.withSuccessHandler(function (r) { busy(false); if (!BL.d) return; BL.ky = null; BL.edit = ''; BL.fm = null; blSet(r); window.scrollTo(0, 0); toast('<b>\u2705 Jaankari save ho gayi.</b>'); })
+    .withFailureHandler(function (e) {
+      busy(false); var m = e.message.replace(/^Error: /, ''); if (/LOGIN$/.test(m)) { out(); return say('Dobara login karein.'); }
+      if (m.indexOf('DUP|') === 0) { if (confirm(m.slice(4) + ' Kya dono dukaan ek hi maalik ki hain?')) kySave(x, 1); return; }
+      say(m);
+    }).balKyc(token, x.k, {t: f.t, gst: no, pan: no, own: t(f.own), shop: t(f.shop), photo: G ? '' : f.b64, dup: dup || 0});
+}
+function blPdfSave(r, name) {
+  var b = atob(r.data), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  var l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([u], {type: r.mime})); l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(l.href); }, 60000);
+}
 function blView() {
   var s = nm(BL.q);
   return BL.d.list.filter(function (x) { return (!BL.tl || nm(x.tl || '-') === BL.tl) && (BL.f === 'all' || (BL.f === 'p' ? blPend(x) : x.s === BL.f)) && (!s || nm(x.n).indexOf(s) > -1 || (x.m || '').indexOf(s) > -1); });
@@ -3741,7 +3802,7 @@ function blView() {
 function blListHtml() {
   var L = blView(), h = '';
   L.slice(0, 150).forEach(function (x) {
-    var t = x.s === 'new' ? (x.w === 'exp' ? 'Purana link khatam, naya bhejein' : x.w === 'redo' ? 'Hisaab mil gaya, naya link bhejein' : x.w === 'void' ? 'Purana link band, naya bhejein' : x.id ? 'Sign nahi hua' : 'Link nahi bheja') : x.s === 'mk' ? 'Link ban raha hai' : blBy(x) + ' link bheja, ' + fdate(x.at) + ' \u00b7 balance ' + blD(x.d).slice(0, 5) + ' ka';
+    var t = x.s === 'new' ? (x.w === 'exp' ? 'Purana link khatam, naya bhejein' : x.w === 'redo' ? 'Hisaab mil gaya, naya link bhejein' : x.w === 'void' ? 'Purana link band, naya bhejein' : x.id ? 'Sign nahi hua' : x.nd && BL.d.g0 ? 'Link nahi bheja' : x.nd === 'gst' ? 'GST number galat hai, theek karna hai' : x.nd === 'pan' ? 'GST nahi hai, PAN bharna hai' : x.nd ? 'GST me maalik ka naam bharna hai' : 'Link nahi bheja') : x.s === 'mk' ? 'Link ban raha hai' : blBy(x) + ' link bheja, ' + fdate(x.at) + ' \u00b7 balance ' + blD(x.d).slice(0, 5) + ' ka';
     h += '<div class="led" data-a="bl_o" data-k="' + esc(x.k) + '"><div class="row" style="gap:8px"><b style="flex:1;min-width:0;font-size:16px">' + esc(x.n) + '</b>' + blPill(x.s) + '</div><div class="row" style="margin-top:4px;gap:8px"><span class="mute" style="flex:1;min-width:0">' + t + (BL.d.mgr && (x.fos || x.tl) ? '<br>' + esc([x.tl, x.fos].filter(Boolean).join(' \u00b7 ')) : '') + '</span><b>' + blA(x.a) + '</b></div></div>';
   });
   if (!L.length) h = '<div class="fnote">' + (BL.f === 'p' && !BL.q ? 'Koi baaki nahi hai.' : 'Koi outlet nahi mila.') + '</div>';
@@ -3758,12 +3819,13 @@ function balHtml() {
   base.forEach(function (x) { var k = blPend(x) ? 'p' : x.s, t = nm(x.tl || '-'); C[k]++; (T[t] = T[t] || {n: x.tl || 'TL nahi hai', a: 0, p: 0}).a++; if (k === 'p') T[t].p++; });
   if (!d.ready) h += '<div class="msgb m-a" style="margin:10px 16px 0">Leegality abhi juda nahi hai, isliye link nahi banega. Admin Script Properties me token lagayein.</div>';
   if (d.test) h += '<div class="msgb m-a" style="margin:10px 16px 0">TEST chal raha hai. Ye asli sign nahi hain.</div>';
-  h += '<div class="led" style="cursor:default"><select class="in" id="blmon" aria-label="Mahina" style="margin:0 0 8px">' + d.months.map(function (m) { return '<option value="' + m + '"' + (m === d.month ? ' selected' : '') + '>' + msMon(m) + '</option>'; }).join('') + '</select><div class="mute">' + (!run ? 'Is mahine jinka link bana tha, sirf wahi dikh rahe hain.' : !d.up ? 'Outstanding file abhi upload nahi hui.' : d.old ? '<span class="late">File ' + blD(d.up) + ' ki hai, ' + d.max + ' din se purani. Pehle nayi file upload hogi, tabhi link banega.</span>' : 'File upload hui: ' + blD(d.up) + ' \u00b7 balance <b>' + blD(d.dt) + '</b> tak ka') + '</div></div>';
+  h += '<div class="led" style="cursor:default"><select class="in" id="blmon" aria-label="Mahina" style="margin:0 0 8px">' + d.months.map(function (m) { return '<option value="' + m + '"' + (m === d.month ? ' selected' : '') + '>' + msMon(m) + '</option>'; }).join('') + '</select><div class="mute">' + (!run ? 'Is mahine jinka link bana tha, sirf wahi dikh rahe hain.' : !d.up ? 'Outstanding file abhi upload nahi hui.' : d.old ? '<span class="late">File ' + blD(d.up) + ' ki hai, ' + d.max + ' din se purani. Pehle nayi file upload hogi, tabhi link banega.</span>' : 'File upload hui: ' + blD(d.up) + ' \u00b7 balance <b>' + blD(d.dt) + '</b> tak ka' + (d.ld ? '<br>Is mahine ki list: ' + blD(d.ld) + ' ki file me jin <b>' + d.ln + '</b> party ka bakaya tha, sirf wahi.' : '<br><span class="late">Is mahine ki pehli file abhi upload nahi hui. Upload hote hi list ban jayegi.</span>')) + '</div>' + (run && d.ld && d.late ? '<div class="mute" style="margin-top:6px">' + d.late + ' party ka bakaya baad me aaya. Wo agle mahine aayengi.</div>' : '') + (run && data.user.role === 'admin' && d.up && d.up.slice(0, 7) === d.cur && d.up !== d.ld ? '<button class="bt" data-a="bl_list" style="width:100%;margin-top:10px">List aaj ki file se dobara banayein</button>' : '') + '</div>';
   var bx = function (k, t, c, b) { return '<div class="st" data-a="bl_f" data-v="' + k + '" style="cursor:pointer;background:' + b + ';color:' + c + (BL.f === k ? ';box-shadow:inset 0 0 0 2px ' + c : '') + '"><b style="font-size:22px;color:' + c + '">' + C[k] + '</b><span style="color:' + c + '">' + t + '</span></div>'; };
   h += '<div class="stats2">' + bx('p', 'Baaki', '#92400e', '#fef3c7') + bx('sign', 'Sign hue', '#166534', '#dcfce7') + bx('rej', 'Aapatti', '#991b1b', '#fee2e2') + '</div>';
   var tk = Object.keys(T).sort(function (a, b) { return T[b].p - T[a].p; });
   if (d.mgr && tk.length) h += '<div class="dh" style="margin:14px 16px 0">KIS TL KE KITNE BAAKI</div><div class="led" style="cursor:default;padding:4px 14px">' + tk.map(function (t, i) { return '<div class="row" data-a="bl_tl" data-v="' + esc(t) + '" style="cursor:pointer;min-height:44px;' + (i ? 'border-top:1px solid var(--line);' : '') + (BL.tl === t ? 'color:var(--acc);font-weight:700' : '') + '"><span>' + (BL.tl === t ? '\u2713 ' : '') + esc(T[t].n) + '</span><b>' + T[t].a + ' me se ' + T[t].p + '</b></div>'; }).join('') + '</div>' +
     (C.p ? '<div style="padding:10px 16px 0"><button class="bt w" data-a="bl_wa" style="width:100%">Baaki ki list WhatsApp karein</button></div>' : '');
+  if (run && d.shut) h += '<div class="fnote">' + d.shut + ' band party (Not Needed) ka bakaya hai, wo is list me nahi hain.</div>';
   h += '<input class="search" id="blq" placeholder="\ud83d\udd0e Outlet khojein" value="' + esc(BL.q) + '">';
   return h + '<div class="dh" style="margin:12px 16px 0">' + ({p: 'BAAKI', sign: 'SIGN HUE', rej: 'AAPATTI'}[BL.f] || 'SAB') + (BL.tl && T[BL.tl] ? ' \u00b7 ' + esc(T[BL.tl].n) : '') + '</div><div id="bll">' + blListHtml() + '</div><div style="height:24px"></div>';
 }
@@ -3771,7 +3833,7 @@ function blOne(x) {
   var d = BL.d, h = '<div class="led" style="cursor:default"><div class="row" style="gap:8px"><b style="font-size:19px;flex:1;min-width:0">' + esc(x.n) + '</b>' + blPill(x.s) + '</div><div class="mute" style="margin-top:10px">' + blD(x.d) + ' ko bakaya</div><b style="font-size:26px">' + blA(x.a) + '</b><div class="mute" style="margin-top:6px">' + esc([x.tl, x.fos, x.m].filter(Boolean).join(' \u00b7 ')) + '</div></div>';
   var box = function (t, c, b) { return '<div style="margin:10px 16px 0;padding:14px;border-radius:14px;font-weight:700;line-height:1.5;background:' + b + ';color:' + c + '">' + t + '</div>'; }, pad = '<div style="padding:12px 16px 0;display:flex;flex-direction:column;gap:10px">';
   if (x.s === 'sign') {
-    h += box('\u2705 Retailer ne sign kiya' + (x.da ? ', ' + fdate(x.da) : '') + (x.sn ? '<br>Sign karne wale: ' + esc(x.sn) : ''), '#166534', '#dcfce7') + '<div class="fnote">Link ' + blBy(x).replace('Aapne', 'aapne') + ' bheja tha. TL, FOS aur Backend teeno ko yahi dikhta hai. Dekh lein ki sign dukaan ke maalik ka hi hai.</div>';
+    h += box('\u2705 Retailer ne sign kiya' + (x.da ? ', ' + fdate(x.da) : '') + (x.sn ? '<br>Aadhaar me naam: ' + esc(x.sn) : '') + (x.sg ? '<br><span style="font-weight:500">' + (x.kt && x.role === 'owner' ? (x.kt === 'G' ? 'GST' : 'PAN') + ' me maalik: ' + esc(x.own) : 'Patra me naam: ' + esc(x.sg) + ' (' + (BL_RL[x.role] || '') + (x.post ? ', ' + esc(x.post) : '') + ')') + '</span>' : '') + (x.kt && x.role === 'owner' && x.sn && blSame(x.sn, x.sg) ? '<br>\u2713 Naam milta hai, maalik ne hi sign kiya' : ''), '#166534', '#dcfce7') + (x.sn && x.sg && !blSame(x.sn, x.sg) ? box('\u26a0\ufe0f Aadhaar ka naam aur patra ka naam alag hai. Retailer se pata karein ki sign kisne kiya.', '#991b1b', '#fee2e2') : '') + '<div class="fnote">Link ' + blBy(x).replace('Aapne', 'aapne') + ' bheja tha. TL, FOS aur Backend teeno ko yahi dikhta hai.</div>';
     return h + pad + (x.f ? '<button class="big" data-a="bl_pdf">Sign kiya PDF download</button>' : '<div class="mute">Sign kiya PDF Leegality se aa raha hai\u2026</div>') + '</div>';
   }
   if (x.s === 'rej') {
@@ -3788,16 +3850,24 @@ function blOne(x) {
   if (x.id) return h + '<div class="fnote">Is mahine sign nahi hua.</div>';
   if (x.cf) return h + box('File me is naam ki do alag rakam hain. Pehle Backend file theek karega.', '#92400e', '#fef3c7');
   if (!d.send) return h + '<div class="fnote">Link TL ya FOS bhejenge.</div>';
+  if (x.nd && d.g0) return h + box('Pehle Admin TL / FOS Master ki Excel me GST number bharkar upload karein. Uske baad yahan link banega.', '#92400e', '#fef3c7');
+  if (x.nd || BL.edit === x.k) return h + kyHtml(x);
   if (d.old) return h + box('Outstanding file purani hai. Nayi file upload hone ke baad hi link banega.', '#92400e', '#fef3c7');
   if (!m10(x.m)) return h + box('Mobile number nahi hai. Admin TL / FOS Master me mobile bhare, tab link banega.', '#92400e', '#fef3c7');
   if (!d.ready) return h + box('Leegality abhi juda nahi hai.', '#92400e', '#fef3c7');
-  return h + pad + '<button class="big" data-a="bl_send">Aadhaar e-sign link banayein</button></div><div class="fnote">PDF me ' + blD(x.d) + ' ki tareekh aur ' + blA(x.a) + ' jayega. Link banne ke baad WhatsApp ka button aayega. OTP retailer khud daale, usse kabhi na maangein.</div>';
+  var f = blForm(x), rl = blRoles(x), li = function (a, v) { return v ? '<div class="row" style="gap:14px;padding:9px 0;border-top:1px solid var(--line);align-items:flex-start"><span class="mute">' + a + '</span><b style="text-align:right;overflow-wrap:anywhere;min-width:0">' + esc(v) + '</b></div>' : ''; }, G = x.kt === 'G';
+  h += '<div class="led" style="cursor:default"><div style="color:#166534;font-weight:700;padding-bottom:9px">\u2713 ' + (G ? 'GST' : 'PAN') + ' ki jaankari save hai</div>' + (G ? li('GST number', x.ki) + li('GST Legal Name', x.ko) + li('Trade Name', x.ks) : li('GST', 'Registered nahi') + li('PAN', x.ki) + li('Maalik (PAN)', x.ko) + li('Dukaan', x.ks)) + li('Tally me naam', x.n) + li('Firm', {P: 'Proprietorship', F: 'Saajhedari / LLP', C: 'Company', H: 'HUF'}[x.ky]) +
+    (rl.length < 2 ? li('Sign karega', x.kt === 'P' ? 'Maalik' : BL_RL[rl[0]]) : '<label class="fl" for="blrole">Sign kaun karega?</label><select class="in" id="blrole">' + rl.map(function (r) { return '<option value="' + r + '"' + (f.role === r ? ' selected' : '') + '>' + BL_RL[r] + (r === 'auth' ? ' (manager, beta aadi)' : '') + '</option>'; }).join('') + '</select>') +
+    (f.role === 'owner' ? '' : '<label class="fl" for="blsg">Sign karne wale ka poora naam (Aadhaar wala)</label><input class="in" id="blsg" maxlength="80" autocomplete="off" value="' + esc(f.sg) + '">') +
+    (f.role === 'auth' ? '<label class="fl" for="blpost">Pad (jaise ' + (x.ky === 'P' ? 'Manager' : 'Director') + ')</label><input class="in" id="blpost" maxlength="40" autocomplete="off" value="' + esc(f.post) + '">' + (x.ky === 'P' ? '<div class="mute" style="margin-top:8px">Maalik khud sign kare to behtar hai. Nahi to maalik se ek baar likhit anumati patra le lein.</div>' : '') : '') +
+    (x.ph ? '<button class="bt" data-a="bl_kyp" style="width:100%;margin-top:12px">PAN photo dekhein</button>' : '') + (data.user.role === 'admin' ? '<button class="bt" data-a="bl_kye" style="width:100%;margin-top:10px">Jaankari badlein (sirf Admin)</button>' : '') + '</div>';
+  return h + pad + '<button class="bt" data-a="bl_prev" style="padding:14px">PDF dekhein</button><button class="big" data-a="bl_send">Aadhaar e-sign link banayein</button></div><div class="fnote">Is party ka koi hisaab baaki ho to pehle use Tally me daalein, phir link banayein. OTP retailer khud daale, usse kabhi na maangein.</div>';
 }
 function blSet(r) { BL.d = r; render(); }
 function blAct(a, btn) {
   var v = btn.getAttribute('data-v'), x = blGet();
   if (a === 'bl_ref') { var m = BL.d && BL.d.month; BL.d = null; render(); return blLoad(m); }
-  if (a === 'bl_o') { BL.y = window.scrollY; BL.k = btn.getAttribute('data-k'); render(); return window.scrollTo(0, 0); }
+  if (a === 'bl_o') { BL.y = window.scrollY; BL.k = btn.getAttribute('data-k'); BL.ky = null; BL.edit = ''; render(); return window.scrollTo(0, 0); }
   if (a === 'bl_f') { BL.f = BL.f === v ? 'all' : v; return render(); }
   if (a === 'bl_tl') { BL.tl = BL.tl === v ? '' : v; return render(); }
   if (a === 'bl_wa') {
@@ -3805,20 +3875,25 @@ function blAct(a, btn) {
     var t = '*Balance Confirmation baaki* (' + msMon(d.month) + ')'; Object.keys(g).sort().forEach(function (k) { t += '\n\n*' + k + '* (' + g[k].length + ')\n' + g[k].map(function (n, i) { return (i + 1) + '. ' + n; }).join('\n'); });
     return window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
   }
+  if (a === 'bl_list') { if (!confirm('Is mahine ki list nayi file se banegi. Jinke link ban chuke hain wo bane rahenge. Theek hai?')) return; return call('balList', [token], blSet); }
   if (!x) return;
+  if (a === 'bl_kys') return kySave(x);
+  if (a === 'bl_kyt') { var sh0 = BL.ky.shop; kyOpen(x, BL.ky.t === 'G' ? 'P' : 'G'); BL.ky.shop = sh0; return render(); }
+  if (a === 'bl_kye') { BL.edit = x.k; kyOpen(x); render(); return window.scrollTo(0, 0); }
+  if (a === 'bl_kyx') { BL.edit = ''; BL.ky = null; return render(); }
+  if (a === 'bl_kyp') return call('balPhoto', [token, x.k], function (r) { overlay('<div class="row"><b>PAN card</b><button class="ic2" data-a="closeov">\u2715</button></div><img src="data:' + r.mime + ';base64,' + r.data + '" alt="PAN card">'); });
+  if (a === 'bl_prev') { var w0 = blWho(x); if (!w0) return; toast('PDF ban raha hai\u2026'); return call('balPreview', [token, x.k, w0], function (r) { blPdfSave(r, 'Preview_' + safeName(x.n) + '.pdf'); toast('<b>PDF download ho gaya.</b> Kholkar dekh lein.'); }); }
   if (a === 'bl_send') {
+    var w1 = blWho(x); if (!w1) return;
     btn.textContent = 'Link ban raha hai, rukein\u2026';
     google.script.run.withSuccessHandler(function (r) { BL.busy = false; busy(false); if (!BL.d) return; BL.d = r; if (view === 'bal') render(); toast(r.dup ? '<b>Link pehle se bana hai</b> (' + esc(r.dup) + ')' : '<b>\u2705 Link ban gaya.</b> Ab WhatsApp par bhejein.'); })
-      .withFailureHandler(function (e) { BL.busy = false; busy(false); if (/LOGIN$/.test(e.message)) { out(); return say('Dobara login karein.'); } if (view === 'bal') render(); say(e.message.replace(/^Error: /, '')); }).balSend(token, x.k);
+      .withFailureHandler(function (e) { BL.busy = false; busy(false); if (/LOGIN$/.test(e.message)) { out(); return say('Dobara login karein.'); } if (view === 'bal') render(); say(e.message.replace(/^Error: /, '')); }).balSend(token, x.k, w1);
     BL.busy = true; busy(true); return;
   }
   if (a === 'bl_chk') { toast('Leegality se pata kar rahe hain\u2026'); return blSync(0, x.id); }
   if (a === 'bl_redo') { if (!confirm('Kya ' + x.n + ' ka hisaab mil gaya hai? Outlet wapas "Baaki" me aa jayega.')) return; return call('balRedo', [token, x.id, BL.d.month], blSet); }
   if (a === 'bl_void') { if (!confirm(x.n + ' ka ye link band ho jayega aur retailer isse sign nahi kar payega. Band karein?')) return; return call('balVoid', [token, x.id, BL.d.month], function (r) { blSet(r); toast('<b>Link band ho gaya.</b>'); }); }
-  if (a === 'bl_pdf') return call('balFile', [token, x.id], function (r) {
-    var b = atob(r.data), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
-    var l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([u], {type: r.mime})); l.download = 'Balance_' + safeName(x.n) + '_' + x.d + '.pdf'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(l.href); }, 60000);
-  });
+  if (a === 'bl_pdf') return call('balFile', [token, x.id], function (r) { blPdfSave(r, 'Balance_' + safeName(x.n) + '_' + x.d + '.pdf');  });
 }
 
 /* ================= TL / FOS Master (Excel) - sirf Admin ================= */
@@ -3844,16 +3919,16 @@ function msHtml() {
     (d.at ? 'Aakhri final: ' + esc(fdate(d.at)) + (d.by ? ' \u00b7 ' + esc(d.by) : '') + '. Har report me yahi TL / FOS chal raha hai.' : 'Abhi TL / FOS roz ki file se aa raha hai. Pehli baar final karne ke baad yahi Master chalega.') + '</div>' +
     '<button class="big" data-a="ms_dl" style="margin-top:14px">\u2b07 Excel download</button>' +
     '<label class="bt p" style="display:block;text-align:center;margin-top:10px;padding:14px">\u2b06 Badli hui Excel upload karein<input type="file" id="msfile" accept=".xlsx,.xls" hidden></label></div>';
-  h += W + '<b>Kaise karein</b><div class="mute" style="margin-top:4px;line-height:1.6">1. Excel download karein. Adhure outlet sabse upar honge.<br>2. "Master" sheet me TL / FOS badlein. "FOS Target" sheet me mahine ka target bharein.<br>3. Wapas upload karein. Final se pehle poora badlav dikhega.</div></div>';
-  if (d.undo) h += W + '<b>Pichhla final wapas lein</b><div class="mute" style="margin:3px 0 10px">' + esc(fdate(d.undo)) + ' wala final hatega. Master aur access usse pehle jaisa ho jayega. Target nahi hatenge.</div><button class="bt" data-a="ms_undo" style="width:100%">\u21a9 Wapas</button></div>';
+  h += W + '<b>Kaise karein</b><div class="mute" style="margin-top:4px;line-height:1.6">1. Excel download karein. Adhure outlet sabse upar honge.<br>2. "Master" sheet me TL / FOS badlein. "FOS Target" sheet me mahine ka target bharein.<br>3. GST wali party me GSTIN aur dono naam bharein. GST nahi hai to khaali chhodein (GST hatana ho to URD likhein). Band party me "Not Needed" likhein. "Bakaya hai" me jahan Haan likha hai, naam pehle unhi ke bharein.<br>4. Wapas upload karein. Final se pehle poora badlav dikhega.</div></div>';
+  if (d.undo) h += W + '<b>Pichhla final wapas lein</b><div class="mute" style="margin:3px 0 10px">' + esc(fdate(d.undo)) + ' wala final hatega. Master aur access usse pehle jaisa ho jayega. Target aur GST ki jaankari nahi hategi.</div><button class="bt" data-a="ms_undo" style="width:100%">\u21a9 Wapas</button></div>';
   return h + '<div style="height:24px"></div>';
 }
 function msDownload() {
   var d = MS.d; say('Excel ban rahi hai\u2026');
   loadLib(XLSX_URL, function () { return window.XLSX; }, function () {
-    var wb = XLSX.utils.book_new(), rows = d.rows.slice().sort(function (a, b) { return (msHalf(b) - msHalf(a)) || (a[2] || a[1]).localeCompare(b[2] || b[1]); });
-    var ws = XLSX.utils.aoa_to_sheet([['DMS Name', 'Tally Name', 'Mobile', 'TL', 'FOS']].concat(rows.map(function (r) { return r.slice(1); })));
-    ws['!cols'] = [{wch: 34}, {wch: 34}, {wch: 14}, {wch: 18}, {wch: 18}]; ws['!autofilter'] = {ref: 'A1:E' + (rows.length + 1)};
+    var wb = XLSX.utils.book_new(), rows = d.rows.slice().sort(function (a, b) { return (msHalf(b) - msHalf(a)) || (((d.od || {})[b[0]] || 0) - ((d.od || {})[a[0]] || 0)) || (a[2] || a[1]).localeCompare(b[2] || b[1]); });
+    var ws = XLSX.utils.aoa_to_sheet([['DMS Name', 'Tally Name', 'Mobile', 'TL', 'FOS', 'GSTIN', 'As per GST Outlet Name', 'As per GST Owner Name', 'Bakaya hai']].concat(rows.map(function (r) { return r.slice(1).concat((d.gst || {})[r[0]] || ['', '', ''], (d.od || {})[r[0]] ? 'Haan' : ''); })));
+    ws['!cols'] = [{wch: 34}, {wch: 34}, {wch: 14}, {wch: 18}, {wch: 18}, {wch: 18}, {wch: 30}, {wch: 30}, {wch: 11}]; ws['!autofilter'] = {ref: 'A1:I' + (rows.length + 1)};
     XLSX.utils.book_append_sheet(wb, ws, 'Master');
     var fs = {}, ms = [d.cur], T = {}, lw = {};
     if (d.day >= 25) ms.push(addDays(d.cur + '-28', 5).slice(0, 7));
@@ -3871,11 +3946,95 @@ function msMonth(v) {
   m = s.match(/^([A-Za-z]{3})[A-Za-z]*\D*(\d{2,4})$/); if (!m) return '';
   var i = MS_MON.map(msN).indexOf(m[1].toLowerCase()); return i < 0 ? '' : (m[2].length === 2 ? '20' + m[2] : m[2]) + '-' + p2(i + 1);
 }
+/* Excel ke GST wale column: Master aur GST wali Excel dono yahi padhte hain */
+function gstRead(s, OD) {
+  var c = colMap(s[0]), X = function (v) { return String(v == null ? '' : v).trim(); }, H0 = Object.keys(c), fc = function (re) { var k = H0.filter(function (z) { return re.test(z); })[0]; return k == null ? -1 : c[k]; };
+  var gc = fc(/^gst(in| number| no)?\.?$/), oc = fc(/^as per gst.*outlet|^trade name/), wc = fc(/^as per gst.*(owner|qwner)|^legal name/), dc = c['dms name'] == null ? -1 : c['dms name'], tc = c['tally name'] == null ? -1 : c['tally name'], kyc = [], gb = [], gs = {g: 0, nm: 0, x: 0, u: 0};
+  if (gc > -1) s.slice(1).forEach(function (r) {
+    var dn = dc < 0 ? '' : X(r[dc]), tn = tc < 0 ? '' : X(r[tc]), kn = tn || dn; if (!kn) return;
+    var g = X(r[gc]).toUpperCase(), z = g.replace(/[^A-Z0-9]/g, ''), on = oc < 0 ? '' : X(r[oc]), ow = wc < 0 ? '' : X(r[wc]), key = msK(dn) + '|' + msK(tn), od1 = OD[key] || 0, pg = /^(\d{2})?[A-Z]{5}\d{4}[A-Z]/i, k = '';
+    if (!z) return;
+    if (pg.test(on)) on = ''; if (pg.test(ow)) ow = '';
+    if (z === 'NOTNEEDED') { gs.x++; k = 'x'; } else if (/^(URD|NA|UNREGISTERED)$/.test(z)) { gs.u++; k = 'u'; }
+    else if (!gstOk(z)) { gb.push([kn, od1]); k = 'b'; }
+    else { gs.g++; k = 'g'; if (!ow && od1) gs.nm++; }
+    kyc.push([kn, g, on, ow, key, k]);
+  });
+  return {kyc: kyc, gb: gb, gs: gs, col: gc > -1 && (dc > -1 || tc > -1), nc: oc > -1 && wc > -1};
+}
+/* ---- GST / Maalik ke naam: Backend aur Admin. TL / FOS ko nahi chhedta ---- */
+var GS = {d: null, err: '', loading: false, up: null};
+function gsLoad() {
+  if (GS.loading) return; GS.loading = true;
+  google.script.run.withSuccessHandler(function (r) { GS.loading = false; GS.d = r; GS.err = ''; if (view === 'gst') render(); }).withFailureHandler(msFail(GS, 'gst')).getGst(token);
+}
+function gsHtml() {
+  var h = backbar('GST / Maalik ke naam', '<button class="ic2" data-a="gs_ref">\u21bb</button>') + arBar(), d = GS.d, W = '<div class="led" style="cursor:default">';
+  if (GS.err) h += '<div class="msgb m-r">' + esc(GS.err) + '</div>';
+  if (!d) return h + (GS.err ? '' : '<div class="fnote">Load ho raha hai\u2026</div>');
+  if (GS.up) return h + gsRev();
+  var C = {all: 0, ok: 0, nm: 0, no: 0, bad: 0};
+  d.rows.forEach(function (r) { if (!r[6] || r[3] === 'Not Needed') return; C.all++; if (!r[3] || r[3] === 'URD') C.no++; else if (!gstOk(r[3])) C.bad++; else if (r[5]) C.ok++; else C.nm++; });
+  var li = function (a, n, c) { return '<div class="row" style="padding:9px 0;border-top:1px solid var(--line)"><span>' + a + '</span><b' + (c && n ? ' class="late"' : '') + '>' + n + '</b></div>'; };
+  return h + W + '<div class="row" style="padding-bottom:9px"><b style="font-size:17px">Bakaya wali party</b><b style="font-size:17px">' + C.all + '</b></div>' + li('GST aur maalik ka naam bhara', C.ok) + li('GST hai, naam baaki', C.nm, 1) + li('GST number galat', C.bad, 1) + li('Bina GST (PAN app me bharega)', C.no) +
+    '<button class="big" data-a="gs_dl" style="margin-top:12px">\u2b07 Excel download</button><label class="bt p" style="display:block;text-align:center;margin-top:10px;padding:14px">\u2b06 Bhari hui Excel upload karein<input type="file" id="gsfile" accept=".xlsx,.xls" hidden></label></div>' +
+    W + '<b>Kaise karein</b><div class="mute" style="margin-top:4px;line-height:1.6">1. Excel download karein. Bakaya wali party sabse upar hongi.<br>2. Jahan "Bakaya hai" me Haan hai, pehle unke naam bharein. Naam GST ki site se hubahu likhein: Outlet Name = Trade Name, Owner Name = Legal Name.<br>3. Wapas upload karein. Khaali chhodne se purana naam nahi mitega.<br>Isse TL, FOS, mobile ya access nahi badalta.</div></div><div style="height:24px"></div>';
+}
+function gsDownload() {
+  var d = GS.d; say('Excel ban rahi hai\u2026');
+  loadLib(XLSX_URL, function () { return window.XLSX; }, function () {
+    var rows = d.rows.slice().sort(function (a, b) { var w = function (r) { return r[3] === 'Not Needed' ? 3 : !r[6] ? 2 : r[5] ? 1 : 0; }; return w(a) - w(b) || (a[2] || a[1]).localeCompare(b[2] || b[1]); });
+    var wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet([['Tally Name', 'GSTIN', 'As per GST Outlet Name', 'As per GST Owner Name', 'Bakaya hai', 'DMS Name']].concat(rows.map(function (r) { return [r[2], r[3], r[4], r[5], r[6] ? 'Haan' : '', r[1]]; })));
+    ws['!cols'] = [{wch: 36}, {wch: 19}, {wch: 34}, {wch: 34}, {wch: 11}, {wch: 36}]; ws['!autofilter'] = {ref: 'A1:F' + (rows.length + 1)}; XLSX.utils.book_append_sheet(wb, ws, 'GST');
+    XLSX.writeFile(wb, 'GST_Naam_' + (d.area === 'J' ? 'Jhabua_' : 'Main_') + todayS().replace(/-/g, '_') + '.xlsx'); say('');
+  }, function () { say('Excel tool load nahi hua. Internet check karein.'); });
+}
+function gsParse(file) {
+  if (!file) return; GS.err = ''; say('Excel padh rahe hain\u2026');
+  loadLib(XLSX_URL, function () { return window.XLSX; }, function () {
+    var rd = new FileReader();
+    rd.onload = function () {
+      try {
+        var wb = XLSX.read(new Uint8Array(rd.result), {type: 'array'}), s = sheetRows(wb, 'GST') || sheetRows(wb, 'Master'); if (!s || !s.length) throw new Error('Is file me "GST" sheet nahi mili. Yahan se download ki hui Excel hi upload karein.');
+        var OD = {}, M = {}; GS.d.rows.forEach(function (r) { M[r[0]] = r; if (r[6]) OD[r[0]] = 1; });
+        var G = gstRead(s, OD); if (!G.col || !G.nc) throw new Error('Excel me "Tally Name", "GSTIN" ya naam wale column nahi mile. Upar ki heading na badlein.');
+        var x = {nm: [], g: [], x: [], u: [], un: []}, sm = function (a, b) { return a.replace(/\s+/g, ' ').trim() === String(b || '').replace(/\s+/g, ' ').trim(); };
+        G.kyc = G.kyc.filter(function (r) {
+          var o = M[r[4]]; if (!o) { x.un.push(r[0]); return false; }
+          var was = o[3], z = r[1].replace(/[^A-Z0-9]/g, ''), g0 = was && was !== 'URD' && was !== 'Not Needed' ? was : '';
+          if (r[5] === 'g') { if (z !== was) x.g.push(r[0]); if ((r[3] && !sm(r[3], o[5])) || (r[2] && !sm(r[2], o[4]))) x.nm.push(r[0]); }
+          if (r[5] === 'x' && was !== 'Not Needed') x.x.push(r[0]);
+          if (r[5] === 'u' && (g0 || was === 'Not Needed')) x.u.push(r[0]);
+          return true;
+        });
+        G.gb = G.gb.filter(function (z) { return x.un.indexOf(z[0]) < 0; }); G.x = x; GS.up = G;
+      } catch (er) { GS.up = null; GS.err = er.message; }
+      say(''); render(); window.scrollTo(0, 0);
+    };
+    rd.readAsArrayBuffer(file);
+  }, function () { say(''); GS.err = 'Excel padhne ka tool load nahi hua. Internet check karein.'; render(); });
+}
+function gsRev() {
+  var G = GS.up, x = G.x, li = [], w = [], L = function (a) { return esc(a.slice(0, 6).join(', ')) + (a.length > 6 ? '\u2026' : ''); };
+  if (x.nm.length) li.push('<b>' + x.nm.length + ' party</b> ke naam bharenge / badlenge'); if (x.g.length) li.push('<b>' + x.g.length + ' party</b> ka GST number bharega / badlega');
+  if (x.x.length) li.push('<b>' + x.x.length + ' party</b> band (Not Needed) hogi: ' + L(x.x)); if (x.u.length) li.push('<b>' + x.u.length + ' party</b> bina GST (URD) hogi: ' + L(x.u));
+  if (G.gb.length) w.push('<b>' + G.gb.length + '</b> GST number galat hai: ' + L(G.gb.map(function (z) { return z[0]; }))); if (G.gs.nm) w.push('Bakaya wali <b>' + G.gs.nm + '</b> party ke maalik ka naam is Excel me khaali hai.');
+  if (x.un.length) w.push('<b>' + x.un.length + '</b> party app me nahi mili, chhod di jayegi: ' + L(x.un));
+  return '<div class="led" style="cursor:default"><b style="font-size:17px">Final karne se pehle dekh lein</b><div style="margin-top:8px;line-height:1.8;font-size:14px">' + (li.join('<br>') || 'Koi badlav nahi mila.') + '</div></div>' + (w.length ? '<div class="msgb m-a" style="line-height:1.7">' + w.map(function (t) { return '\u2022 ' + t; }).join('<br>') + '</div>' : '') +
+    '<div style="padding:12px 16px 0;display:flex;flex-direction:column;gap:10px">' + (li.length || G.gb.length ? '<button class="big" data-a="gs_go">Final karein</button>' : '') + '<button class="bt" data-a="gs_no">Upload rad karein</button></div>';
+}
+function gsAct(a) {
+  if (a === 'gs_ref') { GS.d = null; GS.up = null; GS.err = ''; render(); return gsLoad(); }
+  if (a === 'gs_dl') return gsDownload();
+  if (a === 'gs_no') { GS.up = null; render(); return window.scrollTo(0, 0); }
+  if (a === 'gs_go') return call('saveGst', [token, GS.up.kyc.map(function (r) { return r.slice(0, 4); })], function (r) { GS.d = r; GS.up = null; MS.d = null; BL.d = null; render(); window.scrollTo(0, 0); toast('<b>\u2705 GST aur naam save ho gaye.</b>'); });
+}
 function msRead(wb) {
   var s = sheetRows(wb, 'Master'); if (!s || !s.length) throw new Error('Is file me "Master" sheet nahi mili. App se download ki hui Excel hi upload karein.');
   var c = colMap(s[0]), X = function (v) { return String(v == null ? '' : v).trim(); };
   ['dms name', 'tally name', 'mobile', 'tl', 'fos'].forEach(function (k) { if (c[k] == null) throw new Error('Master sheet me "' + k.toUpperCase() + '" column nahi mila. Upar ki heading na badlein.'); });
-  var rows = [], seen = {}, dup = 0, byT = {}, clash = {};
+  var rows = [], seen = {}, dup = 0, byT = {}, clash = {}, H0 = Object.keys(c), fc = function (re) { var k = H0.filter(function (z) { return re.test(z); })[0]; return k == null ? -1 : c[k]; };
+  var G = gstRead(s, (MS.d && MS.d.od) || {}), kyc = G.kyc, gb = G.gb, gs = G.gs;
   s.slice(1).forEach(function (r) {
     var d = X(r[c['dms name']]), t = X(r[c['tally name']]), k = msK(d) + '|' + msK(t); if (k === '|') return;
     if (seen[k]) { dup++; return; } seen[k] = 1;
@@ -3904,7 +4063,7 @@ function msRead(wb) {
       tgt.push([m, f, l, q, a, b]);
     });
   }
-  return {rows: rows, raw: raw, tgt: tgt, dup: dup, clash: Object.keys(clash)};
+  return {rows: rows, raw: raw, tgt: tgt, dup: dup, clash: Object.keys(clash), kyc: kyc, gs: gs, gb: gb};
 }
 function msMerge(rows) {
   var T = {}, D = {};
@@ -3965,9 +4124,11 @@ function msParse(file) {
 function msRev() {
   var U = MS.up, x = U.x, W = '<div class="led" style="cursor:default">', li = [];
   x.ch.slice(0, 40).forEach(function (c) { li.push('<b>' + c[1] + ' outlet</b>: ' + esc(c[0])); });
-  if (x.fill) li.push('<b>' + x.fill + ' adhure outlet</b> bhar gaye'); if (x.nam.length) li.push('<b>' + x.nam.length + ' outlet</b> ka Tally naam bhara / badla: ' + esc(x.nam.slice(0, 8).join(', ')) + (x.nam.length > 8 ? '\u2026' : '')); if (x.add) li.push('<b>' + x.add + ' naye outlet</b> jude'); if (x.oth) li.push('<b>' + x.oth + ' outlet</b> ka mobile badla'); if (U.tgt.length) li.push('<b>' + U.tgt.length + ' FOS target</b> save honge');
+  if (x.fill) li.push('<b>' + x.fill + ' adhure outlet</b> bhar gaye'); if (x.nam.length) li.push('<b>' + x.nam.length + ' outlet</b> ka Tally naam bhara / badla: ' + esc(x.nam.slice(0, 8).join(', ')) + (x.nam.length > 8 ? '\u2026' : '')); if (x.add) li.push('<b>' + x.add + ' naye outlet</b> jude'); if (x.oth) li.push('<b>' + x.oth + ' outlet</b> ka mobile badla'); if (U.tgt.length) li.push('<b>' + U.tgt.length + ' FOS target</b> save honge'); if (U.kyc.length) li.push('<b>GST:</b> ' + U.gs.g + ' party ka number' + (U.gs.x ? ', ' + U.gs.x + ' band (Not Needed)' : '') + (U.gs.u ? ', ' + U.gs.u + ' bina GST (URD)' : ''));
   var h = W + '<b style="font-size:17px">Final karne se pehle dekh lein</b><div style="margin-top:8px;line-height:1.8;font-size:14px">' + (li.join('<br>') || 'TL / FOS me koi badlav nahi mila.' + (MS.d.at ? '' : ' Final karne par yahi Master lagu ho jayega.')) + '</div></div>';
   var w = [];
+  if (U.gb.length) { var g1 = U.gb.filter(function (z) { return z[1]; }).map(function (z) { return z[0]; }); w.push(U.gb.length + ' party ka GST number galat hai' + (g1.length ? ', inme bakaya wali: ' + g1.slice(0, 6).join(', ') + '. App me ye party kholne par sahi number bhar sakte hain.' : ', par inme se kisi ka bakaya nahi hai. Abhi kuch karne ki zaroorat nahi.')); }
+  if (U.gs.nm) w.push('Bakaya wali ' + U.gs.nm + ' GST party me maalik ka naam nahi hai. Unka naam pehli baar TL / FOS ko bharna hoga.');
   if (x.gone.length) w.push(x.gone.length + ' outlet is Excel me nahi hain: ' + x.gone.slice(0, 6).join(', ') + (x.gone.length > 6 ? '\u2026' : '') + '. Inka TL / FOS khaali ho jayega.');
   if (x.blank) w.push(x.blank + ' jagah pehle TL / FOS tha, ab khaali hai.');
   if (x.half) w.push(x.half + ' outlet abhi bhi adhure hain. Ye sirf Admin aur Backend ko dikhenge.');
@@ -4008,7 +4169,7 @@ function msAct(a) {
       ans[q.k][q.v] = {a: z.a, to: z.to, ol: z.ol, nl: z.nl};
     });
     if (bad) { MS.msg = bad; render(); return window.scrollTo(0, document.body.scrollHeight); }
-    return call('saveMaster', [token, {rows: U.raw, tgt: U.tgt, unit: 'V', ans: ans}], function (r) { msFresh(); load(null, '<b>\u2714 Master final ho gaya: ' + r.n + ' outlet.</b>' + (r.acc ? ' ' + r.acc + ' login ka access badla.' : '')); msLoad(); window.scrollTo(0, 0); });
+    return call('saveMaster', [token, {rows: U.raw, tgt: U.tgt, unit: 'V', ans: ans, kyc: U.kyc}], function (r) { msFresh(); load(null, '<b>\u2714 Master final ho gaya: ' + r.n + ' outlet.</b>' + (r.acc ? ' ' + r.acc + ' login ka access badla.' : '')); msLoad(); window.scrollTo(0, 0); });
   }
 }
 
