@@ -550,7 +550,7 @@ function homeHtml() {
   bkeys().forEach(function (k) { bitems(k).forEach(function (i) { if (isLate(i, k) && k !== 'market') late++; }); });
   var h = '<div class="hd"><div class="row"><small>' + (u.rep ? '<span data-go="work" style="cursor:pointer;font-weight:700;font-size:13px">‹ Work Place</span>' : 'SHREE SIDDHI ENTERPRISES') + '</small><div class="row g8"><button class="ic2" data-a="refresh">↻</button><div class="av2" data-go="profile">' + esc(u.name.charAt(0).toUpperCase()) + '</div></div></div><h1>Namaste, ' + esc(u.name) + ' 👋</h1><small>' + new Date().toLocaleDateString('en-IN', {weekday: 'long', day: 'numeric', month: 'long'}) + '</small></div>';
   var jt = u.area === 'J' && !u.rep ? '<div class="hero2" data-go="alcards" style="margin-bottom:12px"><div class="hn" style="font-size:34px">\ud83c\udfaf</div><div style="flex:1"><b style="font-size:18px">Aaj ka Allocation</b><div class="sub">Retailers ko card bhejein</div></div></div>' : '';
-  h += '<div class="wrap">' + jt + tkCard() + '<div class="hero2" data-go="open"><div class="hn">' + p.length + '</div><div style="flex:1"><b style="font-size:18px">Open SRN</b><div class="sub">' + (late ? '<span class="late">⏰ ' + late + ' kaam atke hue hain</span>' : 'Dabakar apna kaam dekhein') + '</div></div><div class="arr">›</div></div>';
+  h += '<div class="wrap">' + jt + (u.rep ? '' : ntCard()) + tkCard() + '<div class="hero2" data-go="open"><div class="hn">' + p.length + '</div><div style="flex:1"><b style="font-size:18px">Open SRN</b><div class="sub">' + (late ? '<span class="late">⏰ ' + late + ' kaam atke hue hain</span>' : 'Dabakar apna kaam dekhein') + '</div></div><div class="arr">›</div></div>';
   var small = back ? [['Approval baaki', bitems('approval').length, '#b45309', 'bk', 'approval'], ['Close baaki', bitems('cacc').length + bitems('ccash').length + bitems('cex').length, '#4f46e5', 'go', 'open'], ['Aaj close', ct, '#16a34a', 'srn', 'closed'], ['Reject', rej.length, '#dc2626', 'srn', 'rejected']]
     : [['Aaj close', ct, '#16a34a', 'srn', 'closed'], ['Reject', rej.length, '#dc2626', 'srn', 'rejected']];
   h += '<div class="stats" style="margin-top:12px">' + small.map(function (s2) {
@@ -1004,6 +1004,7 @@ function profileHtml() {
   var m = function (i, t, go) { return '<div class="led" data-go="' + go + '"><div class="menu"><i>' + i + '</i>' + t + '<span class="arr" style="margin-left:auto;color:#c4c7d0;font-size:24px">›</span></div></div>'; };
   return topbar('Profile') + '<div class="led pcard"><div class="pav">' + esc(u.name.charAt(0).toUpperCase()) + '</div><b style="font-size:18px;display:block;margin-top:8px">' + esc(u.name) + '</b><span class="pill bl">' + role + '</span></div>' +
     (can('srn') ? m('📒', 'Outlet Hisaab', 'hisaab') : '') + (back ? m('📊', 'SRN Report', 'report') : '') + (u.rep ? m('🏢', 'Work Place', 'work') : '') + ((u.role === 'admin' || u.role === 'backend') ? m('⬆️', 'Aaj ka report data upload', 'bupload') : '') + (u.role === 'admin' ? m('🔑', 'Team / Users', 'team') : '') + (u.role === 'admin' ? m('🕘', 'Activity (kisne kya kiya)', 'activity') : '') +
+    ntProf() +
     '<details class="led"><summary class="menu"><i>🔑</i>Apna PIN badlein</summary><form id="pinform" style="margin-top:10px">' +
     '<input class="in" id="op" type="password" inputmode="numeric" maxlength="6" placeholder="Purana PIN" required style="margin:5px 0">' +
     '<input class="in" id="np" type="password" inputmode="numeric" maxlength="6" placeholder="Naya PIN (6 ank)" required style="margin:5px 0">' +
@@ -1068,6 +1069,7 @@ function render() {
   afterNav();
 }
 function afterNav() {
+  ntSoon();
   try {
     var hs = {v: view, cur: cur, bk: bk};
     if (!histInit) { history.replaceState(hs, ''); histInit = true; }
@@ -1403,7 +1405,8 @@ function doAct(btn) {
     });
   }
   if (a === 'refresh') { TK.d = null; ADH.d = null; return load(); }
-  if (a === 'logout') { out(); return say(''); }
+  if (a === 'logout') { ntBye(); out(); return say(''); }
+  if (a.indexOf('nt_') === 0) return ntAct(a);
   if (a === 'sharecard') return shareCard(btn);
   if (['dyref', 'dyarea', 'dymode', 'dysort', 'dyxl', 'dyshare', 'dytick', 'dyall', 'dynone', 'dylow'].indexOf(a) > -1) return dyAct(a, btn);
   if (a === 'drq') { drQuick(btn.getAttribute('data-v')); alimit = 40; return render(); }
@@ -1534,7 +1537,7 @@ function workHtml() {
   bkeys().forEach(function (k) { bitems(k).forEach(function (i) { if (isLate(i, k) && k !== 'market') late++; }); });
   var h = '<div class="hd"><div class="row"><small>SHREE SIDDHI ENTERPRISES</small><div class="row g8"><button class="ic2" data-a="refresh">↻</button><div class="av2" data-go="profile">' + esc(u.name.charAt(0).toUpperCase()) + '</div></div></div><h1>Namaste, ' + esc(u.name) + ' 👋</h1><small>' + (u.area === 'J' ? 'Jhabua ke Work Place me aapka swagat hai' : 'Shree Siddhi Enterprises ke Work Place me aapka swagat hai') + '</small></div>';
   var tile = function (attr, ic, title, sub, badge) { return '<div class="hero2" ' + attr + ' style="margin-bottom:12px"><div class="hn" style="font-size:34px">' + ic + '</div><div style="flex:1"><b style="font-size:19px">' + title + '</b><div class="sub">' + sub + '</div></div>' + (badge ? '<span class="late" style="font-weight:800;font-size:16px;margin-right:6px">' + badge + '</span>' : '') + '<div class="arr">›</div></div>'; };
-  h += '<div class="wrap">' + arBar() + tkCard() + (u.area === 'J' ? tile('data-go="alcards"', '\ud83c\udfaf', 'Aaj ka Allocation', 'Retailers ko card bhejein (Jhabua)') : '') + fuTile() + (can('ba') ? tile('data-go="bal"', '🤝', 'Balance Confirmation', 'Har mahine, Aadhaar e-sign') : '') + (schMgr() ? tile('data-go="gst"', '\ud83e\uddfe', 'GST / Maalik ke naam', 'Excel se GST number aur naam bharein') : '') + (u.role === 'market' && data.inc ? tile('data-go="inc"', '🏆', 'Mera incentive', 'Track par hain ya nahi dekhein') : '') +
+  h += '<div class="wrap">' + arBar() + ntCard() + tkCard() + (u.area === 'J' ? tile('data-go="alcards"', '\ud83c\udfaf', 'Aaj ka Allocation', 'Retailers ko card bhejein (Jhabua)') : '') + fuTile() + (can('ba') ? tile('data-go="bal"', '🤝', 'Balance Confirmation', 'Har mahine, Aadhaar e-sign') : '') + (schMgr() ? tile('data-go="gst"', '\ud83e\uddfe', 'GST / Maalik ke naam', 'Excel se GST number aur naam bharein') : '') + (u.role === 'market' && data.inc ? tile('data-go="inc"', '🏆', 'Mera incentive', 'Track par hain ya nahi dekhein') : '') +
     (!can('srn') ? '' : tile('data-go="home"', '📦', 'SRN', late ? '<span class="late">⏰ ' + late + ' kaam atke hue hain</span>' : p.length ? 'Khule SRN dekhein' : 'Handset transfer aur adjustment', p.length)) +
     ((can('od') || can('st') || can('sc')) && (can('fu') || can('ba') || can('srn') || u.area === 'J') ? '<div class="dh" style="margin:6px 2px 8px">REPORT</div>' : '') + (can('sc') ? schTile() : '') + (!can('od') ? '' :
     tile('data-go="brep" data-rgo="sod"', '💰', 'Stock vs OD Report', 'Outlet wise') +
@@ -2790,6 +2793,90 @@ function chgInfo(r, kind) {
 
 /* ---------- Auto update: har 15 second mein halka check ---------- */
 var SYNC_MS = 15000, syncing = false;
+/* ---------- Notification (Firebase). Library sirf chalu karte waqt ya 3 din me ek baar aati hai, app ki raftaar par asar nahi ---------- */
+var NTC = {cfg: {apiKey: 'AIzaSyC6yGI2NSkC5teYLOTj2vbhBC-oblkZmng', authDomain: 'siddhi-srn.firebaseapp.com', projectId: 'siddhi-srn', storageBucket: 'siddhi-srn.firebasestorage.app', messagingSenderId: '426423533987', appId: '1:426423533987:web:8e6e5517defba1f6431a16'},
+  vapid: 'BEEOSeno64VqOLG6KRDYgRBhPb0H0wWxmBuvG00xKKKUSRJhcC5REPmUfo3OtudokXY5lVjEXhWsx44Sz3jEttk', url: 'https://www.gstatic.com/firebasejs/13.5.1/firebase-'};
+var NT = {m: null, lib: null, got: null, busy: false, chk: ''}, NX = '';
+function ntLs(k, v) { try { if (v === undefined) return localStorage.getItem('srn_nt_' + k) || ''; if (v === null) localStorage.removeItem('srn_nt_' + k); else localStorage.setItem('srn_nt_' + k, v); } catch (e) {} return ''; }
+function ntCan() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+function ntIs() { return ntCan() && Notification.permission === 'granted' && ntLs('on') === '1' && !!ntLs('fid'); }
+function ntWait(p, ms) { return Promise.race([p, new Promise(function (a, b) { setTimeout(function () { b(new Error('der')); }, ms); })]); }
+// Firebase se is phone ki pehchaan (fid) lana
+function ntReg(fresh) {
+  if (!NT.lib) {
+    var im = new Function('u', 'return import(u)'), a;
+    NT.lib = im(NTC.url + 'app.js').then(function (x) { a = x; return im(NTC.url + 'messaging.js'); }).then(function (m) { NT.m = m; NT.ms = m.getMessaging(a.initializeApp(NTC.cfg)); m.onRegistered(NT.ms, function (f) { if (NT.got) NT.got(f); }); });
+    NT.lib.catch(function () { NT.lib = null; });
+  }
+  return ntWait(NT.lib.then(function () { return navigator.serviceWorker.ready; }).then(function (sw) {
+    // dobara chalu: purani pehchaan hatakar nayi banana
+    return (fresh && ntLs('reg') ? NT.m.unregister(NT.ms).catch(function () {}).then(function () { return sw.pushManager.getSubscription(); }).then(function (q) { return q && q.unsubscribe(); }).catch(function () {}) : Promise.resolve()).then(function () { return sw; });
+  }).then(function (sw) {
+    return new Promise(function (ok, no) { NT.got = ok; NT.m.register(NT.ms, {vapidKey: NTC.vapid, serviceWorkerRegistration: sw}).catch(no); });
+  }), 30000).then(function (f) { ntLs('fid', f); ntLs('reg', String(Date.now())); return f; });
+}
+function ntSave(ok, bad, fresh) {
+  var tk = token, key = data.user.name + '|' + ntLs('fid') + '|' + todayS();
+  google.script.run.withSuccessHandler(function (r) { if (r && r.re) { if (!fresh) ntReg(true).then(function () { ntSave(null, null, 1); }, function () {}); return; } if (token === tk) ntLs('up', key); if (ok) ok(); }).withFailureHandler(function (e) { if (bad) bad(e.message.replace(/^Error: /, '')); }).pushOn(tk, ntLs('fid'), fresh ? 1 : 0);
+}
+// Login ke baad chupchap: is phone ko abhi wale user se jodna (din me ek baar), aur 3 din me ek baar Firebase se taaza karna
+function ntSoon() {
+  if (!token || !data || NT.chk === token) return; NT.chk = token;
+  if (NX) setTimeout(ntOpen, 50);
+  setTimeout(function () {
+    if (!token || !data || !ntIs()) return;
+    var go1 = function () { if (token && data && ntLs('up') !== data.user.name + '|' + ntLs('fid') + '|' + todayS()) ntSave(); };
+    if (Date.now() - Number(ntLs('reg') || 0) > 3 * 864e5) ntReg().then(go1, go1); else go1();
+  }, 4000);
+}
+function ntOn() {
+  if (NT.busy) return;
+  if (!ntCan()) return say('Is phone / browser me notification nahi chal sakta.');
+  NT.busy = true; say('');
+  var end = function (t) { NT.busy = false; if (!data) return; if (t) say(t); render(); };
+  Promise.resolve(Notification.requestPermission()).then(function (p) {
+    if (p !== 'granted') return end(p === 'denied' ? 'Notification ki anumati band hai. Chrome me address ke paas wala nishaan dabakar Permissions me Notification ko Allow karein.' : 'Allow nahi dabaya, isliye notification chalu nahi hua.');
+    toast('Notification chalu ho raha hai\u2026'); render();
+    return ntReg(true).then(function () { if (!token || !data) return end(); ntSave(function () { ntLs('on', '1'); end(); toast('<b>\ud83d\udd14 Notification chalu ho gaya.</b>'); }, function (m) { end(/LOGIN$/.test(m) ? 'Dobara login karein.' : m); }, 1); });
+  }).catch(function (e) { end('Notification chalu nahi hua. Internet dekhkar dobara koshish karein.' + (e && e.code ? ' (' + String(e.code).replace('messaging/', '') + ')' : '')); });
+}
+function ntOff() { var f = ntLs('fid'); call('pushOff', [token, f], function () { ntLs('on', 'off'); ntLs('up', null); render(); toast('<b>Notification band ho gaya.</b>'); }); }
+// Logout: is phone par ab koi notification na aaye. Dobara login par apne aap jud jata hai
+function ntBye() { if (!token || !ntLs('fid')) return; ntLs('up', null); google.script.run.withSuccessHandler(function () {}).withFailureHandler(function () {}).pushOff(token, ntLs('fid')); }
+function ntCard() {
+  if (!ntCan() || ntIs() || Notification.permission === 'denied' || ntLs('on') === 'off' || Date.now() - Number(ntLs('later') || 0) < 7 * 864e5) return '';
+  return '<div class="led" style="cursor:default;margin:0 0 12px"><b>\ud83d\udd14 Notification chalu karein</b><div class="mute" style="margin-top:3px">' + (data.user.role === 'admin' ? 'Aapki apni SRN aur Task ki khabar' : isBack() ? 'Nayi SRN aur Task ki khabar' : 'SRN approve / reject aur naye Task ki khabar') + ' app band hone par bhi aayegi.</div><div class="btn"><button class="bt" data-a="nt_later">Baad me</button><button class="bt p" data-a="nt_on">' + (NT.busy ? 'Chalu ho raha hai\u2026' : 'Chalu karein') + '</button></div></div>';
+}
+function ntProf() {
+  var on = ntIs(), no = !ntCan(), dn = !no && Notification.permission === 'denied';
+  return '<div class="led" style="cursor:default"><div class="row" style="gap:10px"><div class="menu" style="flex:1"><i>\ud83d\udd14</i>Notification</div>' + (no || dn ? '<span class="pill am">Band</span>' : '<button class="swt' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="Notification" data-a="' + (on ? 'nt_off' : 'nt_on') + '"></button>') + '</div>' +
+    (no ? '<div class="mute" style="margin-top:8px">' + (/iPhone|iPad/.test(navigator.userAgent) ? 'iPhone me pehle app ko Share \u203a Add to Home Screen se jodein, phir wahin se kholein.' : 'Ye browser notification nahi deta. App ko Chrome me kholein.') + '</div>' : dn ? '<div class="mute" style="margin-top:8px">Anumati band hai. Chrome me address ke paas wala nishaan dabayein \u203a Permissions \u203a Notification \u203a Allow.</div>' : on && data.user.role === 'admin' ? '<button class="bt" data-a="nt_test" style="width:100%;margin-top:12px">Test notification bhejein</button>' : '') + '</div>';
+}
+function ntAct(a) {
+  if (a === 'nt_on') return ntOn();
+  if (a === 'nt_off') return ntOff();
+  if (a === 'nt_later') { ntLs('later', String(Date.now())); return render(); }
+  if (a === 'nt_test') return call('pushTest', [token, ntLs('fid')], function () { toast('<b>\u2705 Test bhej diya.</b> Kuch second me notification aana chahiye.'); });
+}
+// Notification dabakar khula: sahi SRN / Task par le jana. Login band ho to login ke baad
+function ntNx(v) { v = String(v || ''); if (!/^(SRN-[\w-]{1,20}|srn|task|home)$/.test(v)) return; NX = v; try { sessionStorage.setItem('srn_nx', v); } catch (e) {} if (token && data) ntOpen(); }
+function ntOpen() {
+  var v = NX; if (!v || !token || !data) return;
+  var fin = function () { NX = ''; try { sessionStorage.removeItem('srn_nx'); } catch (e) {} };
+  $('overlay').hidden = true;
+  if (v === 'task') { fin(); return go('task'); }
+  if (v === 'home') return fin();
+  var ar = v.indexOf('SRN-J') === 0 ? 'J' : '';
+  // Backend doosre kshetra me ho to pehle kshetra badle (page dobara khulega, phir SRN)
+  if (v !== 'srn' && data.user.canArea && (data.user.area === 'J' ? 'J' : '') !== ar) return arSwitch(ar);
+  fin();
+  call('getData', [token], function (d) { data = d; sel = {}; if (v === 'srn') { tab = 'open'; q = ''; view = 'srn'; backTo = 'srn'; render(); return window.scrollTo(0, 0); } if (find(v)) return openDetail(v); render(); say(v + ' ab list me nahi hai.'); });
+}
+try {
+  var nq = (location.search.match(/[?&]n=([\w-]+)/) || [])[1]; if (nq) history.replaceState(null, '', location.pathname);
+  ntNx(nq || sessionStorage.getItem('srn_nx') || '');
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.srnNx) ntNx(e.data.srnNx); });
+} catch (e) {}
 function typing() {
   var a = document.activeElement;
   return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'file' && a.type !== 'hidden';
