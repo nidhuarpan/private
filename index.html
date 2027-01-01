@@ -93,6 +93,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .bt.p{background:var(--acc);color:#fff}.bt.w{background:#16a34a;color:#fff}.bt:disabled{opacity:.5}
 a.wa,a.wa:visited{display:block;text-align:center;text-decoration:none;background:#16a34a;color:#fff;border-radius:13px;padding:11px;margin:8px 0 0;font-weight:700}
 button.wa{display:block;width:100%;border:0;background:#16a34a;color:#fff;border-radius:13px;padding:11px;margin:8px 0 0;font-weight:700;cursor:pointer}
+span.ic2{display:inline-flex;align-items:center;justify-content:center}
+.swt{width:50px;height:30px;border-radius:99px;background:#b9bdcb;position:relative;flex:none;border:0;cursor:pointer}.swt::after{content:'';position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px}.swt.on{background:#15803d}.swt.on::after{left:23px}
+.utw{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f1f2f8;border-radius:12px;padding:12px;margin-top:10px;cursor:pointer}.utw em{font-style:normal;color:var(--acc);font-weight:700;white-space:nowrap}.utw.no{background:#fee2e2;color:#991b1b}
+.utst{display:flex;gap:6px;margin:12px 16px 0}.utst span{flex:1;border-top:4px solid #cdd1de;padding-top:5px;font-size:13px;color:var(--mute)}.utst .on{border-color:var(--acc);color:var(--ink);font-weight:700}.utt{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
 .cb{width:22px;height:22px;border-radius:7px;border:2px solid #cbd5e1;background:#fff;display:inline-block;text-align:center;font-size:14px;line-height:18px;color:#fff;cursor:pointer}.cb.on{background:var(--acc);border-color:var(--acc)}
 .bulk{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:456px;bottom:82px;background:#111827;color:#fff;border-radius:18px;padding:10px 12px 10px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:700;z-index:8}
 .bulk button{background:#22c55e;color:#fff;border:0;padding:10px 16px;border-radius:12px;font-weight:800;cursor:pointer}
@@ -214,7 +218,7 @@ details.opt{margin:8px 0;font-size:13px;color:var(--mute)}details.opt summary{cu
 
 <div id="loginv">
   <div class="lg">
-    <div class="logo">📦</div><h1>Shree Siddhi SRN</h1><small>Apna naam aur PIN daalein</small>
+    <div class="logo">📦</div><h1>Shree Siddhi SRN</h1><small id="lsub">Apna naam aur PIN daalein</small>
     <form id="login" autocomplete="on">
       <label class="fl" for="lname">Aapka naam</label>
       <input class="in" id="lname" name="username" autocomplete="username" autocapitalize="words" required>
@@ -222,6 +226,13 @@ details.opt{margin:8px 0;font-size:13px;color:var(--mute)}details.opt summary{cu
       <div class="pinwrap"><div class="pins" id="pins"></div><input id="pin" name="password" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>
       <div id="lmsg" class="msgb" hidden></div>
       <button class="big" id="lbtn">Login</button>
+    </form>
+    <form id="npf" hidden>
+      <b style="display:block;font-size:18px">Apna naya PIN banayein</b><div class="mute" style="margin-top:4px">Admin ka diya PIN sirf pehli baar ke liye tha. Ab apna PIN rakhein aur kisi ko na batayein.</div>
+      <label class="fl" for="npa">Naya PIN (6 ank)</label><input class="in" id="npa" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">
+      <label class="fl" for="npb">Naya PIN dobara</label><input class="in" id="npb" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">
+      <div id="npm" class="msgb m-r" hidden></div>
+      <button class="big">PIN save karein</button>
     </form>
     <div class="foot">PIN bhool gaye? Admin se PIN reset karwayein</div>
   </div>
@@ -300,9 +311,12 @@ function showLock(kind, title, text) {
   $('lockv').hidden = false; document.querySelector('#loginv .lg').hidden = true;
   $('lockback').onclick = function () { $('lockv').hidden = true; document.querySelector('#loginv .lg').hidden = false; };
 }
+// Is hisse ka access hai? (Admin / Backend: sab)
+function can(k) { var p = data.user.p; return !p || !!p[k]; }
+var V_SEC = {bal: 'ba', brep: 'od', bfu: 'fu', bstk: 'st', bmod: 'st', bzero: 'st', bdays: 'st', schv: 'sc', home: 'srn', open: 'srn', bucket: 'srn', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'srn'};
 function isBack() { return data && (data.user.role === 'backend' || data.user.role === 'admin'); }
 function out() {
-  DR = {f: '', t: ''}; aq = ''; BL.d = null; BL.k = ''; BL.fm = null; BL.ky = null; BL.loading = false; MS.d = null; MS.up = null; GS.d = null; GS.up = null; GS.loading = false; IC.d = null; IC.err = ''; IC.m = ''; EXP.d = null; EXP.m = ''; SC.mine = null; SC.html = ''; SC.idx = null; SC.cur = null; SC.msg = ''; DY.d = null; DY.off = null; DY.loading = false; DY.q = '';
+  DR = {f: '', t: ''}; aq = ''; BL.d = null; BL.k = ''; BL.fm = null; BL.ky = null; BL.loading = false; BL.cr = null; UT = utNew(); MS.d = null; MS.up = null; GS.d = null; GS.up = null; GS.loading = false; IC.d = null; IC.err = ''; IC.m = ''; EXP.d = null; EXP.m = ''; SC.mine = null; SC.html = ''; SC.idx = null; SC.cur = null; SC.msg = ''; DY.d = null; DY.off = null; DY.loading = false; DY.q = '';
   try { localStorage.removeItem('srn_tok'); } catch (e) {}
   lastV = null; N.list = null; N.loading = false; TK.d = null; TK.loading = false; TK.to = {}; TK.err = ''; ADH.d = null; ADH.loading = false; R.d = null; K.d = null; AL.d = null; AL.today = null; AL.pr = null; token = ''; data = null; sel = {}; view = 'home'; $('toast').hidden = true; $('msg').hidden = true; $('app').hidden = true; $('loginv').hidden = false; $('overlay').hidden = true;
   $('pin').value = ''; pinDraw(); $('lbtn').disabled = false;
@@ -989,7 +1003,7 @@ function profileHtml() {
   var u = data.user, back = isBack(), role = {market: 'Market team', backend: 'Backend (DMS)', admin: 'Admin'}[u.role];
   var m = function (i, t, go) { return '<div class="led" data-go="' + go + '"><div class="menu"><i>' + i + '</i>' + t + '<span class="arr" style="margin-left:auto;color:#c4c7d0;font-size:24px">›</span></div></div>'; };
   return topbar('Profile') + '<div class="led pcard"><div class="pav">' + esc(u.name.charAt(0).toUpperCase()) + '</div><b style="font-size:18px;display:block;margin-top:8px">' + esc(u.name) + '</b><span class="pill bl">' + role + '</span></div>' +
-    m('📒', 'Outlet Hisaab', 'hisaab') + (back ? m('📊', 'SRN Report', 'report') : '') + (u.rep ? m('🏢', 'Work Place', 'work') : '') + ((u.role === 'admin' || u.role === 'backend') ? m('⬆️', 'Aaj ka report data upload', 'bupload') : '') + (u.role === 'admin' ? m('🔑', 'Report access dena', 'baccess') : '') + (u.role === 'admin' ? m('🕘', 'Activity (kisne kya kiya)', 'activity') : '') +
+    (can('srn') ? m('📒', 'Outlet Hisaab', 'hisaab') : '') + (back ? m('📊', 'SRN Report', 'report') : '') + (u.rep ? m('🏢', 'Work Place', 'work') : '') + ((u.role === 'admin' || u.role === 'backend') ? m('⬆️', 'Aaj ka report data upload', 'bupload') : '') + (u.role === 'admin' ? m('🔑', 'Team / Users', 'team') : '') + (u.role === 'admin' ? m('🕘', 'Activity (kisne kya kiya)', 'activity') : '') +
     '<details class="led"><summary class="menu"><i>🔑</i>Apna PIN badlein</summary><form id="pinform" style="margin-top:10px">' +
     '<input class="in" id="op" type="password" inputmode="numeric" maxlength="6" placeholder="Purana PIN" required style="margin:5px 0">' +
     '<input class="in" id="np" type="password" inputmode="numeric" maxlength="6" placeholder="Naya PIN (6 ank)" required style="margin:5px 0">' +
@@ -1014,7 +1028,9 @@ function filterSheet() {
 /* ---------- render / navigation ---------- */
 function render() {
   if (!data) return;
-  if (!data.user.rep && ['work', 'alhome', 'brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bzero', 'bdays', 'bstkup', 'adh'].indexOf(view) > -1) view = 'home';
+  if (!data.user.rep && ['work', 'alhome', 'brep', 'bupload', 'bfu', 'bstk', 'bmod', 'bzero', 'bdays', 'bstkup', 'adh'].indexOf(view) > -1) view = 'home';
+  if (V_SEC[view] && !can(V_SEC[view])) view = data.user.rep ? 'work' : 'home';
+  if (data.user.role !== 'admin' && view === 'team') view = 'work';
   if (TK.d === null && !TK.loading) tkLoad();
   if (data.user.role === 'admin' && ADH.d === null && !ADH.loading && view === 'work') adhLoad();
   if (data.user.role !== 'admin' && view === 'adh') view = 'work';
@@ -1023,12 +1039,11 @@ function render() {
   if (!schMgr() && (view === 'fuh' || view === 'gst')) view = 'work';
   if (view === 'bal' && !data.user.rep) view = 'home';
   if (data.user.role !== 'admin' && (view === 'mst' || (view === 'inc' && !data.user.rep))) view = 'work';
-  if (data.user.rep && N.list === null && !N.loading) loadNotes(true);
-  if (data.user.role !== 'admin' && view === 'baccess') view = 'brep';
+  if (data.user.rep && can('fu') && N.list === null && !N.loading) loadNotes(true);
   if (AL_VIEWS.indexOf(view) > -1) { var okA = data.user.role === 'admin' || (view === 'alcards' && data.user.area === 'J'); if (!okA || ((view === 'alsheet' || view === 'alrev' || view === 'almod') && !AL.d) || (view === 'alres' && !AL.today) || (view === 'alprio' && !AL.pe)) view = (data.user.role === 'admin' && view !== 'alhome' && view !== 'alcards') ? 'alhome' : 'work'; }
   if (data.user.role !== 'admin' && data.user.role !== 'backend' && view === 'bupload') view = 'brep';
   if (data.user.role !== 'admin' && data.user.role !== 'backend' && view === 'bstkup') view = 'bstk';
-  var h = {bal: balHtml, mst: msHtml, gst: gsHtml, inc: icHtml, fuh: fuhHtml, exp: expHtml, schv: schvHtml, sch: schAdmHtml, bdays: bdaysHtml, almod: alModHtml, adh: adhHtml, task: taskHtml, alhome: alHomeHtml, alprio: alPrioHtml, alsheet: alSheetHtml, alrev: alRevHtml, alres: alResHtml, alcards: alcHtml, work: workHtml, bfu: bfuHtml, brep: brepHtml, bstk: bstkHtml, bmod: bmodHtml, bzero: bzeroHtml, bstkup: bstkupHtml, bupload: buploadHtml, baccess: baccessHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
+  var h = {bal: balHtml, mst: msHtml, gst: gsHtml, inc: icHtml, fuh: fuhHtml, exp: expHtml, schv: schvHtml, sch: schAdmHtml, bdays: bdaysHtml, almod: alModHtml, adh: adhHtml, task: taskHtml, alhome: alHomeHtml, alprio: alPrioHtml, alsheet: alSheetHtml, alrev: alRevHtml, alres: alResHtml, alcards: alcHtml, work: workHtml, bfu: bfuHtml, brep: brepHtml, bstk: bstkHtml, bmod: bmodHtml, bzero: bzeroHtml, bstkup: bstkupHtml, bupload: buploadHtml, team: teamHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
   $('screen').innerHTML = h;
   if (view === 'srn') fillList();
   if (view === 'bucket') fillBucket();
@@ -1045,10 +1060,10 @@ function render() {
   if (view === 'almod') alModPaint();
   if (view === 'adh') adhPaint();
   var nv = {home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'srn', profile: 'profile', report: 'profile', activity: 'profile'}[view];
-  var inRep = ['brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bzero', 'bdays', 'bstkup', 'adh'].concat(AL_VIEWS).indexOf(view) > -1;
+  var inRep = ['brep', 'bupload', 'bfu', 'bstk', 'bmod', 'bzero', 'bdays', 'bstkup', 'adh'].concat(AL_VIEWS).indexOf(view) > -1;
   $('nav').hidden = view === 'work' && !isDesk();
-  if (isDesk()) { $('nav').innerHTML = deskNav(); $('fab').hidden = !((view === 'srn' || view === 'home' || view === 'open') && data.user.role !== 'backend'); return afterNav(); }
-  $('nav').innerHTML = (inRep ? [['work', '🏢', 'Work Place'], ['profile', '👤', 'Profile']] : [[data.user.rep ? 'work' : 'home', '🏠', 'Home'], ['srn', '📦', 'Sab SRN'], ['profile', '👤', 'Profile']]).map(function (n) { return '<div class="' + ((n[0] === (inRep ? 'work' : nv) || (n[0] === 'work' && nv === 'home')) ? 'on' : '') + '" data-go="' + n[0] + '" data-nav="1"><i>' + n[1] + '</i>' + n[2] + '</div>'; }).join('');
+  if (isDesk()) { $('nav').innerHTML = deskNav(); $('fab').hidden = !((view === 'srn' || view === 'home' || view === 'open') && data.user.role !== 'backend' && can('srn')); return afterNav(); }
+  $('nav').innerHTML = (inRep ? [['work', '🏢', 'Work Place'], ['profile', '👤', 'Profile']] : [[data.user.rep ? 'work' : 'home', '🏠', 'Home']].concat(can('srn') ? [['srn', '📦', 'Sab SRN']] : [], [['profile', '👤', 'Profile']])).map(function (n) { return '<div class="' + ((n[0] === (inRep ? 'work' : nv) || (n[0] === 'work' && nv === 'home')) ? 'on' : '') + '" data-go="' + n[0] + '" data-nav="1"><i>' + n[1] + '</i>' + n[2] + '</div>'; }).join('');
   $('fab').hidden = !((view === 'srn' || view === 'home' || view === 'open') && data.user.role !== 'backend');
   afterNav();
 }
@@ -1084,6 +1099,8 @@ function go(v, el) {
   if (v === 'filter') return filterSheet();
   if (v === 'back' && AL_VIEWS.indexOf(view) > -1) v = {alhome: 'work', alprio: 'alhome', alsheet: 'alhome', alrev: 'alsheet', alres: 'alhome', almod: 'alhome', alcards: data.user.role === 'admin' ? 'alres' : data.user.rep ? 'work' : 'home'}[view];
   if (v === 'alcards' && (data.user.role === 'admin' || data.user.area === 'J')) { view = 'alcards'; AL.sh = undefined; render(); alcLoad(); return window.scrollTo(0, 0); }
+  if (v === 'team' && data.user.role === 'admin') { view = 'team'; UT = utNew(); render(); utLoad(); return window.scrollTo(0, 0); }
+  if (v === 'back' && view === 'team') { if (utBack()) return; v = 'work'; }
   if (v === 'back' && view === 'task') v = data.user.rep ? 'work' : 'home';
   if (v === 'back' && view === 'adh') v = 'work';
   if (v === 'back' && view === 'fuh') v = 'work';
@@ -1110,7 +1127,7 @@ function go(v, el) {
   if (v === 'srn') { if (st) tab = st; if (nav) q = ''; }
   if (v === 'open') backTo = 'home';
   if (['form', 'hisaab', 'report', 'activity'].indexOf(v) > -1 && ['home', 'srn', 'open', 'bucket', 'profile'].indexOf(view) > -1) backTo = view;
-  var fromRep = ['brep', 'bupload', 'baccess', 'bfu', 'bstk', 'bmod', 'bzero', 'bdays', 'bstkup', 'adh'].concat(AL_VIEWS).indexOf(view) > -1;
+  var fromRep = ['brep', 'bupload', 'bfu', 'bstk', 'bmod', 'bzero', 'bdays', 'bstkup', 'adh'].concat(AL_VIEWS).indexOf(view) > -1;
   var rg = el && el.getAttribute && el.getAttribute('data-rgo');
   if (rg) { R.only = rg; R.tab = rg; R.tl = ''; R.fos = ''; R.q = ''; R.sort = null; R.keep = true; v = 'brep'; }
   if (v === 'work') R.only = '';
@@ -1119,8 +1136,7 @@ function go(v, el) {
   if (v === 'bstk' || v === 'bmod' || v === 'bzero') { K.zt = 'mod'; K.zq = ''; K.zopen = {}; K.q = ''; K.mq = ''; K.msel = ''; K.mc = ''; K.mnoauto = false; K.mo = ''; K.tl = ''; K.fos = ''; K.o30 = false; K.tab = 'out'; render(); loadStk(true); return window.scrollTo(0, 0); }
   if (v === 'bdays') { DY.q = ''; DY.area = data.user.area === 'J' ? 'J' : 'M'; render(); loadDays(true); return window.scrollTo(0, 0); }
   if (v === 'bstkup') { K.fs = null; K.ss = null; K.err2 = ''; render(); if (!K.d) loadStk(true); return window.scrollTo(0, 0); }
-  if (v === 'bfu') { N.tab = 'mine'; N.err = ''; render(); loadNotes(true); if (!R.d) loadRep(true); return window.scrollTo(0, 0); }
-  if (v === 'baccess') { R.au = ''; R.ac = null; R.err = ''; render(); loadAcc(); return window.scrollTo(0, 0); }
+  if (v === 'bfu') { N.tab = 'mine'; N.err = ''; render(); loadNotes(true); if (!R.d && can('od')) loadRep(true); return window.scrollTo(0, 0); }
   if (v === 'bupload') R.up = null;
   if (v === 'form') formType = 'cash';
   if (v === 'activity') { actv.res = null; render(); loadAct(); }
@@ -1150,9 +1166,23 @@ $('login').onsubmit = function (ev) {
   if ($('pin').value.length !== 6) { $('pins').className = 'pins err'; return say('PIN 6 ank ka hota hai.'); }
   busy(true); say(''); $('lbtn').textContent = 'Login ho raha hai\u2026';
   google.script.run
-    .withSuccessHandler(function (r) { busy(false); $('lbtn').textContent = 'Login'; token = r.token; try { localStorage.setItem('srn_tok', token); } catch (e) {} $('pin').value = ''; pinDraw(); view = 'work'; tab = 'open'; q = ''; filt = {d: 'all', p: '', m: ''}; if (r.d) { data = r.d; sel = {}; $('loginv').hidden = true; $('app').hidden = false; render(); } else load(); })
+    .withSuccessHandler(function (r) { busy(false); $('lbtn').textContent = 'Login'; if (r.np) return npOpen(r.token); token = r.token; try { localStorage.setItem('srn_tok', token); } catch (e) {} $('pin').value = ''; pinDraw(); view = 'work'; tab = 'open'; q = ''; filt = {d: 'all', p: '', m: ''}; if (r.d) { data = r.d; sel = {}; $('loginv').hidden = true; $('app').hidden = false; render(); } else load(); })
     .withFailureHandler(function (er) { busy(false); $('lbtn').textContent = 'Login'; $('pin').value = ''; pinDraw(); var mm = er.message.replace(/^Error: /, '').match(/^(DEVLOCK|BLOCKED)\|([^|]*)\|(.*)$/); if (mm) return showLock(mm[1], mm[2], mm[3]); $('pins').className = 'pins err'; say(er.message.replace(/^Error: /, '')); })
     .login($('lname').value, $('pin').value, dev(), uaShort());
+};
+// Admin ke diye PIN se pehla login: jab tak apna PIN na bane, app nahi khulti (server bhi rokta hai)
+var NP = null;
+function npOpen(t) { NP = {t: t, p: $('pin').value}; $('pin').value = ''; pinDraw(); $('npa').value = $('npb').value = ''; $('npm').hidden = true; $('login').hidden = $('lsub').hidden = true; $('npf').hidden = false; $('npa').focus(); }
+function npClose() { NP = null; $('npa').value = $('npb').value = ''; $('npf').hidden = true; $('login').hidden = $('lsub').hidden = false; }
+$('npf').onsubmit = function (ev) {
+  ev.preventDefault(); if (!NP) return npClose();
+  var a = $('npa').value, er = function (t) { $('npm').textContent = t; $('npm').hidden = false; };
+  if (!/^\d{6}$/.test(a)) return er('PIN 6 ank ka hota hai.');
+  if (a !== $('npb').value) return er('Dono PIN ek jaise nahi hain.');
+  $('npm').hidden = true; busy(true);
+  google.script.run.withSuccessHandler(function () { busy(false); token = NP.t; npClose(); try { localStorage.setItem('srn_tok', token); } catch (e) {} view = 'work'; tab = 'open'; q = ''; filt = {d: 'all', p: '', m: ''}; load(null, '<b>✅ PIN ban gaya.</b> Agli baar isi PIN se login karein.'); })
+    .withFailureHandler(function (e) { busy(false); if (/LOGIN$/.test(e.message)) { npClose(); return say('Dobara login karein.'); } er(e.message.replace(/^Error: /, '')); })
+    .changePin(NP.t, NP.p, a);
 };
 $('nav').onclick = function (ev) { var el = ev.target.closest('[data-go]'); if (el) go(el.getAttribute('data-go'), el); };
 $('fab').onclick = function () { go('form'); };
@@ -1221,8 +1251,6 @@ function doClick(ev) {
   if ((el = t.closest('[data-rwa]'))) return rshare(el);
   if ((el = t.closest('[data-rsum]'))) return rsummary(el);
   if ((el = t.closest('[data-rgrp]'))) { var gp = el.getAttribute('data-rgrp').split('|'); R.tl = ''; R.fos = ''; R[gp[0]] = gp.slice(1).join('|'); R.tab = 'sod'; return render(); }
-  if ((el = t.closest('[data-acu]'))) { R.au = el.getAttribute('data-acu'); var uu = R.ac.users.filter(function (x) { return x.name === R.au; })[0], g0 = accParse(uu ? uu.acc : ''); R.as = {all: g0.all, tl: g0.tl, fos: g0.fos}; return render(); }
-  if ((el = t.closest('[data-ack]'))) return accTick(el.getAttribute('data-ack'));
   if ((el = t.closest('[data-hq]'))) { q = el.getAttribute('data-hq'); tab = 'open'; filt = {d: 'all', p: '', m: ''}; view = 'srn'; backTo = 'srn'; render(); return window.scrollTo(0, 0); }
   if ((el = t.closest('[data-go]'))) return go(el.getAttribute('data-go'), el);
   if ((el = t.closest('[data-open]'))) return openDetail(el.getAttribute('data-open'));
@@ -1240,6 +1268,8 @@ $('overlay').addEventListener('click', function (ev) {
 $('screen').addEventListener('input', function (ev) {
   var t = ev.target;
   if (data && data.user.role === 'admin' && alInput(t)) return;
+  if (UT.f && (t.id === 'utn' || t.id === 'utm')) { UT.f[t.id === 'utn' ? 'n' : 'm'] = t.value; return; }
+  if (t.id === 'utq') { UT.q = t.value; $('utl').innerHTML = utList(); return; }
   if (t.id === 'fhq') { FH.q = t.value; return fhFill(); }
   if (t.id === 'fhby') { FH.by = t.value; return fhFill(); }
   if (t.id === 'blq') { BL.q = t.value; $('bll').innerHTML = blListHtml(); return; }
@@ -1324,6 +1354,7 @@ function doAct(btn) {
   if (a.indexOf('fh_') === 0) return fhAct(a, btn);
   if (a.indexOf('bl_') === 0) return blAct(a, btn);
   if (a.indexOf('gs_') === 0) return gsAct(a);
+  if (a.indexOf('ut_') === 0) return data.user.role === 'admin' ? utAct(a, btn.getAttribute('data-v')) : undefined;
   if (a.indexOf('ms_') === 0) return msAct(a);
   if (a.indexOf('ic_') === 0) return icAct(a, btn);
   if (a.indexOf('adh_') === 0) { if (data.user.role !== 'admin') return; return adhAct(a, btn); }
@@ -1357,21 +1388,6 @@ function doAct(btn) {
   if (a === 'rexcel') return rexcel();
   if (a === 'zxl') return zxl();
   if (a === 'brefresh') { R.err = ''; return loadRep(true); }
-  if (a === 'acback') { R.au = ''; return render(); }
-  if (a === 'devreset') {
-    var dn = btn.getAttribute('data-dn');
-    if (!confirm(dn + ' ka juda hua phone / PC hata dein? Agla sahi login naya device ban jayega.')) return;
-    return call('resetDevice', [token, dn], function () { R.ac = null; render(); loadAcc(); toast('<b>✔ ' + esc(dn) + ' ka device reset ho gaya.</b>'); });
-  }
-  if (a === 'devblock') {
-    var bn = btn.getAttribute('data-dn'), on = btn.getAttribute('data-on') === '1';
-    if (on && !confirm(bn + ' ka login band kar dein?')) return;
-    return call('setBlock', [token, bn, on], function () { R.ac = null; render(); loadAcc(); toast('<b>' + (on ? '⛔ ' + esc(bn) + ' ka login band.' : '✔ ' + esc(bn) + ' ka login chalu.') + '</b>'); });
-  }
-  if (a === 'acsave') return call('setAccess', [token, R.au, accString()], function (r) {
-    var uu = R.ac.users.filter(function (x) { return x.name === R.au; })[0]; if (uu) uu.acc = r.acc;
-    toast('<b>✔ ' + esc(R.au) + ' ka access save ho gaya.</b>'); R.au = ''; render();
-  });
   if (a === 'bsrefresh') { K.d = null; render(); return loadStk(false); }
   if (a === 'kupgo') return kupgo();
   if (a === 'sdays') return overlay('<div class="row"><b>Sale kitne din ki?</b><button class="ic2" data-a="closeov">✕</button></div><div class="mute" style="margin-top:6px">Din badalne par stock ke din dobara ginenge. Sheet dobara upload nahi karni.</div><input class="in" type="number" inputmode="numeric" id="ksd" min="1" max="120" value="' + esc(String((K.d && K.d.meta && K.d.meta.days) || '')) + '" style="margin-top:10px"><div class="late" id="ksde" hidden style="margin-top:6px;font-size:13px"></div><button class="big" data-a="sdsave">💾 Save karein</button>');
@@ -1518,15 +1534,15 @@ function workHtml() {
   bkeys().forEach(function (k) { bitems(k).forEach(function (i) { if (isLate(i, k) && k !== 'market') late++; }); });
   var h = '<div class="hd"><div class="row"><small>SHREE SIDDHI ENTERPRISES</small><div class="row g8"><button class="ic2" data-a="refresh">↻</button><div class="av2" data-go="profile">' + esc(u.name.charAt(0).toUpperCase()) + '</div></div></div><h1>Namaste, ' + esc(u.name) + ' 👋</h1><small>' + (u.area === 'J' ? 'Jhabua ke Work Place me aapka swagat hai' : 'Shree Siddhi Enterprises ke Work Place me aapka swagat hai') + '</small></div>';
   var tile = function (attr, ic, title, sub, badge) { return '<div class="hero2" ' + attr + ' style="margin-bottom:12px"><div class="hn" style="font-size:34px">' + ic + '</div><div style="flex:1"><b style="font-size:19px">' + title + '</b><div class="sub">' + sub + '</div></div>' + (badge ? '<span class="late" style="font-weight:800;font-size:16px;margin-right:6px">' + badge + '</span>' : '') + '<div class="arr">›</div></div>'; };
-  h += '<div class="wrap">' + arBar() + tkCard() + (u.area === 'J' ? tile('data-go="alcards"', '\ud83c\udfaf', 'Aaj ka Allocation', 'Retailers ko card bhejein (Jhabua)') : '') + fuTile() + tile('data-go="bal"', '🤝', 'Balance Confirmation', 'Har mahine, Aadhaar e-sign') + (schMgr() ? tile('data-go="gst"', '\ud83e\uddfe', 'GST / Maalik ke naam', 'Excel se GST number aur naam bharein') : '') + (u.role === 'market' && data.inc ? tile('data-go="inc"', '🏆', 'Mera incentive', 'Track par hain ya nahi dekhein') : '') +
-    tile('data-go="home"', '📦', 'SRN', late ? '<span class="late">⏰ ' + late + ' kaam atke hue hain</span>' : p.length ? 'Khule SRN dekhein' : 'Handset transfer aur adjustment', p.length) +
-    '<div class="dh" style="margin:6px 2px 8px">REPORT</div>' + schTile() +
+  h += '<div class="wrap">' + arBar() + tkCard() + (u.area === 'J' ? tile('data-go="alcards"', '\ud83c\udfaf', 'Aaj ka Allocation', 'Retailers ko card bhejein (Jhabua)') : '') + fuTile() + (can('ba') ? tile('data-go="bal"', '🤝', 'Balance Confirmation', 'Har mahine, Aadhaar e-sign') : '') + (schMgr() ? tile('data-go="gst"', '\ud83e\uddfe', 'GST / Maalik ke naam', 'Excel se GST number aur naam bharein') : '') + (u.role === 'market' && data.inc ? tile('data-go="inc"', '🏆', 'Mera incentive', 'Track par hain ya nahi dekhein') : '') +
+    (!can('srn') ? '' : tile('data-go="home"', '📦', 'SRN', late ? '<span class="late">⏰ ' + late + ' kaam atke hue hain</span>' : p.length ? 'Khule SRN dekhein' : 'Handset transfer aur adjustment', p.length)) +
+    ((can('od') || can('st') || can('sc')) && (can('fu') || can('ba') || can('srn') || u.area === 'J') ? '<div class="dh" style="margin:6px 2px 8px">REPORT</div>' : '') + (can('sc') ? schTile() : '') + (!can('od') ? '' :
     tile('data-go="brep" data-rgo="sod"', '💰', 'Stock vs OD Report', 'Outlet wise') +
-    tile('data-go="brep" data-rgo="o18"', '⏳', 'Above 18 Days Report', 'Above 18 Days ki payment') +
+    tile('data-go="brep" data-rgo="o18"', '⏳', 'Above 18 Days Report', 'Above 18 Days ki payment')) + (!can('st') ? '' :
     tile('data-go="bstk"', '📱', 'Stock Report', 'Model wise kitne din ka stock') +
     tile('data-go="bzero"', '🚫', '0 Days Stock Report', 'Kahan kaun sa model khatam') +
     (u.role === 'admin' || u.role === 'backend' || u.area === 'J' ? tile('data-go="bdays"', '📊', 'Model Days Report', 'Godown + market stock kitne din ka') : '') +
-    tile('data-go="bmod"', '🔍', 'Model Search', 'Kaun sa model kahan rakha hai') + (u.role === 'admin' ? '<div class="dh" style="margin:6px 2px 8px">ALLOCATION</div>' + alTile() + '<div class="dh" style="margin:6px 2px 8px">ADMIN</div>' + tile('data-go="mst"', '👥', 'TL / FOS Master', 'Excel se TL, FOS aur target badlein') + tile('data-go="inc"', '🏆', 'Incentive', 'Kaun track par hai, final share karein') + tile('data-go="adh"', '🧩', 'Adhure Outlet', 'TL / FOS / naam adhura wale outlet', ADH.d && ADH.d.items.length ? ADH.d.items.length : '') + tile('data-go="sch"', '📂', 'Scheme files', 'Daily Sale file lagayein, kise dikhani hai tay karein') + tile('data-go="exp"', '💼', 'Expense', 'Backend ko di rakam aur unka kharch') + tile('data-go="fuh"', '🗂️', 'Follow-up history', 'Kisne kya likha, pending / complete') + tile('data-go="task"', '📝', 'Task', 'Kisi ko kaam dein', tkOpenAll() || '') : (schMgr() ? tile('data-go="sch"', '📂', 'Scheme files', 'Daily Sale file lagayein') + tile('data-go="exp"', '💼', 'Expense', 'Meri rakam aur kharch') + tile('data-go="fuh"', '🗂️', 'Follow-up history', 'Kisne kya likha, pending / complete') : '') + tile('data-go="task"', '📝', 'Mere Task', 'Aaj ke kaam', tkMine().length || '')) + '</div>';
+    tile('data-go="bmod"', '🔍', 'Model Search', 'Kaun sa model kahan rakha hai')) + (u.role === 'admin' ? '<div class="dh" style="margin:6px 2px 8px">ALLOCATION</div>' + alTile() + '<div class="dh" style="margin:6px 2px 8px">ADMIN</div>' + tile('data-go="team"', '🔑', 'Team / Users', 'Naya user, access, PIN, login band') + tile('data-go="mst"', '👥', 'TL / FOS Master', 'Excel se TL, FOS aur target badlein') + tile('data-go="inc"', '🏆', 'Incentive', 'Kaun track par hai, final share karein') + tile('data-go="adh"', '🧩', 'Adhure Outlet', 'TL / FOS / naam adhura wale outlet', ADH.d && ADH.d.items.length ? ADH.d.items.length : '') + tile('data-go="sch"', '📂', 'Scheme files', 'Daily Sale file lagayein, kise dikhani hai tay karein') + tile('data-go="exp"', '💼', 'Expense', 'Backend ko di rakam aur unka kharch') + tile('data-go="fuh"', '🗂️', 'Follow-up history', 'Kisne kya likha, pending / complete') + tile('data-go="task"', '📝', 'Task', 'Kisi ko kaam dein', tkOpenAll() || '') : (schMgr() ? tile('data-go="sch"', '📂', 'Scheme files', 'Daily Sale file lagayein') + tile('data-go="exp"', '💼', 'Expense', 'Meri rakam aur kharch') + tile('data-go="fuh"', '🗂️', 'Follow-up history', 'Kisne kya likha, pending / complete') : '') + tile('data-go="task"', '📝', 'Mere Task', 'Aaj ke kaam', tkMine().length || '')) + '</div>';
   return h;
 }
 
@@ -1534,7 +1550,7 @@ function workHtml() {
 function brepHtml() {
   var u = data.user, d = R.d, admin = u.role === 'admin';
   var h = '<div class="top2"><div class="row"><h2><span class="back" data-go="work">‹</span>' + (R.only === 'sod' ? 'Stock vs OD Report' : R.only === 'o18' ? 'Above 18 Days Report' : 'Report') + '</h2><div class="row g8">' +
-    ((admin || u.role === 'backend') ? '<button class="ic2" data-go="bupload" aria-label="Upload">⬆️</button>' : '') + (admin ? '<button class="ic2" data-go="baccess" aria-label="Access">🔑</button>' : '') +
+    ((admin || u.role === 'backend') ? '<button class="ic2" data-go="bupload" aria-label="Upload">⬆️</button>' : '') + (admin ? '<button class="ic2" data-go="team" aria-label="Team / Users">🔑</button>' : '') +
     '<button class="ic2" data-a="rexcel" aria-label="Excel download">⬇️</button><button class="ic2" data-a="brefresh">↻</button></div></div></div>';
   if (!d) return h + '<div class="led" style="cursor:default">' + (R.err ? '<span class="late">' + esc(R.err) + '</span>' : 'Report aa raha hai…') + '</div>';
   if (!d.stock.length) return h + '<div class="led" style="cursor:default"><b>Abhi koi data nahi hai</b><div class="mute" style="margin-top:4px">' + ((admin || u.role === 'backend') ? 'Upar ⬆️ dabakar aaj ki Excel upload karein.' : 'Backend ya Admin ke upload karne ke baad yahan dikhega.') + '</div></div>';
@@ -2429,61 +2445,160 @@ function kupgo() {
   });
 }
 
-/* ---- Admin: Access (kis user ko kiska data) ---- */
-function baccessHtml() {
-  var h = '<div class="top2"><div class="row"><h2><span class="back" ' + (R.au ? 'data-a="acback"' : 'data-go="brep"') + '>‹</span>' + (R.au ? esc(R.au) : 'Report access') + '</h2></div></div>';
-  if (!R.ac) return h + '<div class="led" style="cursor:default">' + (R.err ? '<span class="late">' + esc(R.err) + '</span>' : 'Aa raha hai…') + '</div>';
-  var tk = function (key, label, sub, on) { return '<div class="led" data-ack="' + esc(key) + '" style="display:flex;align-items:center;gap:12px"><span class="cb ' + (on ? 'on' : '') + '">' + (on ? '✓' : '') + '</span><div style="flex:1"><b>' + esc(label) + '</b></div><span class="sub">' + sub + '</span></div>'; };
-  if (R.au) {
-    var s = R.as;
-    h += '<div class="fnote">Tick karke Save dabayein. Jo tick hoga, wahi data is user ko dikhega.</div>' + tk('all|', 'Sab data (poora)', '', s.all);
-    if (!s.all) {
-      h += '<div class="dh">TL</div>' + R.ac.tls.map(function (t) { return tk('tl|' + t.n, t.n, t.c + ' outlet', !!s.tl[nm(t.n)]); }).join('') +
-        '<div class="dh">FOS</div>' + R.ac.fos.map(function (t) { return tk('fos|' + t.n, t.n, t.c + ' outlet', !!s.fos[nm(t.n)]); }).join('');
-    }
-    return h + '<div class="flat"><button class="big" data-a="acsave">Save karein</button></div><div style="height:20px"></div>';
+/* ---- Admin: Team / Users (login, role, har cheez ka alag access) ---- */
+var UM = [['od', 'Stock vs OD', 'Above 18 Days bhi isi me'], ['fu', 'Follow-up', 'Phone aur commitment'], ['ba', 'Balance Confirmation', 'Aadhaar e-sign link'], ['st', 'Stock Report', '0 Days aur Model Search bhi'], ['sc', 'Scheme', 'Daily Sale / Scheme file']];
+function utNew() { return {d: null, err: '', loading: false, v: 'list', f: null, o: null, nw: false, p: '', w: [], e: '', ok: '', pin: '', q: '', op: {}}; }
+var UT = utNew();
+function utLoad() {
+  if (UT.loading) return; var me = UT; me.loading = true; me.err = '';
+  google.script.run.withSuccessHandler(function (r) { me.loading = false; me.d = r; if (view === 'team' && UT === me) render(); })
+    .withFailureHandler(function (er) { me.loading = false; if (/LOGIN$/.test(er.message)) { out(); return say('Dobara login karein.'); } me.err = er.message.replace(/^Error: /, ''); if (view === 'team' && UT === me) render(); })
+    .getTeam(token);
+}
+function utTok(acc) { return String(acc || '').split('|').map(function (p) { p = p.trim(); if (p.toUpperCase() === 'ALL') return 'ALL'; var i = p.indexOf(':'), k = p.slice(0, i).trim().toUpperCase(), v = p.slice(i + 1).trim(); return i > 0 && v && (k === 'TL' || k === 'FOS') ? k + ':' + v : ''; }).filter(Boolean); }
+function utHas(w, t) { t = nm(t); return w.some(function (x) { return nm(x) === t; }); }
+function utForm(u) {
+  var f = {n: u.n, m: u.m, a: u.a, on: u.on, dv: u.dv, np: u.x.np, srn: u.x.srn !== 0, inc: u.x.inc !== 0, s: {}}, od = utTok(u.acc);
+  f.r = u.role === 'market' ? u.x.r || (od.some(function (t) { return t.indexOf('TL:') === 0; }) ? 'TL' : 'FOS') : u.role;
+  UM.forEach(function (x) { var v = x[0] === 'od' ? null : u.x[x[0]], w = v === 'OFF' ? [] : v == null ? od.slice() : utTok(v); if (x[0] === 'sc' && v == null && u.a === 'J') w = ['ALL']; f.s[x[0]] = {on: w.length > 0, w: w}; });
+  return f;
+}
+function utOpt(f) { return (UT.d.opt[f.a || 'M'] || []); }
+// Is access me kitne outlet aate hain
+function utOuts(f, w) { var all = utHas(w, 'ALL') || f.r === 'backend', T = {}, F = {}; w.forEach(function (t) { if (t.indexOf('TL:') === 0) T[nm(t.slice(3))] = 1; else if (t.indexOf('FOS:') === 0) F[nm(t.slice(4))] = 1; }); return utOpt(f).filter(function (r) { return all || (r[1] && T[nm(r[1])]) || (r[2] && F[nm(r[2])]); }); }
+function utTree(f) {
+  var m = {}; utOpt(f).forEach(function (r) { var k = nm(r[1]), t = m[k] = m[k] || {n: r[1], c: 0, f: {}}; t.c++; if (r[2]) { var g = nm(r[2]); (t.f[g] = t.f[g] || {n: r[2], c: 0}).c++; } });
+  return Object.keys(m).sort(function (a, b) { return !a ? 1 : !b ? -1 : a < b ? -1 : 1; }).map(function (k) { var t = m[k]; t.l = Object.keys(t.f).sort().map(function (g) { return t.f[g]; }); return t; });
+}
+function utNames(w) { if (utHas(w, 'ALL')) return 'Sab data'; var n = w.map(function (t) { return t.indexOf('TL:') === 0 ? t.slice(3) + ' (TL)' : t.slice(4); }); return n.slice(0, 4).join(', ') + (n.length > 4 ? ' + ' + (n.length - 4) + ' aur' : ''); }
+function utGo(v) { UT.v = v; UT.e = ''; render(); window.scrollTo(0, 0); }
+// Wapas: true = isi screen ke andar hi rahe
+function utBack() {
+  var v = UT.v; UT.e = ''; UT.ok = '';
+  if (v === 'list') return false;
+  if (v === 'pin' && UT.nw) UT.nw = false;
+  var to = {info: UT.nw ? 'list' : 'user', acc: UT.nw ? 'info' : 'user', pick: 'acc', phone: 'acc', open: 'phone', pin: 'user', user: 'list'}[v];
+  if (to === 'user' && v !== 'pin') UT.f = utForm(UT.o);
+  utGo(to); return true;
+}
+function utRole(r) { return r === 'backend' ? 'Backend' : r === 'admin' ? 'Admin' : r; }
+function utList() {
+  var s = nm(UT.q), L = UT.d.users.filter(function (u) { return !s || nm(u.n).indexOf(s) > -1; });
+  return L.map(function (u) {
+    var ad = u.role === 'admin', f = ad ? null : utForm(u), n = ad ? 0 : UM.filter(function (x) { return f.s[x[0]].on; }).length + (f.srn ? 1 : 0);
+    return '<div class="led"' + (ad ? ' style="cursor:default"' : ' data-a="ut_o" data-v="' + esc(u.n) + '"') + '><div class="row" style="gap:8px"><div style="flex:1;min-width:0"><b style="font-size:16px">' + esc(u.n) + '</b><div class="sub">' + (ad ? 'Admin · sab data' : utRole(f.r) + (u.role === 'backend' ? ' · sab data' : ' · ' + (u.a ? 'Jhabua' : 'Main') + ' · ' + n + ' cheez chalu')) + (u.x.np ? ' · naya PIN banana baaki' : '') + '</div></div><span class="pill ' + (u.on ? 'gr">Chalu' : 'rd">Band') + '</span></div></div>';
+  }).join('') || '<div class="fnote">Koi nahi mila.</div>';
+}
+function teamHtml() {
+  var f = UT.f, v = UT.v, t = {list: 'Team / Users', info: UT.nw ? 'Naya user' : 'Jaankari badlein', acc: f && esc(f.n) + ' ka access', pick: UT.p === 'all' ? 'Sab me lagayein' : utName(UT.p), phone: f && esc(f.n) + ' ka phone', open: utName(UT.p), pin: UT.nw ? 'User ban gaya' : 'Naya PIN', user: f && esc(f.n)}[v];
+  var h = backbar(t, v === 'list' ? '<button class="ic2" data-a="ut_ref" aria-label="Refresh">↻</button>' : '');
+  if (!UT.d) return h + (UT.err ? '<div class="msgb m-r" style="margin:10px 16px 0">' + esc(UT.err) + '</div>' : '<div class="fnote">Load ho raha hai…</div>');
+  var card = function (x) { return '<div class="led" style="cursor:default">' + x + '</div>'; }, big = function (a, x, c) { return '<div class="flat"><button class="big" data-a="' + a + '" style="margin-top:12px' + (c || '') + '">' + x + '</button></div>'; }, lt = ';background:#e9ebf5;color:#1f2937';
+  var err = UT.e ? '<div class="msgb m-r" role="alert" style="margin:12px 16px 0">' + esc(UT.e) + '</div>' : '';
+  var sw = function (k, on, l) { return '<button class="swt' + (on ? ' on' : '') + '" role="switch" aria-checked="' + !!on + '" aria-label="' + l + '" data-a="ut_sw" data-v="' + k + '"></button>'; };
+  var seg = function (k, L) { return '<div class="sm">' + L.map(function (o) { return '<span class="' + (f[k] === o[0] ? 'on' : '') + '" data-a="ut_' + k + '" data-v="' + o[0] + '">' + o[1] + '</span>'; }).join('') + '</div>'; };
+  var step = function (i) { return !UT.nw ? '' : '<div class="utst">' + ['1. Jaankari', '2. Access', '3. PIN'].map(function (x, j) { return '<span class="' + (j <= i ? 'on' : '') + '">' + x + '</span>'; }).join('') + '</div>'; };
+  var line = function (a, b) { return '<div class="row" style="gap:14px;padding:9px 0;border-top:1px solid var(--line);align-items:flex-start"><span class="mute">' + a + '</span><b style="text-align:right;min-width:0;overflow-wrap:anywhere">' + b + '</b></div>'; };
+  var bk = f && f.r === 'backend', end = '<div style="height:24px"></div>';
+  if (v === 'list') return h + big('ut_new', '+ Naya user') + '<input class="search" id="utq" placeholder="🔎 Naam khojein" value="' + esc(UT.q) + '"><div id="utl">' + utList() + '</div>' + end;
+  if (v === 'info') return h + step(0) + card('<label class="fl" for="utn" style="margin-top:0">Naam (isi se login hoga)</label>' + (UT.nw ? '<input class="in" id="utn" maxlength="40" autocomplete="off" autocapitalize="words" value="' + esc(f.n) + '">' : '<b>' + esc(f.n) + '</b>') +
+    '<label class="fl" for="utm">WhatsApp number</label><input class="in" id="utm" type="tel" inputmode="numeric" maxlength="14" autocomplete="off" value="' + esc(f.m) + '"><div class="fl">Role</div>' + seg('r', [['TL', 'TL'], ['FOS', 'FOS'], ['backend', 'Backend']]) + (bk ? '<div class="mute" style="margin-top:8px">Backend ko dono area ka sab data dikhta hai.</div>' : '<div class="fl">Area</div>' + seg('a', [['', 'Main'], ['J', 'Jhabua']]))) + err + big('ut_info', UT.nw ? 'Aage: Access dein' : 'Save karein') + end;
+  if (v === 'acc') {
+    h += step(1);
+    if (bk) h += card('<b>Backend ko sab dikhta hai</b><div class="mute" style="margin-top:4px">Sab TL aur FOS ka data, dono area. Yahan kuch chunna nahi hai.</div>');
+    else h += card('<b>Kiska data dikhega</b><div class="mute">Ek baar chunein, neeche sab me lag jayega.</div><div class="utw" data-a="ut_p" data-v="all"><b>Sab me ek saath lagayein</b><em>Chunein ›</em></div>') + UM.map(function (x) {
+      var a = f.s[x[0]], n = a.on ? utOuts(f, a.w).length : 0;
+      return card('<div class="row" style="gap:10px"><div style="flex:1;min-width:0"><b>' + x[1] + '</b><div class="sub">' + x[2] + '</div></div>' + sw(x[0], a.on, x[1]) + '</div>' + (a.on ? '<div class="utw' + (a.w.length ? '' : ' no') + '" data-a="ut_p" data-v="' + x[0] + '"><span style="min-width:0">' + (a.w.length ? '<b>' + esc(utNames(a.w)) + '</b><br><span class="sub">' + n + ' outlet</span>' : '<b>Kisi ko nahi chuna</b>') + '</span><em>Badlein ›</em></div>' : '<div class="mute" style="margin-top:8px">Ye button uske app me nahi dikhega.</div>'));
+    }).join('') + card('<div class="row" style="gap:10px"><div style="flex:1"><b>SRN</b><div class="sub">Apni dali hui SRN hi dikhegi</div></div>' + sw('srn', f.srn, 'SRN') + '</div>') +
+      card('<div class="row" style="gap:10px"><div style="flex:1"><b>Incentive</b><div class="sub">' + (f.inc ? 'Lagu hai. Apna incentive dikhega' : 'Lagu nahi. Button dikhega hi nahi') + '</div></div>' + sw('inc', f.inc, 'Incentive') + '</div>' + (f.inc && !f.s.od.w.some(function (t) { return t === 'ALL' || t.indexOf('FOS:') === 0; }) ? '<div class="mute" style="margin-top:8px">Incentive FOS ke naam se banta hai. Stock vs OD me us FOS ka naam alag se chuna ho tabhi dikhega.</div>' : ''));
+    return h + err + big('ut_ph', 'Uske phone par kaisa dikhega', lt) + big('ut_acc', UT.nw ? 'User banayein' : 'Access save karein') + end;
   }
-  h += '<div class="fnote">Kis user ko kiska data dikhna chahiye, yahan se tay karein. Neeche har user ka phone / PC aur Block bhi.</div>';
-  var devBar = function (u) {
-    if (u.role === 'admin') return '<div class="dvb"><div class="sub">Admin par device lock nahi hai.</div></div>';
-    var dv = u.dv || [], m = dv.filter(function (d) { return d.k === 'm'; }), p = dv.filter(function (d) { return d.k === 'p'; });
-    var tag = u.role === 'backend' ? '<span class="pill ' + (m.length ? 'gr' : 'am') + '">📱 ' + m.length + '/1</span> <span class="pill ' + (p.length ? 'gr' : 'am') + '">💻 ' + p.length + '/1</span>' : '<span class="pill ' + (dv.length ? 'gr' : 'am') + '">📱 ' + dv.length + '/1</span>';
-    var det = dv.length ? dv.map(function (d) { return (d.k === 'p' ? '💻 ' : '📱 ') + esc(d.u) + ' · ' + esc(d.a); }).join('<br>') : 'Koi phone nahi juda. Pehli baar login karne wala phone juda jayega.';
-    return '<div class="dvb"><div>' + tag + (u.bl ? ' <span class="pill rd">⛔ Blocked</span>' : '') + '</div><div class="sub" style="margin-top:6px">' + det + '</div>' +
-      '<div class="rbt"><button class="rb" data-a="devreset" data-dn="' + esc(u.name) + '">Device reset</button>' + (u.bl ? '<button class="rb g" data-a="devblock" data-on="0" data-dn="' + esc(u.name) + '">Unblock</button>' : '<button class="rb x" data-a="devblock" data-on="1" data-dn="' + esc(u.name) + '">Block</button>') + '</div></div>';
-  };
-  return h + R.ac.users.map(function (u) {
-    if (u.role !== 'market') return '<div class="led" style="cursor:default;margin-bottom:0"><div class="row"><div><b>' + esc(u.name) + '</b><div class="sub">' + (u.role === 'admin' ? 'Admin' : 'Backend') + '</div></div><span class="pill gr">Sab data</span></div></div>' + devBar(u);
-    var g = accParse(u.acc), cnt = Object.keys(g.tl).length + Object.keys(g.fos).length;
-    return '<div class="led" data-acu="' + esc(u.name) + '" style="margin-bottom:0"><div class="row"><div><b>' + esc(u.name) + '</b><div class="sub">Market</div></div><div class="row g8"><span class="pill ' + (g.all ? 'gr' : cnt ? 'bl' : 'am') + '">' + (g.all ? 'Sab data' : cnt ? Object.keys(g.tl).length + ' TL · ' + Object.keys(g.fos).length + ' FOS' : 'Koi access nahi') + '</span><span class="arr">›</span></div></div></div>' + devBar(u);
-  }).join('') + '<div style="height:20px"></div>';
+  if (v === 'pick') {
+    var w = UT.w, all = utHas(w, 'ALL'), seen = {}, tk = function (key, on, lock, label, c, pad) { return '<div class="utt"' + (lock ? '' : ' data-a="ut_t" data-v="' + esc(key) + '"') + ' role="checkbox" aria-checked="' + on + '" style="' + (pad ? 'padding-left:28px;' : '') + (lock ? 'opacity:.6;cursor:default' : '') + '"><span class="cb ' + (on ? 'on' : '') + '">' + (on ? '✓' : '') + '</span><span style="flex:1;min-width:0">' + label + '</span><span class="sub">' + c + ' outlet</span></div>'; };
+    h += '<div class="fnote">TL chunne par uske sab FOS apne-aap aa jate hain.</div>' + card(tk('ALL', all, false, '<b>Sab data (poora ' + (f.a ? 'Jhabua' : 'Main') + ')</b>', utOpt(f).length));
+    if (!all) {
+      h += utTree(f).map(function (t) {
+        var on = !!t.n && utHas(w, 'TL:' + t.n); seen['tl:' + nm(t.n)] = 1;
+        return card((t.n ? tk('TL:' + t.n, on, false, '<b>' + esc(t.n) + '</b> <span class="sub">TL</span>', t.c) : '<b>TL nahi hai</b>') + t.l.map(function (g) { seen['fos:' + nm(g.n)] = 1; return tk('FOS:' + g.n, on || utHas(w, 'FOS:' + g.n), on, esc(g.n), g.c, 1); }).join(''));
+      }).join('');
+      var old = w.filter(function (x) { return !seen[nm(x)]; });
+      if (old.length) h += card('<b>Inka abhi koi outlet nahi hai</b>' + old.map(function (x) { return tk(x, true, false, esc(x.replace(':', ' · ')), 0); }).join(''));
+    }
+    return h + err + big('ut_pk', 'Lagayein (' + utOuts(f, w).length + ' outlet)') + end;
+  }
+  if (v === 'phone') {
+    var go1 = function (k, a, b) { return '<div class="led" ' + (k ? 'data-a="ut_op" data-v="' + k + '"' : 'style="cursor:default"') + '><div class="row"><b>' + a + '</b><span class="sub">' + b + (k ? ' ›' : '') + '</span></div></div>'; };
+    return h + '<div class="fnote">' + esc(f.n) + ' ko Work Place par ye dikhega. Dabakar uske outlet dekhein.</div>' + (bk || f.srn ? go1('', 'SRN', bk ? 'Sab ki' : 'Sirf apni') : '') + UM.map(function (x) { var a = f.s[x[0]]; return bk ? go1('', x[1], 'Sab data') : a.on ? go1(x[0], x[1], utOuts(f, a.w).length + ' outlet') : ''; }).join('') + (!bk && f.inc && f.s.od.on ? go1('', 'Incentive', 'Apna') : '') + '<div class="fnote">Jo band hai wo yahan nahi dikhta. Task aur Profile sabko dikhte hain.' + (f.s.sc.on && !bk ? ' Scheme me "Scheme files" ka apna Haan / Naa bhi lagta hai.' : '') + '</div>' + end;
+  }
+  if (v === 'open') { var o = utOuts(f, f.s[UT.p].w); return h + '<div class="fnote">' + esc(f.n) + ' ko sirf ye ' + o.length + ' outlet dikhenge.</div>' + card(o.slice(0, 400).map(function (r) { return line(esc(r[0]), esc(r[2] || r[1])); }).join('') || 'Koi outlet nahi') + end; }
+  if (v === 'pin') return h + step(2) + card('<b style="font-size:17px">' + esc(f.n) + '</b><div class="mute" style="margin-top:8px">PIN (sirf abhi dikhega, dobara nahi)</div><div style="font-size:32px;font-weight:800;letter-spacing:5px;margin:4px 0">' + esc(UT.pin) + '</div><div class="mute">Use phone par naam aur PIN bata dein. Login karte hi app usse apna naya PIN banwayegi, phir ye PIN kaam nahi karega.</div>') + big('ut_done', 'Theek hai') + end;
+  // ek user
+  var dv = f.dv.length ? f.dv.map(function (d) { return (d.k === 'p' ? '💻 ' : '📱 ') + esc(d.u) + ' · ' + esc(d.a); }).join('<br>') : 'Abhi koi phone nahi juda. Pehli baar login karne wala phone jud jayega.';
+  return h + (UT.ok ? '<div class="msgb" style="margin:10px 16px 0;background:#dcfce7;color:#166534;font-weight:700">✓ ' + esc(UT.ok) + '</div>' : '') + err +
+    card('<div class="row"><b>Jaankari</b><span class="pill ' + (f.on ? 'gr">Chalu' : 'rd">Band') + '</span></div><div class="mute" style="margin-top:4px">' + utRole(f.r) + (bk ? '' : ' · ' + (f.a ? 'Jhabua' : 'Main')) + ' · ' + (f.m || 'number nahi hai') + (f.np ? '<br>Naya PIN banana baaki' : '') + '</div><div class="utw" data-a="ut_ei"><b>Number, role ya area</b><em>Badlein ›</em></div>') +
+    card('<b>Access</b>' + (bk ? '<div class="mute" style="margin-top:4px">Sab data</div>' : '<div style="height:8px"></div>' + UM.map(function (x) { var a = f.s[x[0]]; return line(x[1], a.on ? esc(utNames(a.w)) : '<span class="late">Band</span>'); }).join('') + line('SRN', f.srn ? 'Apni' : '<span class="late">Band</span>') + line('Incentive', f.inc ? 'Haan' : 'Naa') + '<div class="utw" data-a="ut_ea"><b>Access</b><em>Badlein ›</em></div>')) +
+    card('<b>Juda hua phone / PC</b><div class="mute" style="margin-top:4px">' + dv + '</div>') +
+    big('ut_np', 'Naya PIN banayein', lt) + (f.dv.length ? big('ut_dr', 'Phone badla hai (Device reset)', lt) : '') + big('ut_lg', f.on ? 'Login band karein' : 'Login chalu karein', f.on ? ';background:#fee2e2;color:#991b1b' : lt) + end;
 }
-function accParse(acc) {
-  var g = {all: false, tl: {}, fos: {}};
-  String(acc || '').split('|').forEach(function (p) {
-    p = p.trim(); if (!p) return;
-    if (p.toUpperCase() === 'ALL') { g.all = true; return; }
-    var i = p.indexOf(':'); if (i < 0) return;
-    var k = p.slice(0, i).trim().toUpperCase(), v = p.slice(i + 1).trim();
-    if (k === 'TL') g.tl[nm(v)] = v; else if (k === 'FOS') g.fos[nm(v)] = v;
-  });
-  return g;
+function utName(k) { var x = UM.filter(function (y) { return y[0] === k; })[0]; return x ? x[1] : ''; }
+function utPick(n) { UT.o = UT.d.users.filter(function (u) { return nm(u.n) === nm(n); })[0]; UT.f = UT.o && utForm(UT.o); return !!UT.o; }
+function utPayload(f) {
+  var s = f.s, str = function (k) { return s[k].on ? s[k].w.join('|') : ''; }, od = str('od'), x = {srn: f.srn ? 1 : 0, inc: f.inc ? 1 : 0};
+  ['fu', 'ba', 'st', 'sc'].forEach(function (k) { var v = str(k); x[k] = v === od && !(k === 'sc' && f.a === 'J') ? null : v || 'OFF'; });
+  return {nw: UT.nw ? 1 : 0, n: f.n.trim(), m: f.m, role: f.r, a: f.a, acc: od, x: x};
 }
-function loadAcc() {
-  google.script.run
-    .withSuccessHandler(function (a) { R.ac = a; R.err = ''; if (view === 'baccess') render(); })
-    .withFailureHandler(function (er) { if (/LOGIN$/.test(er.message)) { out(); return say('Dobara login karein.'); } R.err = er.message.replace(/^Error: /, ''); if (view === 'baccess') render(); })
-    .getAccess(token);
+function utSave(msg) {
+  var f = UT.f, me = UT;
+  busy(true); say('');
+  google.script.run.withSuccessHandler(function (r) { busy(false); if (UT !== me) return; UT.d = r.team; utPick(f.n.trim().replace(/\s+/g, ' ')); if (r.pin) { UT.pin = r.pin; return utGo('pin'); } UT.ok = msg; utGo('user'); })
+    .withFailureHandler(function (e) { busy(false); if (/LOGIN$/.test(e.message)) { out(); return say('Dobara login karein.'); } UT.e = e.message.replace(/^Error: /, ''); if (view === 'team') render(); window.scrollTo(0, document.body.scrollHeight); })
+    .saveUser(token, utPayload(f));
 }
-function accTick(key) {
-  var p = key.split('|'), k = p[0], v = p.slice(1).join('|'), s = R.as;
-  if (k === 'all') s.all = !s.all;
-  else if (s[k][nm(v)]) delete s[k][nm(v)]; else s[k][nm(v)] = v;
-  render();
-}
-function accString() {
-  var s = R.as; if (s.all) return 'ALL';
-  return Object.keys(s.tl).map(function (k) { return 'TL:' + s.tl[k]; }).concat(Object.keys(s.fos).map(function (k) { return 'FOS:' + s.fos[k]; })).join('|');
+function utAct(a, v) {
+  var f = UT.f, fail = function (t) { UT.e = t; render(); };
+  UT.e = ''; if (a !== 'ut_done') UT.ok = '';
+  if (a === 'ut_ref') { UT = utNew(); render(); return utLoad(); }
+  if (a === 'ut_new') { UT.nw = true; UT.o = null; UT.f = {n: '', m: '', a: data.user.area === 'J' ? 'J' : '', r: 'FOS', on: true, dv: [], srn: true, inc: false, s: {}}; UM.forEach(function (x) { UT.f.s[x[0]] = {on: true, w: []}; }); return utGo('info'); }
+  if (a === 'ut_o') { UT.nw = false; if (utPick(v)) utGo('user'); return; }
+  if (!f) return;
+  if (a === 'ut_r') { f.r = v; return render(); }
+  if (a === 'ut_a') { if (f.a !== v) { f.a = v; UM.forEach(function (x) { f.s[x[0]].w = []; }); } return render(); }
+  if (a === 'ut_info') {
+    var n = f.n.trim().replace(/\s+/g, ' '), m = f.m.replace(/\D/g, ''); m = m.length === 12 && m.indexOf('91') === 0 ? m.slice(2) : m.length === 11 && m[0] === '0' ? m.slice(1) : m;
+    if (n.length < 3) return fail('Naam likhein.');
+    if (UT.nw && UT.d.users.some(function (u) { return nm(u.n) === nm(n); })) return fail('Is naam ka user pehle se hai. Surname bhi likhein.');
+    if (!/^\d{10}$/.test(m)) return fail('WhatsApp number 10 ank ka likhein.');
+    f.n = n; f.m = m;
+    // Role / area badla to access dobara chunna zaroori
+    if (UT.nw || (f.r !== 'backend' && (UT.o.role === 'backend' || UT.o.a !== f.a))) { if (!UT.nw && UT.o.role === 'backend') UM.forEach(function (x) { f.s[x[0]].on = true; }); return utGo('acc'); }
+    return utSave('Jaankari save ho gayi');
+  }
+  if (a === 'ut_sw') { if (v === 'srn' || v === 'inc') f[v] = !f[v]; else f.s[v].on = !f.s[v].on; return render(); }
+  if (a === 'ut_p') { UT.p = v; UT.w = (v === 'all' ? f.s.od.w : f.s[v].w).slice(); return utGo('pick'); }
+  if (a === 'ut_t') {
+    if (v === 'ALL') UT.w = utHas(UT.w, 'ALL') ? [] : ['ALL'];
+    else if (utHas(UT.w, v)) UT.w = UT.w.filter(function (x) { return nm(x) !== nm(v); });
+    else {
+      UT.w.push(v);
+      // TL liya: jo FOS poore isi TL ke neeche hain, unhe alag se rakhne ki zaroorat nahi
+      if (v.indexOf('TL:') === 0) { var t = nm(v.slice(3)); UT.w = UT.w.filter(function (x) { if (x.indexOf('FOS:') !== 0) return true; var r = utOpt(f).filter(function (y) { return nm(y[2]) === nm(x.slice(4)); }); return !r.length || r.some(function (y) { return nm(y[1]) !== t; }); }); }
+    }
+    var y = window.scrollY; render(); return window.scrollTo(0, y);
+  }
+  if (a === 'ut_pk') { if (!UT.w.length) return fail('Kam se kam ek TL ya FOS chunein.'); if (UT.p === 'all') UM.forEach(function (x) { if (f.s[x[0]].on) f.s[x[0]].w = UT.w.slice(); }); else f.s[UT.p].w = UT.w; return utGo('acc'); }
+  if (a === 'ut_ph') return utGo('phone');
+  if (a === 'ut_op') { UT.p = v; return utGo('open'); }
+  if (a === 'ut_acc') {
+    var q = f.r === 'backend' ? [] : UM.filter(function (x) { return f.s[x[0]].on && !f.s[x[0]].w.length; });
+    if (q.length) return fail(q.map(function (x) { return x[1]; }).join(', ') + ': chunein ki kiska data dikhega, ya ise band karein.');
+    return utSave('Access save ho gaya');
+  }
+  if (a === 'ut_ei') return utGo('info');
+  if (a === 'ut_ea') return utGo('acc');
+  if (a === 'ut_done') { UT.nw = false; UT.pin = ''; return utGo('user'); }
+  if (a === 'ut_np') { if (!confirm(f.n + ' ka purana PIN abhi band ho jayega aur naya PIN banega. Theek hai?')) return; return call('resetPin', [token, f.n], function (r) { UT.pin = r.pin; UT.o.x.np = 1; f.np = 1; utGo('pin'); }); }
+  if (a === 'ut_dr') { if (!confirm(f.n + ' ka juda hua phone / PC hata dein? Agla sahi login naya phone ban jayega.')) return; return call('resetDevice', [token, f.n], function () { UT.o.dv = []; f.dv = []; UT.ok = 'Device reset ho gaya. Agla phone jo login karega, wahi jud jayega.'; render(); window.scrollTo(0, 0); }); }
+  if (a === 'ut_lg') { var on = !f.on; if (!on && !confirm(f.n + ' ka login band kar dein? Uska app turant band ho jayega.')) return; return call('setLogin', [token, f.n, on], function (r) { UT.d = r; utPick(f.n); UT.ok = on ? 'Login chalu ho gaya' : 'Login band ho gaya'; render(); window.scrollTo(0, 0); }); }
 }
 
 
@@ -2520,7 +2635,7 @@ function noteBoxFor(n, m) {
   return nline(l[0]) + (l.length > 1 ? '<div class="mute" style="font-size:12px;margin-top:4px">+ ' + (l.length - 1) + ' aur commitment</div>' : '');
 }
 function callBtn(m) { var t = m10(m); return t ? '<a class="rb" href="tel:+91' + t + '">📞 Call</a>' : ''; }
-function noteBtn(n, m) { return '<button class="rb" data-rnote="1" data-nn="' + esc(n) + '" data-nm="' + esc(m || '') + '">📝 Note</button>'; }
+function noteBtn(n, m) { return !can('fu') ? '' : '<button class="rb" data-rnote="1" data-nn="' + esc(n) + '" data-nm="' + esc(m || '') + '">📝 Note</button>'; }
 function noteSheet2(n, m) {
   NS = {n: n, m: m10(m) || String(m || '')};
   overlay('<div class="row"><b>Note · ' + esc(n) + '</b><button class="ic2" data-a="closeov">✕</button></div>' +
@@ -2555,7 +2670,7 @@ function fuCount() {
   return {od: l.filter(function (x) { return x.d < t; }).length, td: l.filter(function (x) { return x.d === t; }).length};
 }
 function fuTile() {
-  if (!data.user.rep) return '';
+  if (!data.user.rep || !can('fu')) return '';
   var c = fuCount(), tot = c.od + c.td, sub = N.list === null ? 'Roz ke commitment dekhein' : tot ? 'Aaj ' + c.td + (c.od ? ' · <span class="late">' + c.od + ' follow-up pending</span>' : '') : 'Aaj koi follow-up nahi';
   return '<div class="hero2" data-go="bfu" style="margin-bottom:12px"><div class="hn" style="font-size:38px">🔔</div><div style="flex:1"><b style="font-size:20px">Follow-up</b><div class="sub">' + sub + '</div></div>' +
     (tot ? '<span class="late" style="font-weight:800;font-size:16px;margin-right:6px">' + tot + '</span>' : '') + '<div class="arr">›</div></div>';
@@ -2592,11 +2707,12 @@ function bfuHtml() {
 
 
 function isDesk() { try { return window.matchMedia('(min-width: 900px)').matches; } catch (e) { return false; } }
-var navKey = {gst: 'work', bal: 'bal', mst: 'work', inc: 'work', fuh: 'work', exp: 'work', schv: 'work', sch: 'work', almod: 'alhome', adh: 'adh', task: 'task', alhome: 'alhome', alprio: 'alhome', alsheet: 'alhome', alrev: 'alhome', alres: 'alhome', alcards: 'alhome', work: 'work', bfu: 'bfu', home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'hisaab', brep: 'brep', bupload: 'brep', baccess: 'brep', bstk: 'bstk', bstkup: 'bstk', bmod: 'bmod', bzero: 'bzero', bdays: 'bzero', profile: 'profile', report: 'profile', activity: 'profile'};
+var navKey = {gst: 'work', bal: 'bal', mst: 'work', inc: 'work', fuh: 'work', exp: 'work', schv: 'work', sch: 'work', almod: 'alhome', adh: 'adh', task: 'task', alhome: 'alhome', alprio: 'alhome', alsheet: 'alhome', alrev: 'alhome', alres: 'alhome', alcards: 'alhome', work: 'work', bfu: 'bfu', home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'hisaab', brep: 'brep', bupload: 'brep', team: 'team', bstk: 'bstk', bstkup: 'bstk', bmod: 'bmod', bzero: 'bzero', bdays: 'bzero', profile: 'profile', report: 'profile', activity: 'profile'};
 function deskNav() {
   var u = data.user, rep = u.rep, c = rep ? fuCount() : {od: 0, td: 0}, tot = c.od + c.td;
-  var items = rep ? [['work', '🏠', 'Work Place'], ['bfu', '🔔', 'Follow-up', tot], ['bal', '🤝', 'Balance Confirmation'], ['home', '📦', 'SRN'], ['srn', '📋', 'Sab SRN'], ['brep:sod', '💰', 'Stock vs OD'], ['brep:o18', '⏳', 'Above 18 Days'], ['bstk', '📱', 'Stock Report'], ['bzero', '🚫', '0 Days Stock Report'], ['bmod', '🔍', 'Model Search']].concat(u.role === 'admin' ? [['alhome', '🎯', 'Allocation'], ['adh', '🧩', 'Adhure Outlet', ADH.d ? ADH.d.items.length : 0]] : []).concat([['task', '📝', 'Task', tkMine().length], ['hisaab', '📒', 'Outlet Hisaab'], ['profile', '👤', 'Profile']])
+  var items = rep ? [['work', '🏠', 'Work Place'], ['bfu', '🔔', 'Follow-up', tot], ['bal', '🤝', 'Balance Confirmation'], ['home', '📦', 'SRN'], ['srn', '📋', 'Sab SRN'], ['brep:sod', '💰', 'Stock vs OD'], ['brep:o18', '⏳', 'Above 18 Days'], ['bstk', '📱', 'Stock Report'], ['bzero', '🚫', '0 Days Stock Report'], ['bmod', '🔍', 'Model Search']].concat(u.role === 'admin' ? [['alhome', '🎯', 'Allocation'], ['adh', '🧩', 'Adhure Outlet', ADH.d ? ADH.d.items.length : 0], ['team', '🔑', 'Team / Users']] : []).concat([['task', '📝', 'Task', tkMine().length], ['hisaab', '📒', 'Outlet Hisaab'], ['profile', '👤', 'Profile']])
     : [['home', '📦', 'SRN'], ['srn', '📋', 'Sab SRN'], ['task', '📝', 'Task', tkMine().length], ['hisaab', '📒', 'Outlet Hisaab'], ['profile', '👤', 'Profile']];
+  items = items.filter(function (n) { var k = V_SEC[n[0].split(':')[0]]; return !k || can(k); });
   var on = view === 'brep' && R.only ? 'brep:' + R.only : navKey[view];
   return '<div class="sbh"><small>SHREE SIDDHI ENTERPRISES</small><b>Namaste, ' + esc(u.name) + '</b></div>' + items.map(function (n) {
     return '<div class="mi ' + (n[0] === on ? 'on' : '') + '" data-go="' + n[0].split(':')[0] + '"' + (n[0].indexOf(':') > 0 ? ' data-rgo="' + n[0].split(':')[1] + '"' : '') + ' data-nav="1"><i>' + n[1] + '</i>' + n[2] + (n[3] ? '<span class="bdg">' + n[3] + '</span>' : '') + '</div>';
@@ -2632,7 +2748,7 @@ function rtable(rows, kind) {
     var tds = kind === 'sod'
       ? '<td class="n">' + esc(r.n) + '</td><td>' + esc(r.tl || '') + '</td><td>' + esc(r.fos || '') + '</td><td class="r">' + rm(r.st) + '</td><td class="r">' + rm(r.od) + '</td><td class="o">' + rm(pend(r)) + '</td><td class="r">' + rdy(r.odd) + '</td><td class="r">' + (r.lpa == null ? '—' : rm(r.lpa) + (r.lpd != null ? ' · ' + rdy(r.lpd) : '')) + '</td>'
       : '<td class="n">' + esc(r.n) + '</td><td>' + esc(r.tl || '') + '</td><td>' + esc(r.fos || '') + '</td><td class="o">' + rm(r.a) + '</td><td class="r">' + (r.sod == null ? '—' : rm(r.sod)) + '</td><td class="r">' + (r.lpa == null ? '—' : rm(r.lpa) + (r.lpd != null ? ' · ' + rdy(r.lpd) : '')) + '</td>';
-    return '<tr>' + tds + cmCell(r) + '<td style="white-space:nowrap">' + (t ? '<a class="tk" href="tel:+91' + t + '">📞</a>' : '') + '<button class="tk g" data-rwa="' + kind + '|' + i + '">WA</button><button class="tk" data-rnote="1" data-nn="' + esc(r.n) + '" data-nm="' + esc(r.m || '') + '">📝</button></td></tr>';
+    return '<tr>' + tds + cmCell(r) + '<td style="white-space:nowrap">' + (t ? '<a class="tk" href="tel:+91' + t + '">📞</a>' : '') + '<button class="tk g" data-rwa="' + kind + '|' + i + '">WA</button>' + (can('fu') ? '<button class="tk" data-rnote="1" data-nn="' + esc(r.n) + '" data-nm="' + esc(r.m || '') + '">📝</button>' : '') + '</td></tr>';
   }).join('');
   return '<div class="rtbw"><table class="rtb"><tr>' + th + '</tr>' + body + '</table></div>' + (rows.length ? '' : '<div class="card"><div class="mute">Koi outlet nahi mila.</div></div>') + (rows.length > 400 ? '<div class="fnote">Pehle 400 dikha rahe hain. Filter se chhota karein.</div>' : '');
 }
@@ -2690,7 +2806,7 @@ function autoSync() {
       if (!token || typing() || !$('overlay').hidden || view === 'form') return;
       var keep = {}; Object.keys(sel).forEach(function (k) { if (d.entries.some(function (e) { return e.srn === k.split('|')[0]; })) keep[k] = 1; });
       var oldAt = (data.rpt || {}).at, oldNv = data.nv; data = d; sel = keep; render();
-      if (d.user.rep && d.nv !== oldNv) loadNotes(true);
+      if (d.user.rep && can('fu') && d.nv !== oldNv) loadNotes(true);
       if (view === 'brep' && (d.rpt || {}).at !== oldAt) loadRep(true);
     }).getData(token);
   }).ver(token);
@@ -3557,7 +3673,7 @@ function expBox(sm, big) {
 }
 function expRow(x, adm) {
   var give = x.k === 'GIVE';
-  return '<div class="led" style="cursor:default"><div class="row"><div style="flex:1;min-width:0"><b>' + (give ? '\u2795 Rakam mili' : esc(x.h)) + '</b><div class="sub">' + esc(fdate(x.d)) + (adm && !EXP.m ? ' \u00b7 ' + esc(x.m) : '') + (x.n ? ' \u00b7 ' + esc(x.n) : '') + '</div></div>' +
+  return '<div class="led" style="cursor:default"><div class="row"><div style="flex:1;min-width:0"><b>' + (give ? '\u2795 Rakam mili' : esc(x.h)) + '</b><div class="sub">' + esc(fdate(x.d)) + (adm && !EXP.m ? ' \u00b7 ' + esc(x.m) : '') + '</div>' + (x.n ? '<div style="margin-top:4px;font-size:14px;line-height:1.45;overflow-wrap:anywhere"><span class="mute">Remark:</span> ' + esc(x.n) + '</div>' : '') + '</div>' +
     '<b style="color:' + (give ? '#166534' : 'inherit') + '">' + (give ? '+' : '') + inr(x.a) + '</b>' + (x.r ? '<span class="ic2" data-a="ex_ph" data-id="' + esc(x.id) + '" style="margin-left:8px">\ud83d\udcf7</span>' : '') + (adm ? '<span class="ic2" data-a="ex_del" data-id="' + esc(x.id) + '" style="margin-left:6px">\ud83d\uddd1</span>' : '') + '</div></div>';
 }
 function expHtml() {
@@ -3572,7 +3688,7 @@ function expHtml() {
     if (EXP.form) h += '<div class="led" style="cursor:default"><label class="fl">Tarikh</label>' + inp('exd', 'date', '', todayS()) + '<label class="fl">Amount (\u20b9)</label>' + inp('exa', 'number', 'Jaise 250', '', 'inputmode="decimal" min="1"') +
       '<label class="fl">Mad</label><select class="in" id="exh">' + EXP_HEADS.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select>' +
       '<label class="fl">Mad ka naam (Anya chunne par zaroori)</label>' + inp('exo', 'text', 'Jaise Packing tape', '', 'maxlength="40"') +
-      '<label class="fl">Tippani (optional)</label>' + inp('exn', 'text', '', '', 'maxlength="120"') +
+      '<label class="fl">Remark (optional)</label>' + inp('exn', 'text', '', '', 'maxlength="120"') +
       '<label class="fl">Bill ki photo (optional)</label><input type="file" id="exf" accept="image/*" class="in">' +
       '<button class="big" data-a="ex_save" style="margin-top:10px">Save</button></div>';
     h += '<div class="dh" style="margin:14px 16px 6px">HISAAB (' + list.length + ')</div>' + (list.map(function (x) { return expRow(x, false); }).join('') || '<div class="fnote">Abhi koi entry nahi.</div>');
@@ -3586,7 +3702,7 @@ function expHtml() {
   h += '<div style="padding:10px 16px 0;display:flex;gap:8px"><button class="big" data-a="ex_gform" style="flex:1">' + (EXP.gform ? '\u2715 Band' : '+ Rakam dein') + '</button><button class="big" data-a="ex_xl" style="flex:1;background:#e5e7eb;color:#111">Excel</button></div>';
   if (EXP.gform) h += '<div class="led" style="cursor:default"><label class="fl">Kisko</label><select class="in" id="exm">' + (d.members || []).map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select>' +
     '<label class="fl">Amount (\u20b9)</label>' + inp('exga', 'number', 'Jaise 10000', '', 'inputmode="decimal" min="1"') + '<label class="fl">Tarikh</label>' + inp('exgd', 'date', '', todayS()) +
-    '<label class="fl">Tippani (optional)</label>' + inp('exgn', 'text', '', '', 'maxlength="120"') + '<button class="big" data-a="ex_give" style="margin-top:10px">Rakam de dein</button></div>';
+    '<label class="fl">Remark (optional)</label>' + inp('exgn', 'text', '', '', 'maxlength="120"') + '<button class="big" data-a="ex_give" style="margin-top:10px">Rakam de dein</button></div>';
   h += '<div class="mute" style="margin:10px 16px 0;font-size:12px">Excel ke liye tarikh (optional):</div><div style="display:flex;gap:8px;padding:4px 16px 0">' + inp('exfr', 'date', '', '') + inp('exto', 'date', '', '') + '</div>';
   var names = (d.members || []).slice(); list.forEach(function (x) { if (names.indexOf(x.m) < 0) names.push(x.m); });
   h += '<div class="dh" style="margin:14px 16px 6px">BACKEND TEAM</div>' + (names.map(function (n) {
@@ -3636,7 +3752,7 @@ function exAct(a, btn) {
   if (a === 'ex_xl') {
     var fr = v('exfr'), to = v('exto'), L = (EXP.d.list || []).filter(function (x) { return (!fr || x.d >= fr) && (!to || x.d <= to); });
     if (!L.length) return say('Is tarikh me koi entry nahi.');
-    var aoa = [['Tarikh', 'Member', 'Type', 'Amount', 'Mad', 'Tippani']], by = {};
+    var aoa = [['Tarikh', 'Member', 'Type', 'Amount', 'Mad', 'Remark']], by = {};
     L.slice().sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : 0; }).forEach(function (x) { aoa.push([x.d, x.m, x.k === 'GIVE' ? 'Rakam mili' : 'Kharch', x.a, x.k === 'GIVE' ? '' : x.h, x.n]); (by[x.m] = by[x.m] || []).push(x); });
     var sum = [['Member', 'Diye', 'Kharch', 'Bacha']]; Object.keys(by).forEach(function (m) { var s2 = expSum(by[m]); sum.push([m, s2.g, s2.s, s2.b]); });
     say('Excel ban rahi hai\u2026');
@@ -3724,13 +3840,26 @@ function blD(s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slic
 function blA(n) { return '\u20b9' + Number(n).toLocaleString('en-IN', {maximumFractionDigits: 2, minimumFractionDigits: n % 1 ? 2 : 0}); }
 function blPill(s) { var x = BL_ST[s] || BL_ST['new']; return '<span class="pill" style="margin:0;flex-shrink:0;background:' + x[1] + ';color:' + x[2] + '">' + x[0] + '</span>'; }
 function blBy(x) { return nm(x.by) === nm(data.user.name) ? 'Aapne' : esc(x.by) + ' ne'; }
+function blEx(x) { return x.ex < todayS() ? 'Link ' + blD(x.ex) + ' ko khatam ho gaya' : 'Link ' + blD(x.ex) + ' tak chalega' + (x.ex === todayS() ? ' (aaj aakhri din)' : ''); }
 function blGet() { return BL.d && BL.d.list.filter(function (x) { return x.k === BL.k; })[0]; }
 function blPend(x) { return x.s !== 'sign' && x.s !== 'rej'; }
 function blLoad(m) {
   if (BL.loading) return; BL.loading = true; BL.err = '';
-  google.script.run.withSuccessHandler(function (r) { BL.loading = false; BL.d = r; BL.err = ''; if (view === 'bal') { render(); blSync(0); } }).withFailureHandler(msFail(BL, 'bal')).getBal(token, m || '');
+  google.script.run.withSuccessHandler(function (r) { BL.loading = false; BL.d = r; BL.err = ''; if (view === 'bal') { render(); blSync(0); blCred(BL.fr); BL.fr = 0; } }).withFailureHandler(msFail(BL, 'bal')).getBal(token, m || '');
 }
 /* Leegality ki sthiti peeche se aati hai, screen nahi rukti */
+// Leegality ke bache credit: sirf Admin / Backend. Alag se aata hai, list nahi rukti
+function blCred(fresh) {
+  if (!schMgr() || !BL.d || !BL.d.ready) return; var tk = token;
+  google.script.run.withSuccessHandler(function (r) { if (token !== tk) return; BL.cr = r; if (view === 'bal' && $('blcr')) $('blcr').innerHTML = blCrHtml(); })
+    .withFailureHandler(function (e) { if (token !== tk) return; BL.cr = {er: e.message.replace(/^Error: /, '')}; if (view === 'bal' && $('blcr')) $('blcr').innerHTML = blCrHtml(); }).leeCredit(token, fresh ? 1 : 0);
+}
+function blCrHtml() {
+  var c = BL.cr; if (!c) return '<div class="mute">Leegality credit dekh rahe hain\u2026</div>';
+  if (c.er) return '<div class="mute">Leegality credit abhi nahi dikh paya: ' + esc(c.er) + '</div>';
+  var need = BL.d && BL.d.month === BL.d.cur ? BL.d.list.filter(function (x) { return blPend(x) && x.s !== 'sent' && x.s !== 'mk'; }).length : 0, low = c.u < need || c.u < 10;
+  return '<div class="row" style="gap:10px"><div><div class="mute">Leegality credit bache</div><b style="font-size:24px;color:' + (low ? '#b91c1c' : '#166534') + '">' + c.u + '</b></div><div class="mute" style="text-align:right">Ruke hue ' + c.r + ' \u00b7 Use hue ' + c.c + (c.e ? ' \u00b7 Khatam ' + c.e : '') + '<br>' + esc(t12(c.at)) + ' tak</div></div>' + (low ? '<div class="late" style="margin-top:6px;font-size:13px">' + (need > c.u ? need + ' party ka link baaki hai, credit kam pad sakte hain. ' : '') + 'Leegality me recharge karein.</div>' : '');
+}
 function blSync(n, id) {
   if (!BL.d || !BL.d.ready || n > 8) return;
   var me = ++BL.sy, mo = BL.d.month, tk = token;
@@ -3802,7 +3931,7 @@ function blView() {
 function blListHtml() {
   var L = blView(), h = '';
   L.slice(0, 150).forEach(function (x) {
-    var t = x.s === 'new' ? (x.w === 'exp' ? 'Purana link khatam, naya bhejein' : x.w === 'redo' ? 'Hisaab mil gaya, naya link bhejein' : x.w === 'void' ? 'Purana link band, naya bhejein' : x.id ? 'Sign nahi hua' : x.nd && BL.d.g0 ? 'Link nahi bheja' : x.nd === 'gst' ? 'GST number galat hai, theek karna hai' : x.nd === 'pan' ? 'GST nahi hai, PAN bharna hai' : x.nd ? 'GST me maalik ka naam bharna hai' : 'Link nahi bheja') : x.s === 'mk' ? 'Link ban raha hai' : blBy(x) + ' link bheja, ' + fdate(x.at) + ' \u00b7 balance ' + blD(x.d).slice(0, 5) + ' ka';
+    var t = x.s === 'new' ? (x.w === 'exp' ? 'Purana link khatam, naya bhejein' : x.w === 'redo' ? 'Hisaab mil gaya, naya link bhejein' : x.w === 'void' ? 'Purana link band, naya bhejein' : x.id ? 'Sign nahi hua' : x.nd && BL.d.g0 ? 'Link nahi bheja' : x.nd === 'gst' ? 'GST number galat hai, theek karna hai' : x.nd === 'pan' ? 'GST nahi hai, PAN bharna hai' : x.nd ? 'GST me maalik ka naam bharna hai' : 'Link nahi bheja') : x.s === 'mk' ? 'Link ban raha hai' : blBy(x) + ' link bheja, ' + fdate(x.at) + ' \u00b7 balance ' + blD(x.d).slice(0, 5) + ' ka' + (x.ex ? '<br><b style="color:' + (dayGap(x.ex, todayS()) < 3 ? '#b91c1c' : '#1e3a8a') + '">' + blEx(x) + '</b>' : '');
     h += '<div class="led" data-a="bl_o" data-k="' + esc(x.k) + '"><div class="row" style="gap:8px"><b style="flex:1;min-width:0;font-size:16px">' + esc(x.n) + '</b>' + blPill(x.s) + '</div><div class="row" style="margin-top:4px;gap:8px"><span class="mute" style="flex:1;min-width:0">' + t + (BL.d.mgr && (x.fos || x.tl) ? '<br>' + esc([x.tl, x.fos].filter(Boolean).join(' \u00b7 ')) : '') + '</span><b>' + blA(x.a) + '</b></div></div>';
   });
   if (!L.length) h = '<div class="fnote">' + (BL.f === 'p' && !BL.q ? 'Koi baaki nahi hai.' : 'Koi outlet nahi mila.') + '</div>';
@@ -3820,6 +3949,7 @@ function balHtml() {
   if (!d.ready) h += '<div class="msgb m-a" style="margin:10px 16px 0">Leegality abhi juda nahi hai, isliye link nahi banega. Admin Script Properties me token lagayein.</div>';
   if (d.test) h += '<div class="msgb m-a" style="margin:10px 16px 0">TEST chal raha hai. Ye asli sign nahi hain.</div>';
   h += '<div class="led" style="cursor:default"><select class="in" id="blmon" aria-label="Mahina" style="margin:0 0 8px">' + d.months.map(function (m) { return '<option value="' + m + '"' + (m === d.month ? ' selected' : '') + '>' + msMon(m) + '</option>'; }).join('') + '</select><div class="mute">' + (!run ? 'Is mahine jinka link bana tha, sirf wahi dikh rahe hain.' : !d.up ? 'Outstanding file abhi upload nahi hui.' : d.old ? '<span class="late">File ' + blD(d.up) + ' ki hai, ' + d.max + ' din se purani. Pehle nayi file upload hogi, tabhi link banega.</span>' : 'File upload hui: ' + blD(d.up) + ' \u00b7 balance <b>' + blD(d.dt) + '</b> tak ka' + (d.ld ? '<br>Is mahine ki list: ' + blD(d.ld) + ' ki file me jin <b>' + d.ln + '</b> party ka bakaya tha, sirf wahi.' : '<br><span class="late">Is mahine ki pehli file abhi upload nahi hui. Upload hote hi list ban jayegi.</span>')) + '</div>' + (run && d.ld && d.late ? '<div class="mute" style="margin-top:6px">' + d.late + ' party ka bakaya baad me aaya. Wo agle mahine aayengi.</div>' : '') + (run && data.user.role === 'admin' && d.up && d.up.slice(0, 7) === d.cur && d.up !== d.ld ? '<button class="bt" data-a="bl_list" style="width:100%;margin-top:10px">List aaj ki file se dobara banayein</button>' : '') + '</div>';
+  if (d.mgr && d.ready) h += '<div class="led" id="blcr" style="cursor:default">' + blCrHtml() + '</div>';
   var bx = function (k, t, c, b) { return '<div class="st" data-a="bl_f" data-v="' + k + '" style="cursor:pointer;background:' + b + ';color:' + c + (BL.f === k ? ';box-shadow:inset 0 0 0 2px ' + c : '') + '"><b style="font-size:22px;color:' + c + '">' + C[k] + '</b><span style="color:' + c + '">' + t + '</span></div>'; };
   h += '<div class="stats2">' + bx('p', 'Baaki', '#92400e', '#fef3c7') + bx('sign', 'Sign hue', '#166534', '#dcfce7') + bx('rej', 'Aapatti', '#991b1b', '#fee2e2') + '</div>';
   var tk = Object.keys(T).sort(function (a, b) { return T[b].p - T[a].p; });
@@ -3833,7 +3963,7 @@ function blOne(x) {
   var d = BL.d, h = '<div class="led" style="cursor:default"><div class="row" style="gap:8px"><b style="font-size:19px;flex:1;min-width:0">' + esc(x.n) + '</b>' + blPill(x.s) + '</div><div class="mute" style="margin-top:10px">' + blD(x.d) + ' ko bakaya</div><b style="font-size:26px">' + blA(x.a) + '</b><div class="mute" style="margin-top:6px">' + esc([x.tl, x.fos, x.m].filter(Boolean).join(' \u00b7 ')) + '</div></div>';
   var box = function (t, c, b) { return '<div style="margin:10px 16px 0;padding:14px;border-radius:14px;font-weight:700;line-height:1.5;background:' + b + ';color:' + c + '">' + t + '</div>'; }, pad = '<div style="padding:12px 16px 0;display:flex;flex-direction:column;gap:10px">';
   if (x.s === 'sign') {
-    h += box('\u2705 Retailer ne sign kiya' + (x.da ? ', ' + fdate(x.da) : '') + (x.sn ? '<br>Aadhaar me naam: ' + esc(x.sn) : '') + (x.sg ? '<br><span style="font-weight:500">' + (x.kt && x.role === 'owner' ? (x.kt === 'G' ? 'GST' : 'PAN') + ' me maalik: ' + esc(x.own) : 'Patra me naam: ' + esc(x.sg) + ' (' + (BL_RL[x.role] || '') + (x.post ? ', ' + esc(x.post) : '') + ')') + '</span>' : '') + (x.kt && x.role === 'owner' && x.sn && blSame(x.sn, x.sg) ? '<br>\u2713 Naam milta hai, maalik ne hi sign kiya' : ''), '#166534', '#dcfce7') + (x.sn && x.sg && !blSame(x.sn, x.sg) ? box('\u26a0\ufe0f Aadhaar ka naam aur patra ka naam alag hai. Retailer se pata karein ki sign kisne kiya.', '#991b1b', '#fee2e2') : '') + '<div class="fnote">Link ' + blBy(x).replace('Aapne', 'aapne') + ' bheja tha. TL, FOS aur Backend teeno ko yahi dikhta hai.</div>';
+    h += box('\u2705 Retailer ne sign kiya' + (x.da ? ', ' + fdate(x.da) : '') + (x.sn ? '<br>Aadhaar me naam: ' + esc(x.sn) : '') + (x.a4 || x.stt ? '<br>' + [x.a4 ? 'Aadhaar \u2022\u2022\u2022\u2022 ' + esc(x.a4) : '', esc(x.stt || '')].filter(Boolean).join(' \u00b7 ') : '') + (x.sg ? '<br><span style="font-weight:500">' + (x.kt && x.role === 'owner' ? (x.kt === 'G' ? 'GST' : 'PAN') + ' me maalik: ' + esc(x.own) : 'Patra me naam: ' + esc(x.sg) + ' (' + (BL_RL[x.role] || '') + (x.post ? ', ' + esc(x.post) : '') + ')') + '</span>' : '') + (x.kt && x.role === 'owner' && x.sn && blSame(x.sn, x.sg) ? '<br>\u2713 Naam milta hai, maalik ne hi sign kiya' : ''), '#166534', '#dcfce7') + (x.sn && x.sg && !blSame(x.sn, x.sg) ? box('\u26a0\ufe0f Aadhaar ka naam aur patra ka naam alag hai. Retailer se pata karein ki sign kisne kiya.', '#991b1b', '#fee2e2') : '') + '<div class="fnote">Link ' + blBy(x).replace('Aapne', 'aapne') + ' bheja tha. TL, FOS aur Backend teeno ko yahi dikhta hai.</div>';
     return h + pad + (x.f ? '<button class="big" data-a="bl_pdf">Sign kiya PDF download</button>' : '<div class="mute">Sign kiya PDF Leegality se aa raha hai\u2026</div>') + '</div>';
   }
   if (x.s === 'rej') {
@@ -3841,7 +3971,7 @@ function blOne(x) {
     return h + (d.mgr && d.month === d.cur ? pad + '<button class="big" data-a="bl_redo">Hisaab mil gaya, naya link bhej sakte hain</button></div>' : '<div class="fnote">Backend hisaab milayega, uske baad naya link bheja ja sakega.</div>') + (m10(x.m) ? '<div style="padding:10px 16px 0">' + callBtn(x.m) + '</div>' : '');
   }
   if (x.s === 'sent') {
-    h += box(blBy(x) + ' ' + fdate(x.at) + ' ko link banaya, sign baaki', '#1e3a8a', '#dbeafe') + '<div class="fnote">Nayi file aane par bhi is link ki rakam aur tareekh nahi badlegi.</div>';
+    h += box(blBy(x) + ' ' + fdate(x.at) + ' ko link banaya, sign baaki' + (x.ex ? '<br>' + blEx(x) : ''), '#1e3a8a', '#dbeafe') + '<div class="fnote">Nayi file aane par bhi is link ki rakam aur tareekh nahi badlegi.</div>';
     h += '<div style="margin:10px 16px 0;padding:12px 14px;border-radius:14px;background:#e7f7e4;font-size:14px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere">' + esc(blMsg(x)) + '</div>' + pad;
     if (data.user.role !== 'backend') h += '<a class="bt w" style="display:block;text-decoration:none;padding:15px" target="_blank" rel="noopener" href="https://wa.me/91' + esc(m10(x.m)) + '?text=' + encodeURIComponent(blMsg(x)) + '">WhatsApp par bhejein</a>';
     return h + '<button class="bt" data-a="bl_chk">Sthiti dekhein</button>' + (d.mgr ? '<button class="bt" data-a="bl_void" style="color:#991b1b">Galat link hai, band karein</button>' : '') + '</div>';
@@ -3866,7 +3996,7 @@ function blOne(x) {
 function blSet(r) { BL.d = r; render(); }
 function blAct(a, btn) {
   var v = btn.getAttribute('data-v'), x = blGet();
-  if (a === 'bl_ref') { var m = BL.d && BL.d.month; BL.d = null; render(); return blLoad(m); }
+  if (a === 'bl_ref') { var m = BL.d && BL.d.month; BL.d = null; BL.fr = 1; render(); return blLoad(m); }
   if (a === 'bl_o') { BL.y = window.scrollY; BL.k = btn.getAttribute('data-k'); BL.ky = null; BL.edit = ''; render(); return window.scrollTo(0, 0); }
   if (a === 'bl_f') { BL.f = BL.f === v ? 'all' : v; return render(); }
   if (a === 'bl_tl') { BL.tl = BL.tl === v ? '' : v; return render(); }
@@ -4144,7 +4274,7 @@ function msRev() {
     if (a.a === 'n' || a.a === 'r') h += '<label class="fl">Naya naam</label>' + sel('msto' + i, x['all' + q.k], a.to, '\u2014 chunein \u2014');
     if (a.a === 'r' || a.a === 'g') h += (a.h.length ? '<label class="fl">' + esc(q.n) + ' ka login</label>' + sel('msol' + i, a.h, a.ol, '\u2014 chunein \u2014') : '<div class="fnote" style="margin:10px 0 0">Kisi login ke paas is naam ka access nahi tha.</div>') +
       '<label class="fl">' + (a.a === 'r' ? 'Naye aadmi ka login' : 'Atki SRN kaun poori karega') + '</label>' + sel('msnl' + i, us.filter(function (n) { return n !== a.ol; }), a.nl, a.a === 'r' ? 'Login abhi nahi bana' : 'Koi nahi (sirf Admin)') +
-      (a.a === 'r' && !a.nl ? '<div class="fnote" style="margin:6px 0 0">Users sheet me login banakar access dena hoga. Tab tak atki SRN sirf Admin poori kar sakta hai.</div>' : '');
+      (a.a === 'r' && !a.nl ? '<div class="fnote" style="margin:6px 0 0">Pehle Team / Users me iska login banayein, phir access dein. Tab tak atki SRN sirf Admin poori kar sakta hai.</div>' : '');
     h += '</div>';
   });
   return h + (MS.msg ? '<div class="msgb m-r">' + esc(MS.msg) + '</div>' : '') + '<div style="padding:0 16px"><button class="big" data-a="ms_go">Final karein</button><button class="bt" data-a="ms_no" style="width:100%;margin-top:10px">Upload rad karein</button></div><div style="height:30px"></div>';
@@ -4155,7 +4285,7 @@ function msChange(t) {
   var q = MS.up.x.rm[+m[2]], a = MS.ans[q.k + q.v], y = window.scrollY; a[m[1] === 'q' ? 'a' : m[1]] = t.value; if (m[1] === 'ol' && a.nl === a.ol) a.nl = ''; MS.msg = '';
   render(); window.scrollTo(0, y); return true;
 }
-function msFresh() { MS.d = null; MS.up = null; MS.ans = {}; MS.msg = ''; R.d = null; R.ac = null; K.d = null; N.list = null; ADH.d = null; IC.d = null; }
+function msFresh() { MS.d = null; MS.up = null; MS.ans = {}; MS.msg = ''; R.d = null; K.d = null; N.list = null; ADH.d = null; IC.d = null; }
 function msAct(a) {
   if (a === 'ms_ref') { MS.d = null; MS.up = null; MS.err = ''; render(); return msLoad(); }
   if (a === 'ms_dl') return msDownload();
