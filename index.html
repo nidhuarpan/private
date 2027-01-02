@@ -314,9 +314,10 @@ function showLock(kind, title, text) {
 // Is hisse ka access hai? (Admin / Backend: sab)
 function can(k) { var p = data.user.p; return !p || !!p[k]; }
 var V_SEC = {bal: 'ba', brep: 'od', bfu: 'fu', bstk: 'st', bmod: 'st', bzero: 'st', bdays: 'st', schv: 'sc', home: 'srn', open: 'srn', bucket: 'srn', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'srn'};
+function isExp() { return !!data && data.user.role === 'expense'; }
 function isBack() { return data && (data.user.role === 'backend' || data.user.role === 'admin'); }
 function out() {
-  DR = {f: '', t: ''}; aq = ''; BL.d = null; BL.k = ''; BL.fm = null; BL.ky = null; BL.loading = false; BL.cr = null; UT = utNew(); MS.d = null; MS.up = null; GS.d = null; GS.up = null; GS.loading = false; IC.d = null; IC.err = ''; IC.m = ''; EXP.d = null; EXP.m = ''; SC.mine = null; SC.html = ''; SC.idx = null; SC.cur = null; SC.msg = ''; DY.d = null; DY.off = null; DY.loading = false; DY.q = '';
+  DR = {f: '', t: ''}; aq = ''; BL.d = null; BL.k = ''; BL.fm = null; BL.ky = null; BL.mb = null; BL.loading = false; BL.cr = null; UT = utNew(); MS.d = null; MS.up = null; GS.d = null; GS.up = null; GS.loading = false; IC.d = null; IC.err = ''; IC.m = ''; IT.d = null; IT.up = null; IT.err = ''; EXP.d = null; EXP.m = ''; SC.mine = null; SC.html = ''; SC.idx = null; SC.cur = null; SC.msg = ''; DY.d = null; DY.off = null; DY.loading = false; DY.q = '';
   try { localStorage.removeItem('srn_tok'); } catch (e) {}
   lastV = null; N.list = null; N.loading = false; TK.d = null; TK.loading = false; TK.to = {}; TK.err = ''; ADH.d = null; ADH.loading = false; R.d = null; K.d = null; AL.d = null; AL.today = null; AL.pr = null; token = ''; data = null; sel = {}; view = 'home'; $('toast').hidden = true; $('msg').hidden = true; $('app').hidden = true; $('loginv').hidden = false; $('overlay').hidden = true;
   $('pin').value = ''; pinDraw(); $('lbtn').disabled = false;
@@ -543,6 +544,12 @@ function topbar(title, right) {
 function backbar(title, right) { return '<div class="top2"><div class="row"><h2><span class="back" data-go="back">‹</span>' + title + '</h2><div class="row g8">' + (right || '') + '</div></div></div>'; }
 function srnCount(list) { return {open: list.filter(function (e) { return pending(e) && drOK(e, 'open'); }).length, closed: list.filter(function (e) { return e.status === 'closed' && drOK(e, 'closed'); }).length, rejected: list.filter(function (e) { return e.status === 'rejected' && drOK(e, 'rejected'); }).length}; }
 
+// "Expense" role ka poora app: apne Task aur Expense
+function ehomeHtml() {
+  var u = data.user;
+  return '<div class="hd"><div class="row"><small>SHREE SIDDHI ENTERPRISES</small><div class="row g8"><button class="ic2" data-a="refresh">\u21bb</button><div class="av2" data-go="profile">' + esc(u.name.charAt(0).toUpperCase()) + '</div></div></div><h1>Namaste, ' + esc(u.name) + ' \ud83d\udc4b</h1><small>' + (u.area === 'J' ? 'Jhabua' : 'Main') + ' ka kharch yahan likhein</small></div><div class="wrap">' + ntCard() + tkCard() +
+    '<div class="hero2" data-go="exp"><div class="hn" style="font-size:34px">\ud83d\udcb0</div><div style="flex:1"><b style="font-size:18px">Expense</b><div class="sub">Apna kharch likhein, bacha paisa dekhein</div></div><div class="arr">\u203a</div></div></div><div style="height:24px"></div>';
+}
 function homeHtml() {
   var u = data.user, es = data.entries, p = es.filter(pending), rej = es.filter(function (e) { return e.status === 'rejected'; }), td = new Date().toDateString();
   var ct = es.filter(function (e) { return e.status === 'closed' && e.closedAt && new Date(e.closedAt).toDateString() === td; }).length;
@@ -1000,7 +1007,7 @@ function activityHtml() {
 
 /* profile */
 function profileHtml() {
-  var u = data.user, back = isBack(), role = {market: 'Market team', backend: 'Backend (DMS)', admin: 'Admin'}[u.role];
+  var u = data.user, back = isBack(), role = {market: 'Market team', backend: 'Backend (DMS)', admin: 'Admin', expense: 'Expense'}[u.role];
   var m = function (i, t, go) { return '<div class="led" data-go="' + go + '"><div class="menu"><i>' + i + '</i>' + t + '<span class="arr" style="margin-left:auto;color:#c4c7d0;font-size:24px">›</span></div></div>'; };
   return topbar('Profile') + '<div class="led pcard"><div class="pav">' + esc(u.name.charAt(0).toUpperCase()) + '</div><b style="font-size:18px;display:block;margin-top:8px">' + esc(u.name) + '</b><span class="pill bl">' + role + '</span></div>' +
     (can('srn') ? m('📒', 'Outlet Hisaab', 'hisaab') : '') + (back ? m('📊', 'SRN Report', 'report') : '') + (u.rep ? m('🏢', 'Work Place', 'work') : '') + ((u.role === 'admin' || u.role === 'backend') ? m('⬆️', 'Aaj ka report data upload', 'bupload') : '') + (u.role === 'admin' ? m('🔑', 'Team / Users', 'team') : '') + (u.role === 'admin' ? m('🕘', 'Activity (kisne kya kiya)', 'activity') : '') +
@@ -1029,6 +1036,8 @@ function filterSheet() {
 /* ---------- render / navigation ---------- */
 function render() {
   if (!data) return;
+  if (isExp() && ['exp', 'task', 'profile'].indexOf(view) < 0) view = 'ehome';
+  else if (!isExp() && view === 'ehome') view = 'work';
   if (!data.user.rep && ['work', 'alhome', 'brep', 'bupload', 'bfu', 'bstk', 'bmod', 'bzero', 'bdays', 'bstkup', 'adh'].indexOf(view) > -1) view = 'home';
   if (V_SEC[view] && !can(V_SEC[view])) view = data.user.rep ? 'work' : 'home';
   if (data.user.role !== 'admin' && view === 'team') view = 'work';
@@ -1036,15 +1045,15 @@ function render() {
   if (data.user.role === 'admin' && ADH.d === null && !ADH.loading && view === 'work') adhLoad();
   if (data.user.role !== 'admin' && view === 'adh') view = 'work';
   if (!schMgr() && view === 'sch') view = 'schv';
-  if (!schMgr() && view === 'exp') view = 'work';
+  if (!schMgr() && !isExp() && view === 'exp') view = 'work';
   if (!schMgr() && (view === 'fuh' || view === 'gst')) view = 'work';
   if (view === 'bal' && !data.user.rep) view = 'home';
   if (data.user.role !== 'admin' && (view === 'mst' || (view === 'inc' && !data.user.rep))) view = 'work';
   if (data.user.rep && can('fu') && N.list === null && !N.loading) loadNotes(true);
-  if (AL_VIEWS.indexOf(view) > -1) { var okA = data.user.role === 'admin' || (view === 'alcards' && data.user.area === 'J'); if (!okA || ((view === 'alsheet' || view === 'alrev' || view === 'almod') && !AL.d) || (view === 'alres' && !AL.today) || (view === 'alprio' && !AL.pe)) view = (data.user.role === 'admin' && view !== 'alhome' && view !== 'alcards') ? 'alhome' : 'work'; }
+  if (AL_VIEWS.indexOf(view) > -1) { var okA = data.user.role === 'admin' || (view === 'alcards' && (data.user.area === 'J' || alTeam())); if (!okA || ((view === 'alsheet' || view === 'alrev' || view === 'almod') && !AL.d) || (view === 'alres' && !AL.today) || (view === 'alprio' && !AL.pe)) view = (data.user.role === 'admin' && view !== 'alhome' && view !== 'alcards') ? 'alhome' : 'work'; }
   if (data.user.role !== 'admin' && data.user.role !== 'backend' && view === 'bupload') view = 'brep';
   if (data.user.role !== 'admin' && data.user.role !== 'backend' && view === 'bstkup') view = 'bstk';
-  var h = {bal: balHtml, mst: msHtml, gst: gsHtml, inc: icHtml, fuh: fuhHtml, exp: expHtml, schv: schvHtml, sch: schAdmHtml, bdays: bdaysHtml, almod: alModHtml, adh: adhHtml, task: taskHtml, alhome: alHomeHtml, alprio: alPrioHtml, alsheet: alSheetHtml, alrev: alRevHtml, alres: alResHtml, alcards: alcHtml, work: workHtml, bfu: bfuHtml, brep: brepHtml, bstk: bstkHtml, bmod: bmodHtml, bzero: bzeroHtml, bstkup: bstkupHtml, bupload: buploadHtml, team: teamHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
+  var h = {ehome: ehomeHtml, bal: balHtml, mst: msHtml, gst: gsHtml, inc: icHtml, fuh: fuhHtml, exp: expHtml, schv: schvHtml, sch: schAdmHtml, bdays: bdaysHtml, almod: alModHtml, adh: adhHtml, task: taskHtml, alhome: alHomeHtml, alprio: alPrioHtml, alsheet: alSheetHtml, alrev: alRevHtml, alres: alResHtml, alcards: alcHtml, work: workHtml, bfu: bfuHtml, brep: brepHtml, bstk: bstkHtml, bmod: bmodHtml, bzero: bzeroHtml, bstkup: bstkupHtml, bupload: buploadHtml, team: teamHtml, home: homeHtml, open: openHtml, bucket: bucketHtml, srn: srnHtml, detail: detailHtml, form: formHtml, hisaab: hisaabHtml, report: reportHtml, activity: activityHtml, profile: profileHtml}[view]();
   $('screen').innerHTML = h;
   if (view === 'srn') fillList();
   if (view === 'bucket') fillBucket();
@@ -1060,7 +1069,7 @@ function render() {
   if (view === 'alcards') alcPaint();
   if (view === 'almod') alModPaint();
   if (view === 'adh') adhPaint();
-  var nv = {home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'srn', profile: 'profile', report: 'profile', activity: 'profile'}[view];
+  var nv = {ehome: 'home', home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'srn', profile: 'profile', report: 'profile', activity: 'profile'}[view];
   var inRep = ['brep', 'bupload', 'bfu', 'bstk', 'bmod', 'bzero', 'bdays', 'bstkup', 'adh'].concat(AL_VIEWS).indexOf(view) > -1;
   $('nav').hidden = view === 'work' && !isDesk();
   if (isDesk()) { $('nav').innerHTML = deskNav(); $('fab').hidden = !((view === 'srn' || view === 'home' || view === 'open') && data.user.role !== 'backend' && can('srn')); return afterNav(); }
@@ -1100,7 +1109,7 @@ window.addEventListener('popstate', function (ev) {
 function go(v, el) {
   if (v === 'filter') return filterSheet();
   if (v === 'back' && AL_VIEWS.indexOf(view) > -1) v = {alhome: 'work', alprio: 'alhome', alsheet: 'alhome', alrev: 'alsheet', alres: 'alhome', almod: 'alhome', alcards: data.user.role === 'admin' ? 'alres' : data.user.rep ? 'work' : 'home'}[view];
-  if (v === 'alcards' && (data.user.role === 'admin' || data.user.area === 'J')) { view = 'alcards'; AL.sh = undefined; render(); alcLoad(); return window.scrollTo(0, 0); }
+  if (v === 'alcards' && (data.user.role === 'admin' || data.user.area === 'J' || alTeam())) { view = 'alcards'; AL.sh = undefined; AL.ct = 'y'; render(); alcLoad(); return window.scrollTo(0, 0); }
   if (v === 'team' && data.user.role === 'admin') { view = 'team'; UT = utNew(); render(); utLoad(); return window.scrollTo(0, 0); }
   if (v === 'back' && view === 'team') { if (utBack()) return; v = 'work'; }
   if (v === 'back' && view === 'task') v = data.user.rep ? 'work' : 'home';
@@ -1113,10 +1122,10 @@ function go(v, el) {
   if (v === 'back' && view === 'mst') { if (MS.up) { MS.up = null; return render(); } v = 'work'; }
   if (v === 'back' && view === 'inc') v = 'work';
   if (v === 'mst' && data.user.role === 'admin') { view = 'mst'; MS.d = null; MS.up = null; MS.err = ''; MS.msg = ''; render(); msLoad(); return window.scrollTo(0, 0); }
-  if (v === 'inc') { view = 'inc'; IC.d = null; IC.err = ''; IC.m = ''; render(); icLoad(); return window.scrollTo(0, 0); }
+  if (v === 'inc') { view = 'inc'; IT.up = null; IT.err = ''; IC.d = null; IC.err = ''; IC.m = ''; render(); icLoad(); return window.scrollTo(0, 0); }
   if (v === 'fuh' && schMgr()) { view = 'fuh'; FH.d = null; FH.err = ''; FH.f = 'all'; FH.by = ''; FH.q = ''; render(); fhLoad(); return window.scrollTo(0, 0); }
   if (v === 'back' && view === 'exp') { if (EXP.m) { EXP.m = ''; return render(); } v = 'work'; }
-  if (v === 'exp' && schMgr()) { view = 'exp'; EXP.d = null; EXP.m = ''; EXP.form = false; EXP.err = ''; render(); expLoad(); return window.scrollTo(0, 0); }
+  if (v === 'exp' && (schMgr() || isExp())) { view = 'exp'; EXP.d = null; EXP.m = ''; EXP.form = false; EXP.err = ''; render(); expLoad(); return window.scrollTo(0, 0); }
   if (v === 'back' && view === 'schv') v = 'work';
   if (v === 'back' && view === 'sch') v = 'schv';
   if (v === 'schv') { view = 'schv'; SC.cur = null; SC.html = ''; SC.err = ''; SC.mine = null; render(); schLoadMine(); return window.scrollTo(0, 0); }
@@ -1274,6 +1283,7 @@ $('screen').addEventListener('input', function (ev) {
   if (t.id === 'utq') { UT.q = t.value; $('utl').innerHTML = utList(); return; }
   if (t.id === 'fhq') { FH.q = t.value; return fhFill(); }
   if (t.id === 'fhby') { FH.by = t.value; return fhFill(); }
+  if (BL.mb && (t.id === 'blm1' || t.id === 'blm2')) { BL.mb[t.id === 'blm1' ? 'a' : 'b'] = t.value; return; }
   if (t.id === 'blq') { BL.q = t.value; $('bll').innerHTML = blListHtml(); return; }
   if (BL.fm && /^bl(own|sg|post)$/.test(t.id)) { BL.fm[t.id.slice(2)] = t.value; return; }
   if (BL.ky && /^bky(no|own|shop)$/.test(t.id)) { BL.ky[t.id.slice(3)] = t.value; return; }
@@ -1302,6 +1312,7 @@ $('screen').onchange = function (ev) {
   var t = ev.target, kind = t.getAttribute('data-a');
   if (t.id === 'gsfile') return gsParse(t.files[0]);
   if (view === 'mst' && msChange(t)) return;
+  if (t.id === 'itfile') { var tf = t.files[0]; t.value = ''; return itParse(tf); }
   if (t.id === 'icm') { IC.m = t.value; IC.d = null; render(); return icLoad(); }
   if (data && data.user.role === 'admin' && alChange(t)) return;
   if (t.id === 'drf' || t.id === 'drt') { DR[t.id === 'drf' ? 'f' : 't'] = t.value; alimit = 40; return render(); }
@@ -1356,6 +1367,7 @@ function doAct(btn) {
   if (a.indexOf('fh_') === 0) return fhAct(a, btn);
   if (a.indexOf('bl_') === 0) return blAct(a, btn);
   if (a.indexOf('gs_') === 0) return gsAct(a);
+  if (a.indexOf('alm_') === 0) return almAct(a, btn);
   if (a.indexOf('ut_') === 0) return data.user.role === 'admin' ? utAct(a, btn.getAttribute('data-v')) : undefined;
   if (a.indexOf('ms_') === 0) return msAct(a);
   if (a.indexOf('ic_') === 0) return icAct(a, btn);
@@ -1537,7 +1549,7 @@ function workHtml() {
   bkeys().forEach(function (k) { bitems(k).forEach(function (i) { if (isLate(i, k) && k !== 'market') late++; }); });
   var h = '<div class="hd"><div class="row"><small>SHREE SIDDHI ENTERPRISES</small><div class="row g8"><button class="ic2" data-a="refresh">↻</button><div class="av2" data-go="profile">' + esc(u.name.charAt(0).toUpperCase()) + '</div></div></div><h1>Namaste, ' + esc(u.name) + ' 👋</h1><small>' + (u.area === 'J' ? 'Jhabua ke Work Place me aapka swagat hai' : 'Shree Siddhi Enterprises ke Work Place me aapka swagat hai') + '</small></div>';
   var tile = function (attr, ic, title, sub, badge) { return '<div class="hero2" ' + attr + ' style="margin-bottom:12px"><div class="hn" style="font-size:34px">' + ic + '</div><div style="flex:1"><b style="font-size:19px">' + title + '</b><div class="sub">' + sub + '</div></div>' + (badge ? '<span class="late" style="font-weight:800;font-size:16px;margin-right:6px">' + badge + '</span>' : '') + '<div class="arr">›</div></div>'; };
-  h += '<div class="wrap">' + arBar() + ntCard() + tkCard() + (u.area === 'J' ? tile('data-go="alcards"', '\ud83c\udfaf', 'Aaj ka Allocation', 'Retailers ko card bhejein (Jhabua)') : '') + fuTile() + (can('ba') ? tile('data-go="bal"', '🤝', 'Balance Confirmation', 'Har mahine, Aadhaar e-sign') : '') + (schMgr() ? tile('data-go="gst"', '\ud83e\uddfe', 'GST / Maalik ke naam', 'Excel se GST number aur naam bharein') : '') + (u.role === 'market' && data.inc ? tile('data-go="inc"', '🏆', 'Mera incentive', 'Track par hain ya nahi dekhein') : '') +
+  h += '<div class="wrap">' + arBar() + ntCard() + tkCard() + (u.area === 'J' ? tile('data-go="alcards"', '\ud83c\udfaf', 'Aaj ka Allocation', 'Retailers ko card bhejein (Jhabua)') : alTeam() ? tile('data-go="alcards"', '\ud83c\udfaf', 'Aaj ka Allocation', 'Final aur Hold, retailers ko card bhejein') : '') + fuTile() + (can('ba') ? tile('data-go="bal"', '🤝', 'Balance Confirmation', 'Har mahine, Aadhaar e-sign') : '') + (schMgr() ? tile('data-go="gst"', '\ud83e\uddfe', 'GST / Maalik ke naam', 'Excel se GST number aur naam bharein') : '') + (u.role === 'market' && data.inc ? tile('data-go="inc"', '🏆', 'Mera incentive', 'Track par hain ya nahi dekhein') : '') +
     (!can('srn') ? '' : tile('data-go="home"', '📦', 'SRN', late ? '<span class="late">⏰ ' + late + ' kaam atke hue hain</span>' : p.length ? 'Khule SRN dekhein' : 'Handset transfer aur adjustment', p.length)) +
     ((can('od') || can('st') || can('sc')) && (can('fu') || can('ba') || can('srn') || u.area === 'J') ? '<div class="dh" style="margin:6px 2px 8px">REPORT</div>' : '') + (can('sc') ? schTile() : '') + (!can('od') ? '' :
     tile('data-go="brep" data-rgo="sod"', '💰', 'Stock vs OD Report', 'Outlet wise') +
@@ -2484,12 +2496,12 @@ function utBack() {
   if (to === 'user' && v !== 'pin') UT.f = utForm(UT.o);
   utGo(to); return true;
 }
-function utRole(r) { return r === 'backend' ? 'Backend' : r === 'admin' ? 'Admin' : r; }
+function utRole(r) { return r === 'backend' ? 'Backend' : r === 'expense' ? 'Expense' : r === 'admin' ? 'Admin' : r; }
 function utList() {
   var s = nm(UT.q), L = UT.d.users.filter(function (u) { return !s || nm(u.n).indexOf(s) > -1; });
   return L.map(function (u) {
     var ad = u.role === 'admin', f = ad ? null : utForm(u), n = ad ? 0 : UM.filter(function (x) { return f.s[x[0]].on; }).length + (f.srn ? 1 : 0);
-    return '<div class="led"' + (ad ? ' style="cursor:default"' : ' data-a="ut_o" data-v="' + esc(u.n) + '"') + '><div class="row" style="gap:8px"><div style="flex:1;min-width:0"><b style="font-size:16px">' + esc(u.n) + '</b><div class="sub">' + (ad ? 'Admin · sab data' : utRole(f.r) + (u.role === 'backend' ? ' · sab data' : ' · ' + (u.a ? 'Jhabua' : 'Main') + ' · ' + n + ' cheez chalu')) + (u.x.np ? ' · naya PIN banana baaki' : '') + '</div></div><span class="pill ' + (u.on ? 'gr">Chalu' : 'rd">Band') + '</span></div></div>';
+    return '<div class="led"' + (ad ? ' style="cursor:default"' : ' data-a="ut_o" data-v="' + esc(u.n) + '"') + '><div class="row" style="gap:8px"><div style="flex:1;min-width:0"><b style="font-size:16px">' + esc(u.n) + '</b><div class="sub">' + (ad ? 'Admin · sab data' : utRole(f.r) + (u.role === 'backend' ? ' · sab data' : ' · ' + (u.a ? 'Jhabua' : 'Main') + ' · ' + (u.role === 'expense' ? 'sirf Expense' : n + ' cheez chalu'))) + (u.x.np ? ' · naya PIN banana baaki' : '') + '</div></div><span class="pill ' + (u.on ? 'gr">Chalu' : 'rd">Band') + '</span></div></div>';
   }).join('') || '<div class="fnote">Koi nahi mila.</div>';
 }
 function teamHtml() {
@@ -2500,12 +2512,12 @@ function teamHtml() {
   var err = UT.e ? '<div class="msgb m-r" role="alert" style="margin:12px 16px 0">' + esc(UT.e) + '</div>' : '';
   var sw = function (k, on, l) { return '<button class="swt' + (on ? ' on' : '') + '" role="switch" aria-checked="' + !!on + '" aria-label="' + l + '" data-a="ut_sw" data-v="' + k + '"></button>'; };
   var seg = function (k, L) { return '<div class="sm">' + L.map(function (o) { return '<span class="' + (f[k] === o[0] ? 'on' : '') + '" data-a="ut_' + k + '" data-v="' + o[0] + '">' + o[1] + '</span>'; }).join('') + '</div>'; };
-  var step = function (i) { return !UT.nw ? '' : '<div class="utst">' + ['1. Jaankari', '2. Access', '3. PIN'].map(function (x, j) { return '<span class="' + (j <= i ? 'on' : '') + '">' + x + '</span>'; }).join('') + '</div>'; };
+  var step = function (i) { return !UT.nw ? '' : '<div class="utst">' + (f.r === 'expense' ? ['1. Jaankari', '', '2. PIN'] : ['1. Jaankari', '2. Access', '3. PIN']).map(function (x, j) { return !x ? '' : '<span class="' + (j <= i ? 'on' : '') + '">' + x + '</span>'; }).join('') + '</div>'; };
   var line = function (a, b) { return '<div class="row" style="gap:14px;padding:9px 0;border-top:1px solid var(--line);align-items:flex-start"><span class="mute">' + a + '</span><b style="text-align:right;min-width:0;overflow-wrap:anywhere">' + b + '</b></div>'; };
-  var bk = f && f.r === 'backend', end = '<div style="height:24px"></div>';
+  var ex = f && f.r === 'expense', bk = f && f.r === 'backend', end = '<div style="height:24px"></div>';
   if (v === 'list') return h + big('ut_new', '+ Naya user') + '<input class="search" id="utq" placeholder="🔎 Naam khojein" value="' + esc(UT.q) + '"><div id="utl">' + utList() + '</div>' + end;
   if (v === 'info') return h + step(0) + card('<label class="fl" for="utn" style="margin-top:0">Naam (isi se login hoga)</label>' + (UT.nw ? '<input class="in" id="utn" maxlength="40" autocomplete="off" autocapitalize="words" value="' + esc(f.n) + '">' : '<b>' + esc(f.n) + '</b>') +
-    '<label class="fl" for="utm">WhatsApp number</label><input class="in" id="utm" type="tel" inputmode="numeric" maxlength="14" autocomplete="off" value="' + esc(f.m) + '"><div class="fl">Role</div>' + seg('r', [['TL', 'TL'], ['FOS', 'FOS'], ['backend', 'Backend']]) + (bk ? '<div class="mute" style="margin-top:8px">Backend ko dono area ka sab data dikhta hai.</div>' : '<div class="fl">Area</div>' + seg('a', [['', 'Main'], ['J', 'Jhabua']]))) + err + big('ut_info', UT.nw ? 'Aage: Access dein' : 'Save karein') + end;
+    '<label class="fl" for="utm">WhatsApp number</label><input class="in" id="utm" type="tel" inputmode="numeric" maxlength="14" autocomplete="off" value="' + esc(f.m) + '"><div class="fl">Role</div>' + seg('r', [['TL', 'TL'], ['FOS', 'FOS'], ['backend', 'Backend'], ['expense', 'Expense']]) + (bk ? '<div class="mute" style="margin-top:8px">Backend ko dono area ka sab data dikhta hai.</div>' : '<div class="fl">Area</div>' + seg('a', [['', 'Main'], ['J', 'Jhabua']]) + (ex ? '<div class="mute" style="margin-top:10px">Ise sirf ' + (f.a ? 'Jhabua' : 'Main') + ' ka Expense aur apne Task dikhenge. Aur koi data nahi.</div>' : ''))) + err + big('ut_info', UT.nw ? (ex ? 'User banayein' : 'Aage: Access dein') : 'Save karein') + end;
   if (v === 'acc') {
     h += step(1);
     if (bk) h += card('<b>Backend ko sab dikhta hai</b><div class="mute" style="margin-top:4px">Sab TL aur FOS ka data, dono area. Yahan kuch chunna nahi hai.</div>');
@@ -2539,7 +2551,7 @@ function teamHtml() {
   var dv = f.dv.length ? f.dv.map(function (d) { return (d.k === 'p' ? '💻 ' : '📱 ') + esc(d.u) + ' · ' + esc(d.a); }).join('<br>') : 'Abhi koi phone nahi juda. Pehli baar login karne wala phone jud jayega.';
   return h + (UT.ok ? '<div class="msgb" style="margin:10px 16px 0;background:#dcfce7;color:#166534;font-weight:700">✓ ' + esc(UT.ok) + '</div>' : '') + err +
     card('<div class="row"><b>Jaankari</b><span class="pill ' + (f.on ? 'gr">Chalu' : 'rd">Band') + '</span></div><div class="mute" style="margin-top:4px">' + utRole(f.r) + (bk ? '' : ' · ' + (f.a ? 'Jhabua' : 'Main')) + ' · ' + (f.m || 'number nahi hai') + (f.np ? '<br>Naya PIN banana baaki' : '') + '</div><div class="utw" data-a="ut_ei"><b>Number, role ya area</b><em>Badlein ›</em></div>') +
-    card('<b>Access</b>' + (bk ? '<div class="mute" style="margin-top:4px">Sab data</div>' : '<div style="height:8px"></div>' + UM.map(function (x) { var a = f.s[x[0]]; return line(x[1], a.on ? esc(utNames(a.w)) : '<span class="late">Band</span>'); }).join('') + line('SRN', f.srn ? 'Apni' : '<span class="late">Band</span>') + line('Incentive', f.inc ? 'Haan' : 'Naa') + '<div class="utw" data-a="ut_ea"><b>Access</b><em>Badlein ›</em></div>')) +
+    card('<b>Access</b>' + (ex ? '<div class="mute" style="margin-top:4px">Sirf ' + (f.a ? 'Jhabua' : 'Main') + ' ka Expense (apna) aur apne Task</div>' : bk ? '<div class="mute" style="margin-top:4px">Sab data</div>' : '<div style="height:8px"></div>' + UM.map(function (x) { var a = f.s[x[0]]; return line(x[1], a.on ? esc(utNames(a.w)) : '<span class="late">Band</span>'); }).join('') + line('SRN', f.srn ? 'Apni' : '<span class="late">Band</span>') + line('Incentive', f.inc ? 'Haan' : 'Naa') + '<div class="utw" data-a="ut_ea"><b>Access</b><em>Badlein ›</em></div>')) +
     card('<b>Juda hua phone / PC</b><div class="mute" style="margin-top:4px">' + dv + '</div>') +
     big('ut_np', 'Naya PIN banayein', lt) + (f.dv.length ? big('ut_dr', 'Phone badla hai (Device reset)', lt) : '') + big('ut_lg', f.on ? 'Login band karein' : 'Login chalu karein', f.on ? ';background:#fee2e2;color:#991b1b' : lt) + end;
 }
@@ -2573,7 +2585,8 @@ function utAct(a, v) {
     if (!/^\d{10}$/.test(m)) return fail('WhatsApp number 10 ank ka likhein.');
     f.n = n; f.m = m;
     // Role / area badla to access dobara chunna zaroori
-    if (UT.nw || (f.r !== 'backend' && (UT.o.role === 'backend' || UT.o.a !== f.a))) { if (!UT.nw && UT.o.role === 'backend') UM.forEach(function (x) { f.s[x[0]].on = true; }); return utGo('acc'); }
+    if (f.r === 'expense') return utSave('Jaankari save ho gayi');
+    if (UT.nw || (f.r !== 'backend' && (UT.o.role !== 'market' || UT.o.a !== f.a))) { if (!UT.nw && UT.o.role !== 'market') UM.forEach(function (x) { f.s[x[0]].on = true; }); return utGo('acc'); }
     return utSave('Jaankari save ho gayi');
   }
   if (a === 'ut_sw') { if (v === 'srn' || v === 'inc') f[v] = !f[v]; else f.s[v].on = !f.s[v].on; return render(); }
@@ -2710,11 +2723,12 @@ function bfuHtml() {
 
 
 function isDesk() { try { return window.matchMedia('(min-width: 900px)').matches; } catch (e) { return false; } }
-var navKey = {gst: 'work', bal: 'bal', mst: 'work', inc: 'work', fuh: 'work', exp: 'work', schv: 'work', sch: 'work', almod: 'alhome', adh: 'adh', task: 'task', alhome: 'alhome', alprio: 'alhome', alsheet: 'alhome', alrev: 'alhome', alres: 'alhome', alcards: 'alhome', work: 'work', bfu: 'bfu', home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'hisaab', brep: 'brep', bupload: 'brep', team: 'team', bstk: 'bstk', bstkup: 'bstk', bmod: 'bmod', bzero: 'bzero', bdays: 'bzero', profile: 'profile', report: 'profile', activity: 'profile'};
+var navKey = {ehome: 'work', gst: 'work', bal: 'bal', mst: 'work', inc: 'work', fuh: 'work', exp: 'work', schv: 'work', sch: 'work', almod: 'alhome', adh: 'adh', task: 'task', alhome: 'alhome', alprio: 'alhome', alsheet: 'alhome', alrev: 'alhome', alres: 'alhome', alcards: 'alhome', work: 'work', bfu: 'bfu', home: 'home', open: 'home', bucket: 'home', srn: 'srn', detail: 'srn', form: 'srn', hisaab: 'hisaab', brep: 'brep', bupload: 'brep', team: 'team', bstk: 'bstk', bstkup: 'bstk', bmod: 'bmod', bzero: 'bzero', bdays: 'bzero', profile: 'profile', report: 'profile', activity: 'profile'};
 function deskNav() {
   var u = data.user, rep = u.rep, c = rep ? fuCount() : {od: 0, td: 0}, tot = c.od + c.td;
   var items = rep ? [['work', '🏠', 'Work Place'], ['bfu', '🔔', 'Follow-up', tot], ['bal', '🤝', 'Balance Confirmation'], ['home', '📦', 'SRN'], ['srn', '📋', 'Sab SRN'], ['brep:sod', '💰', 'Stock vs OD'], ['brep:o18', '⏳', 'Above 18 Days'], ['bstk', '📱', 'Stock Report'], ['bzero', '🚫', '0 Days Stock Report'], ['bmod', '🔍', 'Model Search']].concat(u.role === 'admin' ? [['alhome', '🎯', 'Allocation'], ['adh', '🧩', 'Adhure Outlet', ADH.d ? ADH.d.items.length : 0], ['team', '🔑', 'Team / Users']] : []).concat([['task', '📝', 'Task', tkMine().length], ['hisaab', '📒', 'Outlet Hisaab'], ['profile', '👤', 'Profile']])
     : [['home', '📦', 'SRN'], ['srn', '📋', 'Sab SRN'], ['task', '📝', 'Task', tkMine().length], ['hisaab', '📒', 'Outlet Hisaab'], ['profile', '👤', 'Profile']];
+  if (isExp()) items = [['work', '🏠', 'Home'], ['exp', '💰', 'Expense'], ['task', '📝', 'Task', tkMine().length], ['profile', '👤', 'Profile']];
   items = items.filter(function (n) { var k = V_SEC[n[0].split(':')[0]]; return !k || can(k); });
   var on = view === 'brep' && R.only ? 'brep:' + R.only : navKey[view];
   return '<div class="sbh"><small>SHREE SIDDHI ENTERPRISES</small><b>Namaste, ' + esc(u.name) + '</b></div>' + items.map(function (n) {
@@ -2845,7 +2859,7 @@ function ntOff() { var f = ntLs('fid'); call('pushOff', [token, f], function () 
 function ntBye() { if (!token || !ntLs('fid')) return; ntLs('up', null); google.script.run.withSuccessHandler(function () {}).withFailureHandler(function () {}).pushOff(token, ntLs('fid')); }
 function ntCard() {
   if (!ntCan() || ntIs() || Notification.permission === 'denied' || ntLs('on') === 'off' || Date.now() - Number(ntLs('later') || 0) < 7 * 864e5) return '';
-  return '<div class="led" style="cursor:default;margin:0 0 12px"><b>\ud83d\udd14 Notification chalu karein</b><div class="mute" style="margin-top:3px">' + (data.user.role === 'admin' ? 'Aapki apni SRN aur Task ki khabar' : isBack() ? 'Nayi SRN aur Task ki khabar' : 'SRN approve / reject aur naye Task ki khabar') + ' app band hone par bhi aayegi.</div><div class="btn"><button class="bt" data-a="nt_later">Baad me</button><button class="bt p" data-a="nt_on">' + (NT.busy ? 'Chalu ho raha hai\u2026' : 'Chalu karein') + '</button></div></div>';
+  return '<div class="led" style="cursor:default;margin:0 0 12px"><b>\ud83d\udd14 Notification chalu karein</b><div class="mute" style="margin-top:3px">' + (data.user.role === 'admin' ? 'Aapki apni SRN aur Task ki khabar' : isBack() ? 'Nayi SRN aur Task ki khabar' : isExp() ? 'Naye Task ki khabar' : 'SRN approve / reject aur naye Task ki khabar') + ' app band hone par bhi aayegi.</div><div class="btn"><button class="bt" data-a="nt_later">Baad me</button><button class="bt p" data-a="nt_on">' + (NT.busy ? 'Chalu ho raha hai\u2026' : 'Chalu karein') + '</button></div></div>';
 }
 function ntProf() {
   var on = ntIs(), no = !ntCan(), dn = !no && Notification.permission === 'denied';
@@ -2859,12 +2873,13 @@ function ntAct(a) {
   if (a === 'nt_test') return call('pushTest', [token, ntLs('fid')], function () { toast('<b>\u2705 Test bhej diya.</b> Kuch second me notification aana chahiye.'); });
 }
 // Notification dabakar khula: sahi SRN / Task par le jana. Login band ho to login ke baad
-function ntNx(v) { v = String(v || ''); if (!/^(SRN-[\w-]{1,20}|srn|task|home)$/.test(v)) return; NX = v; try { sessionStorage.setItem('srn_nx', v); } catch (e) {} if (token && data) ntOpen(); }
+function ntNx(v) { v = String(v || ''); if (!/^(SRN-[\w-]{1,20}|srn|task|alloc|home)$/.test(v)) return; NX = v; try { sessionStorage.setItem('srn_nx', v); } catch (e) {} if (token && data) ntOpen(); }
 function ntOpen() {
   var v = NX; if (!v || !token || !data) return;
   var fin = function () { NX = ''; try { sessionStorage.removeItem('srn_nx'); } catch (e) {} };
   $('overlay').hidden = true;
   if (v === 'task') { fin(); return go('task'); }
+  if (v === 'alloc') { fin(); return go('alcards'); }
   if (v === 'home') return fin();
   var ar = v.indexOf('SRN-J') === 0 ? 'J' : '';
   // Backend doosre kshetra me ho to pehle kshetra badle (page dobara khulega, phir SRN)
@@ -3053,13 +3068,13 @@ function alShare(cvs, name, txt, num) {
   if (!Array.isArray(cvs)) cvs = [cvs];
   return Promise.all(cvs.map(function (c, i) { return alToFile(c, name + (cvs.length > 1 ? ' ' + (i + 1) : '')); })).then(function (fs) {
     if (navigator.canShare && navigator.canShare({ files: fs })) {
-      return navigator.share({ files: fs, text: txt || '' }).catch(function (e) { if (e && e.name === 'AbortError') return; throw e; });
+      return navigator.share({ files: fs, text: txt || '' }).catch(function (e) { if (e && e.name === 'AbortError') return 'no'; throw e; });
     }
     try { navigator.clipboard.writeText(txt || ''); } catch (e) {}
     fs.forEach(function (f) { var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); });
     alert('Is browser me card+text ek saath share nahi ho sakta. Card download hua aur text copy ho gaya hai. Chat me card attach karke text paste karein.');
     if (num) window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(txt || ''), '_blank');
-  }).catch(function (e) { alert('Share nahi ho paya: ' + (e && e.message || e)); });
+  }).catch(function (e) { alert('Share nahi ho paya: ' + (e && e.message || e)); return 'no'; });
 }
 
 /* ================= Allocation: HTML files (TL / Backend / ALL hold) ================= */
@@ -3351,6 +3366,8 @@ function alResHtml() {
   if (!t) return h + '<div class="fnote">Aaj ki allocation nahi hai.</div>';
   var tls = alTls(t.rows), c = {y: 0, n: 0, b: 0, c: 0}; t.rows.forEach(function (r) { c[r.s]++; });
   h += '<div class="fnote">' + alDmy(t.date) + ' · ' + t.rows.length + ' outlet · Yes ' + c.y + ' · No ' + c.n + ' · Blank ' + c.b + ' · Check ' + c.c + '<br>Ye data kal apne-aap hat jayega. Files aaj hi share/download kar lein.</div>';
+  h += t.rel ? '<div class="led" style="cursor:default;border-left:5px solid #16a34a"><b>\u2713 Team ko dikh raha hai</b><div class="mute" style="margin:3px 0 8px">' + t.sent + ' / ' + t.rows.length + ' outlet ko card bhej diya gaya</div><div class="row g8"><button class="bt p" data-go="alcards">Kisne bheja, dekhein</button><button class="bt" data-a="al_hide">Team se chhupayein</button></div></div>'
+    : '<div class="led" style="cursor:default;border-left:5px solid #4f46e5"><b>Team ko abhi nahi dikh raha</b><div class="mute" style="margin:3px 0 8px">Dabate hi har TL / FOS ko app me apni Final aur Hold allocation dikhegi, notification bhi jayega. Blank wali party unhe Hold me dikhegi.</div><button class="big" data-a="al_rel">\ud83d\udce2 Team ko dikhayein</button><button class="bt" data-go="alcards" style="width:100%;margin-top:8px">Pehle khud dekh lein</button></div>';
   h += '<div class="dh">TL KE HISAAB SE FILE</div>';
   h += tls.map(function (n, i) { return '<div class="led" style="cursor:default"><div class="row"><b>' + esc(n) + '</b><span class="mute">' + t.rows.filter(function (r) { return (r.tl || '(TL nahi)') === n; }).length + ' outlet</span></div><div class="row g8" style="margin-top:8px"><button class="bt w" data-a="al_ftl" data-i="' + i + '">📤 Share</button><button class="bt" data-a="al_ftl" data-i="' + i + '" data-dl="1">⬇️ Download</button></div></div>'; }).join('');
   h += '<div class="dh">BACKEND / SAB TL</div>';
@@ -3435,6 +3452,8 @@ function alAct(a, btn) {
   if (a === 'al_make') return alMake();
   if (!t) return;
   ALDATE = alDmy(t.date); day = t.date;
+  if (a === 'al_rel') { if (!confirm(t.rows.length + ' outlet ki allocation TL / FOS ko dikhayein?')) return; return call('releaseAlloc', [token, t.at, true], function (r) { t.rel = true; t.sent = t.sent || 0; render(); window.scrollTo(0, 0); toast('<b>\u2705 Team ko dikh raha hai.</b> ' + r.n + ' TL / FOS ke outlet hain.'); }); }
+  if (a === 'al_hide') { if (!confirm('TL / FOS ko ab ye allocation nahi dikhegi. Theek hai?')) return; return call('releaseAlloc', [token, t.at, false], function () { t.rel = false; render(); toast('<b>Team se chhupa diya.</b>'); }); }
   if (a === 'al_fxl') return alFinalXl(t);
   if (a === 'al_ftl') { var tn = alTls(t.rows)[i], rs2 = alTlRows(t.rows.filter(function (r) { return (r.tl || '(TL nahi)') === tn; })); return alSaveFile('TL ' + alFnm(tn) + ' Allocation ' + ALDATE.replace(/\//g, '-') + '.html', alTlHtml(rs2, 'TL ' + tn + ' - Allocation', 'Sirf aapke outlet · Hold aur Allocation', false, day), dl); }
   if (a === 'al_ffin') { if (!t.rows.some(function (r) { return r.s === 'y' || r.s === 'c'; })) return say('Final allocation me koi party nahi (Yes/Check).'); return alSaveFile('Final Allocation ' + ALDATE.replace(/\//g, '-') + '.html', alFinalHtml(t.rows, day), dl); }
@@ -3704,7 +3723,7 @@ function adhAct(a, btn) {
 var TK = {d: null, loading: false, to: {}, err: ''};
 function tkLoad() {
   if (!token || TK.loading) return; TK.loading = true;
-  google.script.run.withSuccessHandler(function (r) { TK.loading = false; TK.d = r; if (view === 'work' || view === 'home' || view === 'task') render(); })
+  google.script.run.withSuccessHandler(function (r) { TK.loading = false; TK.d = r; if (view === 'work' || view === 'home' || view === 'ehome' || view === 'task') render(); })
     .withFailureHandler(function (er) { TK.loading = false; if (TK.d === null) TK.d = {list: [], me: ''}; if (/LOGIN$/.test(er.message)) { out(); return say('Dobara login karein.'); } TK.err = er.message.replace(/^Error: /, ''); }).getTasks(token);
 }
 function tkMine() { return TK.d ? TK.d.list.filter(function (t) { return t.to === TK.d.me && t.s === 'open'; }) : []; }
@@ -3792,7 +3811,7 @@ function expHtml() {
     '<label class="fl">Remark (optional)</label>' + inp('exgn', 'text', '', '', 'maxlength="120"') + '<button class="big" data-a="ex_give" style="margin-top:10px">Rakam de dein</button></div>';
   h += '<div class="mute" style="margin:10px 16px 0;font-size:12px">Excel ke liye tarikh (optional):</div><div style="display:flex;gap:8px;padding:4px 16px 0">' + inp('exfr', 'date', '', '') + inp('exto', 'date', '', '') + '</div>';
   var names = (d.members || []).slice(); list.forEach(function (x) { if (names.indexOf(x.m) < 0) names.push(x.m); });
-  h += '<div class="dh" style="margin:14px 16px 6px">BACKEND TEAM</div>' + (names.map(function (n) {
+  h += '<div class="dh" style="margin:14px 16px 6px">' + (d.members && d.members.length ? 'TEAM' : 'BACKEND TEAM') + '</div>' + (names.map(function (n) {
     var ml = list.filter(function (x) { return x.m.toLowerCase() === n.toLowerCase(); });
     return '<div class="led" data-a="ex_m" data-n="' + esc(n) + '"><div class="row"><b style="flex:1">' + esc(n) + '</b></div><div style="margin-top:6px">' + expBox(expSum(ml), false) + '</div></div>';
   }).join('') || '<div class="fnote">Koi backend member nahi mila.</div>');
@@ -4019,7 +4038,7 @@ function blListHtml() {
   var L = blView(), h = '';
   L.slice(0, 150).forEach(function (x) {
     var t = x.s === 'new' ? (x.w === 'exp' ? 'Purana link khatam, naya bhejein' : x.w === 'redo' ? 'Hisaab mil gaya, naya link bhejein' : x.w === 'void' ? 'Purana link band, naya bhejein' : x.id ? 'Sign nahi hua' : x.nd && BL.d.g0 ? 'Link nahi bheja' : x.nd === 'gst' ? 'GST number galat hai, theek karna hai' : x.nd === 'pan' ? 'GST nahi hai, PAN bharna hai' : x.nd ? 'GST me maalik ka naam bharna hai' : 'Link nahi bheja') : x.s === 'mk' ? 'Link ban raha hai' : blBy(x) + ' link bheja, ' + fdate(x.at) + ' \u00b7 balance ' + blD(x.d).slice(0, 5) + ' ka' + (x.ex ? '<br><b style="color:' + (dayGap(x.ex, todayS()) < 3 ? '#b91c1c' : '#1e3a8a') + '">' + blEx(x) + '</b>' : '');
-    h += '<div class="led" data-a="bl_o" data-k="' + esc(x.k) + '"><div class="row" style="gap:8px"><b style="flex:1;min-width:0;font-size:16px">' + esc(x.n) + '</b>' + blPill(x.s) + '</div><div class="row" style="margin-top:4px;gap:8px"><span class="mute" style="flex:1;min-width:0">' + t + (BL.d.mgr && (x.fos || x.tl) ? '<br>' + esc([x.tl, x.fos].filter(Boolean).join(' \u00b7 ')) : '') + '</span><b>' + blA(x.a) + '</b></div></div>';
+    h += '<div class="led" data-a="bl_o" data-k="' + esc(x.k) + '"><div class="row" style="gap:8px"><b style="flex:1;min-width:0;font-size:16px">' + esc(x.n) + '</b>' + blPill(x.s) + '</div><div class="row" style="margin-top:4px;gap:8px"><span class="mute" style="flex:1;min-width:0">' + t + (!blMob(x) && blPend(x) && BL.d.month === BL.d.cur ? '<br><b class="late">WhatsApp number ' + (x.m ? 'galat' : 'nahi') + ' hai</b>' : '') + (BL.d.mgr && (x.fos || x.tl) ? '<br>' + esc([x.tl, x.fos].filter(Boolean).join(' \u00b7 ')) : '') + '</span><b>' + blA(x.a) + '</b></div></div>';
   });
   if (!L.length) h = '<div class="fnote">' + (BL.f === 'p' && !BL.q ? 'Koi baaki nahi hai.' : 'Koi outlet nahi mila.') + '</div>';
   if (L.length > 150) h += '<div class="fnote">Pehle 150 dikh rahe hain. Search se chhota karein.</div>';
@@ -4046,8 +4065,21 @@ function balHtml() {
   h += '<input class="search" id="blq" placeholder="\ud83d\udd0e Outlet khojein" value="' + esc(BL.q) + '">';
   return h + '<div class="dh" style="margin:12px 16px 0">' + ({p: 'BAAKI', sign: 'SIGN HUE', rej: 'AAPATTI'}[BL.f] || 'SAB') + (BL.tl && T[BL.tl] ? ' \u00b7 ' + esc(T[BL.tl].n) : '') + '</div><div id="bll">' + blListHtml() + '</div><div style="height:24px"></div>';
 }
+function blMob(x) { var t = m10(x.m); return /^[6-9]/.test(t) ? t : ''; }
+// WhatsApp number yahin badalna. Bana hua link wahi rehta hai
+function blNum(x) {
+  var d = BL.d, t = blMob(x), f = BL.mb && BL.mb.k === x.k ? BL.mb : null; if (d.month !== d.cur || x.s === 'sign') return '';
+  if (!f) return '<div class="led" style="cursor:default"><div class="row" style="gap:10px"><div style="min-width:0"><div class="mute">WhatsApp number</div>' + (t ? '<b style="font-size:17px">' + t.slice(0, 5) + ' ' + t.slice(5) + '</b>' : '<b class="late">' + (x.m ? 'Galat hai: ' + esc(x.m) : 'Nahi hai') + '</b>') + '</div><button class="bt" data-a="bl_mbo" style="flex:none;padding:10px 14px">\u270f\ufe0f ' + (t ? 'Number badlein' : 'Number bharein') + '</button></div></div>';
+  return '<div class="led" style="cursor:default"><b>WhatsApp number badlein</b>' + (x.s === 'sent' ? '<div class="mute" style="margin-top:3px">Link wahi rahega, sirf number badlega.</div>' : '') + '<label class="fl" for="blm1">Naya number</label><input class="in" id="blm1" type="tel" inputmode="numeric" maxlength="14" autocomplete="off" value="' + esc(f.a) + '"><label class="fl" for="blm2">Dobara likhein</label><input class="in" id="blm2" type="tel" inputmode="numeric" maxlength="14" autocomplete="off" value="' + esc(f.b) + '">' +
+    (f.e ? '<div class="msgb m-r" role="alert" style="margin:10px 0 0">' + esc(f.e) + '</div>' : '') + '<div class="mute" style="margin-top:8px">Pakka karein ki number isi dukaan ka hai. Is par bakaya ki jaankari jati hai.</div><div class="btn"><button class="bt" data-a="bl_mbx">Rehne dein</button><button class="bt p" data-a="bl_mbs">Save karein</button></div></div>';
+}
+function blNumSave(x) {
+  var f = BL.mb, c = function (v) { v = String(v).replace(/\D/g, ''); return v.length === 12 && v.indexOf('91') === 0 ? v.slice(2) : v.length === 11 && v[0] === '0' ? v.slice(1) : v; }, a = c(f.a), b = c(f.b);
+  f.e = !/^[6-9]\d{9}$/.test(a) ? 'Number 10 ank ka likhein (6, 7, 8 ya 9 se shuru).' : a !== b ? 'Dono number ek jaise nahi hain.' : ''; if (f.e) return render();
+  call('setMobile', [token, x.k, a], function (r) { BL.mb = null; BL.d = r; render(); toast('<b>\u2705 Number badal gaya.</b>' + (x.s === 'sent' ? ' Ab WhatsApp par bhejein, link wahi hai.' : '') + (r.same ? ' Dhyan dein: yahi number kisi aur party ka bhi hai.' : '')); });
+}
 function blOne(x) {
-  var d = BL.d, h = '<div class="led" style="cursor:default"><div class="row" style="gap:8px"><b style="font-size:19px;flex:1;min-width:0">' + esc(x.n) + '</b>' + blPill(x.s) + '</div><div class="mute" style="margin-top:10px">' + blD(x.d) + ' ko bakaya</div><b style="font-size:26px">' + blA(x.a) + '</b><div class="mute" style="margin-top:6px">' + esc([x.tl, x.fos, x.m].filter(Boolean).join(' \u00b7 ')) + '</div></div>';
+  var d = BL.d, h = '<div class="led" style="cursor:default"><div class="row" style="gap:8px"><b style="font-size:19px;flex:1;min-width:0">' + esc(x.n) + '</b>' + blPill(x.s) + '</div><div class="mute" style="margin-top:10px">' + blD(x.d) + ' ko bakaya</div><b style="font-size:26px">' + blA(x.a) + '</b><div class="mute" style="margin-top:6px">' + esc([x.tl, x.fos].filter(Boolean).join(' \u00b7 ')) + '</div></div>' + blNum(x);
   var box = function (t, c, b) { return '<div style="margin:10px 16px 0;padding:14px;border-radius:14px;font-weight:700;line-height:1.5;background:' + b + ';color:' + c + '">' + t + '</div>'; }, pad = '<div style="padding:12px 16px 0;display:flex;flex-direction:column;gap:10px">';
   if (x.s === 'sign') {
     h += box('\u2705 Retailer ne sign kiya' + (x.da ? ', ' + fdate(x.da) : '') + (x.sn ? '<br>Aadhaar me naam: ' + esc(x.sn) : '') + (x.a4 || x.stt ? '<br>' + [x.a4 ? 'Aadhaar \u2022\u2022\u2022\u2022 ' + esc(x.a4) : '', esc(x.stt || '')].filter(Boolean).join(' \u00b7 ') : '') + (x.sg ? '<br><span style="font-weight:500">' + (x.kt && x.role === 'owner' ? (x.kt === 'G' ? 'GST' : 'PAN') + ' me maalik: ' + esc(x.own) : 'Patra me naam: ' + esc(x.sg) + ' (' + (BL_RL[x.role] || '') + (x.post ? ', ' + esc(x.post) : '') + ')') + '</span>' : '') + (x.kt && x.role === 'owner' && x.sn && blSame(x.sn, x.sg) ? '<br>\u2713 Naam milta hai, maalik ne hi sign kiya' : ''), '#166534', '#dcfce7') + (x.sn && x.sg && !blSame(x.sn, x.sg) ? box('\u26a0\ufe0f Aadhaar ka naam aur patra ka naam alag hai. Retailer se pata karein ki sign kisne kiya.', '#991b1b', '#fee2e2') : '') + '<div class="fnote">Link ' + blBy(x).replace('Aapne', 'aapne') + ' bheja tha. TL, FOS aur Backend teeno ko yahi dikhta hai.</div>';
@@ -4060,7 +4092,8 @@ function blOne(x) {
   if (x.s === 'sent') {
     h += box(blBy(x) + ' ' + fdate(x.at) + ' ko link banaya, sign baaki' + (x.ex ? '<br>' + blEx(x) : ''), '#1e3a8a', '#dbeafe') + '<div class="fnote">Nayi file aane par bhi is link ki rakam aur tareekh nahi badlegi.</div>';
     h += '<div style="margin:10px 16px 0;padding:12px 14px;border-radius:14px;background:#e7f7e4;font-size:14px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere">' + esc(blMsg(x)) + '</div>' + pad;
-    if (data.user.role !== 'backend') h += '<a class="bt w" style="display:block;text-decoration:none;padding:15px" target="_blank" rel="noopener" href="https://wa.me/91' + esc(m10(x.m)) + '?text=' + encodeURIComponent(blMsg(x)) + '">WhatsApp par bhejein</a>';
+    if (!blMob(x)) h += '<div class="late">Pehle upar sahi WhatsApp number bharein.</div>';
+    else if (data.user.role !== 'backend') h += '<a class="bt w" style="display:block;text-decoration:none;padding:15px" target="_blank" rel="noopener" href="https://wa.me/91' + esc(m10(x.m)) + '?text=' + encodeURIComponent(blMsg(x)) + '">WhatsApp par bhejein</a>';
     return h + '<button class="bt" data-a="bl_chk">Sthiti dekhein</button>' + (d.mgr ? '<button class="bt" data-a="bl_void" style="color:#991b1b">Galat link hai, band karein</button>' : '') + '</div>';
   }
   if (x.s === 'mk') return h + '<div class="fnote">' + blBy(x) + ' abhi link banaya hai. Kuch der me \u21bb dabayein.</div>';
@@ -4070,7 +4103,7 @@ function blOne(x) {
   if (x.nd && d.g0) return h + box('Pehle Admin TL / FOS Master ki Excel me GST number bharkar upload karein. Uske baad yahan link banega.', '#92400e', '#fef3c7');
   if (x.nd || BL.edit === x.k) return h + kyHtml(x);
   if (d.old) return h + box('Outstanding file purani hai. Nayi file upload hone ke baad hi link banega.', '#92400e', '#fef3c7');
-  if (!m10(x.m)) return h + box('Mobile number nahi hai. Admin TL / FOS Master me mobile bhare, tab link banega.', '#92400e', '#fef3c7');
+  if (!blMob(x)) return h + box('Pehle upar sahi WhatsApp number bharein, tab link banega.', '#92400e', '#fef3c7');
   if (!d.ready) return h + box('Leegality abhi juda nahi hai.', '#92400e', '#fef3c7');
   var f = blForm(x), rl = blRoles(x), li = function (a, v) { return v ? '<div class="row" style="gap:14px;padding:9px 0;border-top:1px solid var(--line);align-items:flex-start"><span class="mute">' + a + '</span><b style="text-align:right;overflow-wrap:anywhere;min-width:0">' + esc(v) + '</b></div>' : ''; }, G = x.kt === 'G';
   h += '<div class="led" style="cursor:default"><div style="color:#166534;font-weight:700;padding-bottom:9px">\u2713 ' + (G ? 'GST' : 'PAN') + ' ki jaankari save hai</div>' + (G ? li('GST number', x.ki) + li('GST Legal Name', x.ko) + li('Trade Name', x.ks) : li('GST', 'Registered nahi') + li('PAN', x.ki) + li('Maalik (PAN)', x.ko) + li('Dukaan', x.ks)) + li('Tally me naam', x.n) + li('Firm', {P: 'Proprietorship', F: 'Saajhedari / LLP', C: 'Company', H: 'HUF'}[x.ky]) +
@@ -4084,7 +4117,7 @@ function blSet(r) { BL.d = r; render(); }
 function blAct(a, btn) {
   var v = btn.getAttribute('data-v'), x = blGet();
   if (a === 'bl_ref') { var m = BL.d && BL.d.month; BL.d = null; BL.fr = 1; render(); return blLoad(m); }
-  if (a === 'bl_o') { BL.y = window.scrollY; BL.k = btn.getAttribute('data-k'); BL.ky = null; BL.edit = ''; render(); return window.scrollTo(0, 0); }
+  if (a === 'bl_o') { BL.y = window.scrollY; BL.k = btn.getAttribute('data-k'); BL.ky = null; BL.mb = null; BL.edit = ''; render(); return window.scrollTo(0, 0); }
   if (a === 'bl_f') { BL.f = BL.f === v ? 'all' : v; return render(); }
   if (a === 'bl_tl') { BL.tl = BL.tl === v ? '' : v; return render(); }
   if (a === 'bl_wa') {
@@ -4094,6 +4127,9 @@ function blAct(a, btn) {
   }
   if (a === 'bl_list') { if (!confirm('Is mahine ki list nayi file se banegi. Jinke link ban chuke hain wo bane rahenge. Theek hai?')) return; return call('balList', [token], blSet); }
   if (!x) return;
+  if (a === 'bl_mbo') { BL.mb = {k: x.k, a: '', b: '', e: ''}; render(); return $('blm1').focus(); }
+  if (a === 'bl_mbx') { BL.mb = null; return render(); }
+  if (a === 'bl_mbs') return blNumSave(x);
   if (a === 'bl_kys') return kySave(x);
   if (a === 'bl_kyt') { var sh0 = BL.ky.shop; kyOpen(x, BL.ky.t === 'G' ? 'P' : 'G'); BL.ky.shop = sh0; return render(); }
   if (a === 'bl_kye') { BL.edit = x.k; kyOpen(x); render(); return window.scrollTo(0, 0); }
@@ -4136,8 +4172,8 @@ function msHtml() {
     (d.at ? 'Aakhri final: ' + esc(fdate(d.at)) + (d.by ? ' \u00b7 ' + esc(d.by) : '') + '. Har report me yahi TL / FOS chal raha hai.' : 'Abhi TL / FOS roz ki file se aa raha hai. Pehli baar final karne ke baad yahi Master chalega.') + '</div>' +
     '<button class="big" data-a="ms_dl" style="margin-top:14px">\u2b07 Excel download</button>' +
     '<label class="bt p" style="display:block;text-align:center;margin-top:10px;padding:14px">\u2b06 Badli hui Excel upload karein<input type="file" id="msfile" accept=".xlsx,.xls" hidden></label></div>';
-  h += W + '<b>Kaise karein</b><div class="mute" style="margin-top:4px;line-height:1.6">1. Excel download karein. Adhure outlet sabse upar honge.<br>2. "Master" sheet me TL / FOS badlein. "FOS Target" sheet me mahine ka target bharein.<br>3. GST wali party me GSTIN aur dono naam bharein. GST nahi hai to khaali chhodein (GST hatana ho to URD likhein). Band party me "Not Needed" likhein. "Bakaya hai" me jahan Haan likha hai, naam pehle unhi ke bharein.<br>4. Wapas upload karein. Final se pehle poora badlav dikhega.</div></div>';
-  if (d.undo) h += W + '<b>Pichhla final wapas lein</b><div class="mute" style="margin:3px 0 10px">' + esc(fdate(d.undo)) + ' wala final hatega. Master aur access usse pehle jaisa ho jayega. Target aur GST ki jaankari nahi hategi.</div><button class="bt" data-a="ms_undo" style="width:100%">\u21a9 Wapas</button></div>';
+  h += W + '<b>Kaise karein</b><div class="mute" style="margin-top:4px;line-height:1.6">1. Excel download karein. Adhure outlet sabse upar honge.<br>2. "Master" sheet me TL / FOS badlein. Mahine ka target ab <b data-go="inc" style="text-decoration:underline;cursor:pointer">Incentive</b> screen ki Excel se bharta hai.<br>3. GST wali party me GSTIN aur dono naam bharein. GST nahi hai to khaali chhodein (GST hatana ho to URD likhein). Band party me "Not Needed" likhein. "Bakaya hai" me jahan Haan likha hai, naam pehle unhi ke bharein.<br>4. Wapas upload karein. Final se pehle poora badlav dikhega.</div></div>';
+  if (d.undo) h += W + '<b>Pichhla final wapas lein</b><div class="mute" style="margin:3px 0 10px">' + esc(fdate(d.undo)) + ' wala final hatega. Master aur access usse pehle jaisa ho jayega. Incentive target aur GST ki jaankari nahi hategi.</div><button class="bt" data-a="ms_undo" style="width:100%">\u21a9 Wapas</button></div>';
   return h + '<div style="height:24px"></div>';
 }
 function msDownload() {
@@ -4147,13 +4183,6 @@ function msDownload() {
     var ws = XLSX.utils.aoa_to_sheet([['DMS Name', 'Tally Name', 'Mobile', 'TL', 'FOS', 'GSTIN', 'As per GST Outlet Name', 'As per GST Owner Name', 'Bakaya hai']].concat(rows.map(function (r) { return r.slice(1).concat((d.gst || {})[r[0]] || ['', '', ''], (d.od || {})[r[0]] ? 'Haan' : ''); })));
     ws['!cols'] = [{wch: 34}, {wch: 34}, {wch: 14}, {wch: 18}, {wch: 18}, {wch: 18}, {wch: 30}, {wch: 30}, {wch: 11}]; ws['!autofilter'] = {ref: 'A1:I' + (rows.length + 1)};
     XLSX.utils.book_append_sheet(wb, ws, 'Master');
-    var fs = {}, ms = [d.cur], T = {}, lw = {};
-    if (d.day >= 25) ms.push(addDays(d.cur + '-28', 5).slice(0, 7));
-    d.rows.forEach(function (r) { if (r[5]) fs[msN(r[5])] = r[5]; });
-    d.tgt.slice().sort(function (a, b) { return a[0] < b[0] ? -1 : 1; }).forEach(function (r) { T[r[0] + '|' + msN(r[1])] = r; lw[msN(r[1])] = r; });
-    var aoa = [['Mahina', 'FOS', 'Stock vs OD limit (lakh)', 'Sale target (lakh)', 'Stock vs OD %', 'Sale %']];
-    ms.forEach(function (m) { Object.keys(fs).sort().forEach(function (f) { var t = T[m + '|' + f], w = t || lw[f]; aoa.push([msMon(m), fs[f], t ? +t[2] / 1e5 : '', t ? +t[3] / 1e5 : '', w ? +w[4] : '', w ? +w[5] : '']); }); });
-    var w2 = XLSX.utils.aoa_to_sheet(aoa); w2['!cols'] = [{wch: 11}, {wch: 20}, {wch: 23}, {wch: 17}, {wch: 14}, {wch: 9}]; XLSX.utils.book_append_sheet(wb, w2, 'FOS Target');
     XLSX.writeFile(wb, 'TL_FOS_Master_' + (d.area === 'J' ? 'Jhabua_' : 'Main_') + todayS().replace(/-/g, '_') + '.xlsx'); say('');
   }, function () { say('Excel tool load nahi hua. Internet check karein.'); });
 }
@@ -4259,28 +4288,8 @@ function msRead(wb) {
   });
   var raw = rows.map(function (r) { return r.slice(); }); rows = msMerge(rows);
   rows.forEach(function (o) { var q = msK(o[2]); if (!q || msHalf(o)) return; if (byT[q] && (byT[q][4] !== o[4] || byT[q][5] !== o[5])) clash[o[2]] = 1; else byT[q] = o; });
-  var s2 = sheetRows(wb, 'FOS Target'), tgt = [], num = function (v, w, n) { if (v == null || String(v).trim() === '') return ''; var x = Number(String(v).replace(/[,%\s]/g, '')); if (isNaN(x)) throw new Error('FOS Target: ' + w + ' me "' + v + '" number nahi hai (' + n + ').'); return x; };
-  if (s2 && s2.length && colMap(s2[0])['sale target (pcs)'] != null) { // purani Excel (pcs wali)
-    var hp = colMap(s2[0]);
-    if (s2.slice(1).some(function (r) { return String(r[hp['sale target (pcs)']] == null ? '' : r[hp['sale target (pcs)']]).trim() !== ''; })) throw new Error('Sale target ab rupaye (lakh) me hai, pcs me nahi. FOS Target sheet me heading "Sale target (pcs)" ko "Sale target (lakh)" karein aur target lakh me likhein.');
-    s2 = null;
-  }
-  if (s2 && s2.length) {
-    var h = colMap(s2[0]), H = ['mahina', 'fos', 'stock vs od limit (lakh)', 'sale target (lakh)', 'stock vs od %', 'sale %'];
-    H.forEach(function (k) { if (h[k] == null) throw new Error('FOS Target sheet me "' + k + '" column nahi mila.'); });
-    s2.slice(1).forEach(function (r) {
-      var f = msT(r[h.fos]), l = num(r[h[H[2]]], f, 'limit'), q = num(r[h[H[3]]], f, 'sale'); if (!f || (l === '' && q === '')) return;
-      var m = msMonth(r[h.mahina]); if (!m) throw new Error('FOS Target: ' + f + ' ka mahina "' + X(r[h.mahina]) + '" samajh nahi aaya. Jaise "Jan 2027" likhein.');
-      var a = num(r[h[H[4]]], f, '%'), b = num(r[h[H[5]]], f, '%');
-      if (a !== '' && b !== '' && Math.abs(a + b - 1) < 0.0001) { a = Math.round(a * 1e4) / 100; b = Math.round(b * 1e4) / 100; }
-      if (l === '' || q === '' || !(l > 0) || !(q > 0)) throw new Error('FOS Target: ' + f + ' (' + msMon(m) + ') ki limit aur sale target dono 0 se bade bharein.');
-      if (a === '' || b === '' || Math.abs(a + b - 100) > 0.01) throw new Error('FOS Target: ' + f + ' (' + msMon(m) + ') ke dono % ka total 100 hona chahiye.');
-      if (l > 1000) throw new Error('FOS Target: ' + f + ' ki limit lakh me likhein (jaise 20), poore rupaye me nahi.');
-      if (q > 5000) throw new Error('FOS Target: ' + f + ' ka sale target lakh me likhein (jaise 75), poore rupaye me nahi.');
-      tgt.push([m, f, l, q, a, b]);
-    });
-  }
-  return {rows: rows, raw: raw, tgt: tgt, dup: dup, clash: Object.keys(clash), kyc: kyc, gs: gs, gb: gb};
+  var ot = sheetRows(wb, 'FOS Target'), oldT = !!(ot && ot.slice(1).some(function (r) { return r.slice(2, 4).some(function (v) { return String(v == null ? '' : v).trim() !== ''; }); }));
+  return {rows: rows, raw: raw, oldT: oldT, dup: dup, clash: Object.keys(clash), kyc: kyc, gs: gs, gb: gb};
 }
 function msMerge(rows) {
   var T = {}, D = {};
@@ -4341,7 +4350,7 @@ function msParse(file) {
 function msRev() {
   var U = MS.up, x = U.x, W = '<div class="led" style="cursor:default">', li = [];
   x.ch.slice(0, 40).forEach(function (c) { li.push('<b>' + c[1] + ' outlet</b>: ' + esc(c[0])); });
-  if (x.fill) li.push('<b>' + x.fill + ' adhure outlet</b> bhar gaye'); if (x.nam.length) li.push('<b>' + x.nam.length + ' outlet</b> ka Tally naam bhara / badla: ' + esc(x.nam.slice(0, 8).join(', ')) + (x.nam.length > 8 ? '\u2026' : '')); if (x.add) li.push('<b>' + x.add + ' naye outlet</b> jude'); if (x.oth) li.push('<b>' + x.oth + ' outlet</b> ka mobile badla'); if (U.tgt.length) li.push('<b>' + U.tgt.length + ' FOS target</b> save honge'); if (U.kyc.length) li.push('<b>GST:</b> ' + U.gs.g + ' party ka number' + (U.gs.x ? ', ' + U.gs.x + ' band (Not Needed)' : '') + (U.gs.u ? ', ' + U.gs.u + ' bina GST (URD)' : ''));
+  if (x.fill) li.push('<b>' + x.fill + ' adhure outlet</b> bhar gaye'); if (x.nam.length) li.push('<b>' + x.nam.length + ' outlet</b> ka Tally naam bhara / badla: ' + esc(x.nam.slice(0, 8).join(', ')) + (x.nam.length > 8 ? '\u2026' : '')); if (x.add) li.push('<b>' + x.add + ' naye outlet</b> jude'); if (x.oth) li.push('<b>' + x.oth + ' outlet</b> ka mobile badla'); if (U.kyc.length) li.push('<b>GST:</b> ' + U.gs.g + ' party ka number' + (U.gs.x ? ', ' + U.gs.x + ' band (Not Needed)' : '') + (U.gs.u ? ', ' + U.gs.u + ' bina GST (URD)' : ''));
   var h = W + '<b style="font-size:17px">Final karne se pehle dekh lein</b><div style="margin-top:8px;line-height:1.8;font-size:14px">' + (li.join('<br>') || 'TL / FOS me koi badlav nahi mila.' + (MS.d.at ? '' : ' Final karne par yahi Master lagu ho jayega.')) + '</div></div>';
   var w = [];
   if (U.gb.length) { var g1 = U.gb.filter(function (z) { return z[1]; }).map(function (z) { return z[0]; }); w.push(U.gb.length + ' party ka GST number galat hai' + (g1.length ? ', inme bakaya wali: ' + g1.slice(0, 6).join(', ') + '. App me ye party kholne par sahi number bhar sakte hain.' : ', par inme se kisi ka bakaya nahi hai. Abhi kuch karne ki zaroorat nahi.')); }
@@ -4349,6 +4358,7 @@ function msRev() {
   if (x.gone.length) w.push(x.gone.length + ' outlet is Excel me nahi hain: ' + x.gone.slice(0, 6).join(', ') + (x.gone.length > 6 ? '\u2026' : '') + '. Inka TL / FOS khaali ho jayega.');
   if (x.blank) w.push(x.blank + ' jagah pehle TL / FOS tha, ab khaali hai.');
   if (x.half) w.push(x.half + ' outlet abhi bhi adhure hain. Ye sirf Admin aur Backend ko dikhenge.');
+  if (U.oldT) w.push('Is Excel ki "FOS Target" sheet yahan se save nahi hogi. Target Incentive screen ki Excel se bharein.');
   if (U.dup) w.push(U.dup + ' line do baar thi, ek hi li gayi.');
   if (U.clash.length) w.push('Ek hi Tally naam par alag TL / FOS hai, pehli line li jayegi: ' + U.clash.slice(0, 5).join(', '));
   if (x.nw.F.length || x.nw.T.length) w.push('Naye naam (spelling dekh lein): ' + x.nw.F.map(function (n) { return 'FOS ' + n; }).concat(x.nw.T.map(function (n) { return 'TL ' + n; })).join(', '));
@@ -4386,8 +4396,85 @@ function msAct(a) {
       ans[q.k][q.v] = {a: z.a, to: z.to, ol: z.ol, nl: z.nl};
     });
     if (bad) { MS.msg = bad; render(); return window.scrollTo(0, document.body.scrollHeight); }
-    return call('saveMaster', [token, {rows: U.raw, tgt: U.tgt, unit: 'V', ans: ans, kyc: U.kyc}], function (r) { msFresh(); load(null, '<b>\u2714 Master final ho gaya: ' + r.n + ' outlet.</b>' + (r.acc ? ' ' + r.acc + ' login ka access badla.' : '')); msLoad(); window.scrollTo(0, 0); });
+    return call('saveMaster', [token, {rows: U.raw, tgt: [], unit: 'V', ans: ans, kyc: U.kyc}], function (r) { msFresh(); load(null, '<b>\u2714 Master final ho gaya: ' + r.n + ' outlet.</b>' + (r.acc ? ' ' + r.acc + ' login ka access badla.' : '')); msLoad(); window.scrollTo(0, 0); });
   }
+}
+
+/* ---- Incentive target ki Excel: sirf Admin, isi screen se ---- */
+var IT = {d: null, up: null, err: ''};
+function itRead(wb) {
+  var X = function (v) { return String(v == null ? '' : v).trim(); };
+  var s2 = sheetRows(wb, 'FOS Target'), tgt = [], num = function (v, w, n) { if (v == null || String(v).trim() === '') return ''; var x = Number(String(v).replace(/[,%\s]/g, '')); if (isNaN(x)) throw new Error('FOS Target: ' + w + ' me "' + v + '" number nahi hai (' + n + ').'); return x; };
+  if (s2 && s2.length && colMap(s2[0])['sale target (pcs)'] != null) { // purani Excel (pcs wali)
+    var hp = colMap(s2[0]);
+    if (s2.slice(1).some(function (r) { return String(r[hp['sale target (pcs)']] == null ? '' : r[hp['sale target (pcs)']]).trim() !== ''; })) throw new Error('Sale target ab rupaye (lakh) me hai, pcs me nahi. FOS Target sheet me heading "Sale target (pcs)" ko "Sale target (lakh)" karein aur target lakh me likhein.');
+  }
+  if (!s2 || !s2.length) throw new Error('Is file me "FOS Target" sheet nahi mili. Incentive screen se download ki hui Excel hi upload karein.');
+  {
+    var h = colMap(s2[0]), H = ['mahina', 'fos', 'stock vs od limit (lakh)', 'sale target (lakh)', 'stock vs od %', 'sale %'];
+    H.forEach(function (k) { if (h[k] == null) throw new Error('FOS Target sheet me "' + k + '" column nahi mila.'); });
+    s2.slice(1).forEach(function (r) {
+      var f = msT(r[h.fos]), l = num(r[h[H[2]]], f, 'limit'), q = num(r[h[H[3]]], f, 'sale'); if (!f || (l === '' && q === '')) return;
+      var m = msMonth(r[h.mahina]); if (!m) throw new Error('FOS Target: ' + f + ' ka mahina "' + X(r[h.mahina]) + '" samajh nahi aaya. Jaise "Jan 2027" likhein.');
+      var a = num(r[h[H[4]]], f, '%'), b = num(r[h[H[5]]], f, '%');
+      if (a !== '' && b !== '' && Math.abs(a + b - 1) < 0.0001) { a = Math.round(a * 1e4) / 100; b = Math.round(b * 1e4) / 100; }
+      if (l === '' || q === '' || !(l > 0) || !(q > 0)) throw new Error('FOS Target: ' + f + ' (' + msMon(m) + ') ki limit aur sale target dono 0 se bade bharein.');
+      if (a === '' || b === '' || Math.abs(a + b - 100) > 0.01) throw new Error('FOS Target: ' + f + ' (' + msMon(m) + ') ke dono % ka total 100 hona chahiye.');
+      if (l > 1000) throw new Error('FOS Target: ' + f + ' ki limit lakh me likhein (jaise 20), poore rupaye me nahi.');
+      if (q > 5000) throw new Error('FOS Target: ' + f + ' ka sale target lakh me likhein (jaise 75), poore rupaye me nahi.');
+      tgt.push([m, f, l, q, a, b]);
+    });
+  }
+  return tgt;
+}
+function itGet(cb) { call('getIncTgt', [token], function (r) { IT.d = r; cb(r); }); }
+function itDown() {
+  IT.err = ''; itGet(function (d) {
+    if (!d.fos.length) { IT.err = 'Master me abhi koi FOS nahi hai. Pehle TL / FOS Master bharein.'; return render(); }
+    say('Excel ban rahi hai\u2026');
+    loadLib(XLSX_URL, function () { return window.XLSX; }, function () {
+      var ms = [d.cur], T = {}, lw = {}, aoa = [['Mahina', 'FOS', 'Stock vs OD limit (lakh)', 'Sale target (lakh)', 'Stock vs OD %', 'Sale %']];
+      if (d.day >= 25) ms.push(addDays(d.cur + '-28', 5).slice(0, 7));
+      d.tgt.slice().sort(function (a, b) { return a[0] < b[0] ? -1 : 1; }).forEach(function (r) { T[r[0] + '|' + msN(r[1])] = r; lw[msN(r[1])] = r; });
+      ms.forEach(function (m) { d.fos.forEach(function (n) { var t = T[m + '|' + msN(n)], w = t || lw[msN(n)]; aoa.push([msMon(m), n, t ? +t[2] / 1e5 : '', t ? +t[3] / 1e5 : '', w ? +w[4] : '', w ? +w[5] : '']); }); });
+      var wb = XLSX.utils.book_new(), w2 = XLSX.utils.aoa_to_sheet(aoa); w2['!cols'] = [{wch: 11}, {wch: 20}, {wch: 23}, {wch: 17}, {wch: 14}, {wch: 9}]; XLSX.utils.book_append_sheet(wb, w2, 'FOS Target');
+      XLSX.writeFile(wb, 'Incentive_Target_' + (d.area === 'J' ? 'Jhabua_' : 'Main_') + todayS().replace(/-/g, '_') + '.xlsx'); say('');
+    }, function () { say('Excel tool load nahi hua. Internet check karein.'); });
+  });
+}
+function itParse(file) {
+  if (!file) return; IT.err = ''; IT.up = null;
+  itGet(function (d) {
+    say('Excel padh rahe hain\u2026');
+    loadLib(XLSX_URL, function () { return window.XLSX; }, function () {
+      var rd = new FileReader();
+      rd.onload = function () {
+        try {
+          var L = itRead(XLSX.read(new Uint8Array(rd.result), {type: 'array'})), F = {}, O = {}, seen = {}, bad = [], lo = addDays(d.cur + '-01', -1).slice(0, 7), hi = addDays(d.cur + '-28', 5).slice(0, 7);
+          if (!L.length) throw new Error('Is Excel me koi target bhara hua nahi mila.');
+          d.fos.forEach(function (n) { F[msN(n)] = n; }); d.tgt.forEach(function (r) { O[r[0] + '|' + msN(r[1])] = r; });
+          L.forEach(function (r) {
+            var k = r[0] + '|' + msN(r[1]); if (!F[msN(r[1])]) { if (bad.indexOf(r[1]) < 0) bad.push(r[1]); return; }
+            if (r[0] < lo || r[0] > hi) throw new Error(r[1] + ': ' + msMon(r[0]) + ' ka target ab nahi badal sakta. Sirf pichhla, ye aur agla mahina.');
+            if (seen[k]) throw new Error(r[1] + ' ' + msMon(r[0]) + ' me do baar likha hai. Ek hi line rakhein.'); seen[k] = 1;
+          });
+          if (bad.length) throw new Error('Ye FOS ' + arName() + ' ke Master me nahi hain: ' + bad.join(', ') + '. Naam Excel me waisa hi rakhein jaisa download hua tha.');
+          IT.up = L.map(function (r) { var o = O[r[0] + '|' + msN(r[1])], n = [Math.round(r[2] * 1e5), Math.round(r[3] * 1e5), r[4], r[5]]; return {r: r, o: o ? o.slice(2, 6).map(Number) : null, n: n, ch: !o || n.some(function (v, i) { return v !== Number(o[i + 2]); })}; });
+        } catch (er) { IT.err = er.message; }
+        say(''); if (view === 'inc') render(); window.scrollTo(0, 0);
+      };
+      rd.readAsArrayBuffer(file);
+    }, function () { say(''); IT.err = 'Excel padhne ka tool load nahi hua. Internet check karein.'; render(); });
+  });
+}
+function itRev() {
+  var W = '<div class="led" style="cursor:default">', C = IT.up.filter(function (x) { return x.ch; }), same = IT.up.length - C.length, tx = function (v) { return 'Limit ' + icL(v[0]) + ' \u00b7 Sale ' + icL(v[1]) + ' \u00b7 ' + v[2] + '% + ' + v[3] + '%'; };
+  return W + '<b style="font-size:17px">Save karne se pehle dekh lein</b><div class="mute" style="margin-top:4px">' + arName() + ' \u00b7 ' + (C.length ? C.length + ' target naye / badle' : 'Koi badlav nahi mila') + (same ? ', ' + same + ' pehle jaise' : '') + '</div></div>' +
+    C.map(function (x) { return W + '<div class="row"><b style="font-size:16px">' + esc(x.r[1]) + '</b><span class="sub">' + msMon(x.r[0]) + '</span></div>' + (x.o ? '<div class="sub" style="text-decoration:line-through;margin-top:4px">' + tx(x.o) + '</div>' : '<div class="sub" style="margin-top:4px">Naya target</div>') + '<div style="font-size:14px;margin-top:2px">' + tx(x.n) + '</div></div>'; }).join('') +
+    '<div class="flat" style="margin-top:12px">' + (C.length ? '<button class="big" data-a="ic_tgo">Save karein</button>' : '') + '<button class="bt" data-a="ic_tno" style="width:100%;margin-top:10px">' + (C.length ? 'Upload rad karein' : 'Wapas') + '</button></div><div style="height:30px"></div>';
+}
+function itCard() {
+  return '<div class="led" style="cursor:default"><b style="font-size:16px">Target ki Excel</b><div class="mute" style="margin-top:3px">Download karein, limit aur sale target lakh me bharein, wapas upload karein. Khaali line se purana target nahi hatta.</div><div class="btn"><button class="bt" data-a="ic_tdl">\u2b07 Download</button><label class="bt p" style="text-align:center;cursor:pointer">\u2b06 Upload<input type="file" id="itfile" accept=".xlsx,.xls" hidden></label></div></div>';
 }
 
 /* ================= Incentive ================= */
@@ -4422,6 +4509,9 @@ function icHtml() {
   var D = IC.d, adm = data.user.role === 'admin', W = '<div class="led" style="cursor:default">';
   var h = backbar(adm ? 'Incentive' : 'Mera incentive', (adm ? '<button class="ic2" data-a="ic_xl">\u2b07</button>' : '') + '<button class="ic2" data-a="ic_ref">\u21bb</button>') + arBar();
   if (IC.err) return h + '<div class="msgb m-r">' + esc(IC.err) + '</div>';
+  if (adm && IT.err) h += '<div class="msgb m-r" role="alert">' + esc(IT.err) + '</div>';
+  if (adm && IT.up) return h + itRev();
+  if (adm) h += itCard();
   if (!D) return h + '<div class="fnote">Load ho raha hai\u2026</div>';
   if (D.months.length > 1) h += '<div style="padding:10px 16px 0"><select class="in" id="icm">' + D.months.map(function (m) { return '<option value="' + m + '"' + (m === D.month ? ' selected' : '') + '>' + msMon(m) + '</option>'; }).join('') + '</select></div>';
   h += '<div class="fnote">' + (D.run ? (D.od.slice(0, 7) === D.month ? 'Stock vs OD ' + fdate(D.od) + ' tak' : 'Is mahine ki Stock vs OD report abhi nahi aayi') + (D.list[0] && D.list[0].sEnd ? ' \u00b7 Sale ' + fdate(D.month + '-' + p2(D.list[0].sEnd)) + ' tak' : '')
@@ -4432,7 +4522,7 @@ function icHtml() {
     return W + '<div class="row"><b style="font-size:17px">' + esc(o.f) + ', ' + msMon(D.month) + '</b>' + (D.run ? icPill(icAll(o), 'Track par', 'Peeche') : D.done ? '<b style="font-size:20px">' + o.sc + '%</b>' : '') + '</div>' + (D.done ? icNote(!icWhy(o).length, icWhy(o).map(esc).join('<br>') || 'Dono target poore. Badhiya kaam!') : '') + '</div>' + (D.run || D.done ? icFull(o, D) : '');
   }).join('') + '<div style="height:24px"></div>';
   var nt = D.list.filter(function (o) { return o.lim == null && !o.gone; }).length;
-  if (nt) h += '<div class="msgb m-a">' + nt + ' FOS ka target nahi bhara. TL / FOS Master ki Excel me "FOS Target" sheet bharein. <b data-go="mst" style="text-decoration:underline;cursor:pointer">Master kholein</b></div>';
+  if (nt) h += '<div class="msgb m-a">' + nt + ' FOS ka target nahi bhara. Upar "Target ki Excel" se bharein.</div>';
   h += D.list.map(function (o, i) {
     var x = W + '<div class="row"><div><b style="font-size:16px">' + esc(o.f) + '</b>' + (o.tl ? '<div class="sub">TL ' + esc(o.tl) + (D.run && o.st > 1 ? ' \u00b7 ' + o.st + ' tareekh se' : '') + '</div>' : '') + '</div>' + (o.lim == null ? '<span class="pill" style="margin:0;background:#eef0f6;color:#4b5563">' + (o.gone ? 'Ab Master me nahi' : 'Target nahi') + '</span>' : D.run ? icPill(icAll(o), 'Track par', 'Peeche') : D.done ? '<b style="font-size:20px">' + o.sc + '%</b>' : '') + '</div><div style="margin-top:6px">' +
       icRow('Stock vs OD average', icL(o.avg) + (o.lim == null ? '' : ' / ' + icL(o.lim)) + (o.ok1 == null ? '' : o.ok1 ? ' \u2705' : ' \u274c')) + icRow('Sale', icL(o.v) + (o.q == null ? '' : ' / ' + icL(o.q)) + (o.ok2 == null || o.q == null ? '' : o.ok2 ? ' \u2705' : ' \u274c')) + icRow('Pcs', o.s) + '</div>';
@@ -4459,7 +4549,11 @@ function icMsg(o, D) {
 }
 function icAct(a, btn) {
   var D = IC.d;
-  if (a === 'ic_ref') { IC.d = null; IC.err = ''; render(); return icLoad(); }
+  if (a.indexOf('ic_t') === 0 && data.user.role !== 'admin') return;
+  if (a === 'ic_tdl') return itDown();
+  if (a === 'ic_tno') { IT.up = null; IT.err = ''; render(); return window.scrollTo(0, 0); }
+  if (a === 'ic_tgo') return call('saveIncTgt', [token, {list: IT.up.filter(function (x) { return x.ch; }).map(function (x) { return x.r; }), unit: 'V', area: IT.d.area}], function (r) { IT.up = null; MS.d = null; IC.d = null; render(); icLoad(); window.scrollTo(0, 0); toast('<b>\u2705 ' + r.n + ' target save ho gaye.</b>'); });
+  if (a === 'ic_ref') { IT.err = ''; IC.d = null; IC.err = ''; render(); return icLoad(); }
   if (a === 'ic_sh') {
     var o = D.list[+btn.getAttribute('data-i')], k = 'icS' + IC.m + data.user.area;
     try { var s = JSON.parse(localStorage.getItem(k) || '{}'); s[msN(o.f)] = 1; localStorage.setItem(k, JSON.stringify(s)); } catch (e) {}
@@ -4525,10 +4619,43 @@ function alcLoad() { call('getAllocShare', [token], function (r) { AL.sh = r || 
 function alcRow(i) { var s = AL.sh, r = s.rows[i]; return {p: r.p, v: r.v, m: r.m, s: 'y', wo: !!(s.repToday && r.hasRep && r.od != null), od: r.od, odd: r.odd, lpd: r.lpd, lpa: r.lpa}; }
 function alcKey() { return 'alsent:' + (AL.sh ? AL.sh.date : ''); }
 function alcSent() { try { return JSON.parse(localStorage.getItem(alcKey()) || '{}'); } catch (e) { return {}; } }
+// Main ke TL / FOS: apni Final aur Hold allocation
+function alTeam() { return data.user.role === 'market' && data.user.area !== 'J' && data.user.rep && can('od'); }
+function almSort(k) { var s = AL.sh; return s.rows.map(function (r, i) { return [r, i]; }).filter(function (x) { return x[0].s === k; }); }
+function almHtml() {
+  var s = AL.sh, h = backbar('Aaj ka Allocation', '<button class="ic2" data-go="alcards" aria-label="Refresh">\u21bb</button>'), k = AL.ct || 'y', L = almSort(k), n = almSort('h').length, sent = s.sent, c = L.filter(function (x) { return sent[x[0].p]; }).length, adm = data.user.role === 'admin';
+  h += '<div class="fnote"><b>' + alDmy(s.date) + '</b> \u00b7 ' + s.rows.length + ' outlet' + (adm ? ' \u00b7 TL / FOS ko yahi dikhta hai (har ek ko sirf apne outlet)' : '') + '</div>';
+  h += '<div class="sm" style="padding:8px 16px 0"><span class="' + (k === 'y' ? 'on' : '') + '" data-a="alm_t" data-v="y">\u2705 Final Allocation (' + (s.rows.length - n) + ')</span><span class="' + (k === 'h' ? 'on' : '') + '" data-a="alm_t" data-v="h">\u270b Hold Allocation (' + n + ')</span></div>';
+  if (!L.length) return h + '<div class="fnote">' + (k === 'h' ? 'Koi party hold par nahi hai.' : 'Koi final allocation nahi hai.') + '</div>';
+  h += '<div class="fnote"><b>' + c + ' / ' + L.length + '</b> ko card bhej diya' + (k === 'h' ? ' \u00b7 inse fund maangna hai' : '') + '</div><div style="padding:0 14px"><input class="in" id="alcq" placeholder="Outlet search karein"></div>';
+  return h + L.map(function (x) {
+    var r = x[0], i = x[1], t = sent[r.p];
+    return '<div class="alcr" style="opacity:1" data-n="' + esc(r.p.toLowerCase()) + '"><div class="row" style="gap:8px"><b class="tk" data-a="alm_k" data-i="' + i + '" style="flex:1;min-width:0;cursor:pointer;min-height:32px;display:flex;align-items:center">' + (t ? '\u2611 ' : '\u2610 ') + esc(r.p) + '</b><b style="white-space:nowrap">' + alQt(r) + ' pcs</b></div>' +
+      (t ? '<div style="color:#166534;font-size:13px;font-weight:700">\u2713 ' + esc(t[0]) + ' ne bheja \u00b7 ' + esc(t[1]) + '</div>' : '') + '<div style="margin:6px 0;line-height:1.6;font-size:14px">' + r.v.map(function (v) { return esc(v[0]) + ' \u00d7 ' + v[1]; }).join('<br>') + '</div>' +
+      (k === 'h' ? '<div style="background:#fef3c7;color:#92400e;border-radius:8px;padding:8px 10px;font-weight:700;margin-bottom:8px">Fund chahiye ' + alInr(r.f) + '</div>' : '') + '<div class="btn" style="margin-top:0"><button class="bt" data-a="alm_c" data-i="' + i + '">Card dekhein</button><button class="bt w" data-a="alm_s" data-i="' + i + '">' + (t ? 'Dobara bhejein' : 'WhatsApp bhejein') + '</button></div></div>';
+  }).join('') + '<div style="height:24px"></div>';
+}
+function almCard(i) { ALDATE = alDmy(AL.sh.date); ALSENDER = 'Shree Siddhi Enterprises'; var r = AL.sh.rows[i]; return r.s === 'h' ? alDrawHold(r) : alDrawInfo(r); }
+function almMark(p, on) {
+  var s = AL.sh; google.script.run.withSuccessHandler(function (r) { if (AL.sh !== s) return; s.sent = r; if (view === 'alcards') { var y = window.scrollY, q = ($('alcq') || {}).value || ''; render(); if (q) { $('alcq').value = q; alInput($('alcq')); } window.scrollTo(0, y); } })
+    .withFailureHandler(function (e) { if (/LOGIN$/.test(e.message)) { out(); return say('Dobara login karein.'); } say(e.message.replace(/^Error: /, '')); }).markAlloc(token, s.at, p, on);
+}
+function almAct(a, btn) {
+  var s = AL.sh, i = Number(btn.getAttribute('data-i')); if (!s || !s.main) return;
+  if (a === 'alm_t') { AL.ct = btn.getAttribute('data-v'); render(); return window.scrollTo(0, 0); }
+  var r = s.rows[i]; if (!r) return;
+  if (a === 'alm_k') return almMark(r.p, !s.sent[r.p]);
+  if (a === 'alm_c') return overlay('<div class="row"><b>' + esc(r.p) + '</b><button class="ic2" data-a="closeov">\u2715</button></div><img alt="Card" style="width:100%;margin-top:8px" src="' + almCard(i).toDataURL('image/png') + '">');
+  if (a === 'alm_s') {
+    if (s.sent[r.p] && !confirm(s.sent[r.p][0] + ' ye card bhej chuke hain. Dobara bhejein?')) return;
+    var c = almCard(i); return alShare(c, r.p.replace(/[^A-Za-z0-9]+/g, ' ').trim() || 'Allocation', alMsg(r), m10(r.m) ? '91' + m10(r.m) : '').then(function (x) { if (x !== 'no' && !s.sent[r.p]) almMark(r.p, true); });
+  }
+}
 function alcHtml() {
+  if (AL.sh && AL.sh.main) return almHtml();
   var s = AL.sh, h = backbar('Aaj ka Allocation');
   if (s === undefined) return h + '<div class="fnote">Load ho raha hai\u2026</div>';
-  if (!s || s.none || !s.rows || !s.rows.length) return h + '<div class="fnote">Aaj abhi koi allocation nahi bani.</div>';
+  if (!s || s.none || !s.rows || !s.rows.length) return h + '<div class="fnote">Aaj ka allocation abhi nahi aaya.</div>';
   ALDATE = alDmy(s.date); ALSENDER = ALSENDER_J;
   var sent = alcSent();
   h += '<div class="fnote"><b>' + ALDATE + '</b> \u00b7 ' + s.rows.length + ' outlet \u00b7 <b id="alcn"></b> bheje gaye<br>' + (s.repToday ? 'Report aaj ki hai: jinka OD data mila, unke card me OD, OD days aur last payment bhi jayega.' : 'Report aaj ki nahi hai: card me sirf allocation jayegi.') + '</div>';
@@ -4541,7 +4668,7 @@ function alcHtml() {
 }
 function alcCount() { var s = AL.sh, sent = alcSent(), n = 0; if (s && s.rows) s.rows.forEach(function (r) { if (sent[r.p]) n++; }); var e = $('alcn'); if (e) e.textContent = n + '/' + (s && s.rows ? s.rows.length : 0); }
 function alcPaint() {
-  if (!AL.sh || AL.sh.none || !AL.sh.rows) return; alcCount();
+  if (!AL.sh || AL.sh.none || !AL.sh.rows || AL.sh.main) return; alcCount();
   var paint = function (im) { if (im.getAttribute('src')) return; ALDATE = alDmy(AL.sh.date); ALSENDER = ALSENDER_J; im.src = alDrawInfo(alcRow(+im.getAttribute('data-i'))).toDataURL('image/png'); };
   var ims = [].slice.call(document.querySelectorAll('.alcr img'));
   if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { paint(e.target); io.unobserve(e.target); } }); }, {rootMargin: '600px'}); ims.forEach(function (im) { io.observe(im); }); }
@@ -4552,7 +4679,7 @@ function alcAct(a, btn) {
   if (a === 'alc_tick') { var sent = alcSent(), p = s.rows[i].p; if (sent[p]) delete sent[p]; else sent[p] = 1; try { localStorage.setItem(alcKey(), JSON.stringify(sent)); } catch (e) {} btn.closest('.alcr').classList.toggle('done', !!sent[p]); btn.textContent = (sent[p] ? '\u2611 ' : '\u2610 ') + p; return alcCount(); }
   if (a === 'alc_send') {
     ALDATE = alDmy(s.date); ALSENDER = ALSENDER_J; var d = alcRow(i);
-    return alShare(alDrawInfo(d), d.p.replace(/[^A-Za-z0-9]+/g, ' ').trim() || 'Allocation', alMsg(d), d.m).then(function () { var sent = alcSent(); sent[d.p] = 1; try { localStorage.setItem(alcKey(), JSON.stringify(sent)); } catch (e) {} var el = document.querySelectorAll('.alcr')[i]; if (el) { el.classList.add('done'); el.querySelector('.tk').textContent = '\u2611 ' + d.p; alcCount(); } });
+    return alShare(alDrawInfo(d), d.p.replace(/[^A-Za-z0-9]+/g, ' ').trim() || 'Allocation', alMsg(d), d.m).then(function (r) { if (r === 'no') return; var sent = alcSent(); sent[d.p] = 1; try { localStorage.setItem(alcKey(), JSON.stringify(sent)); } catch (e) {} var el = document.querySelectorAll('.alcr')[i]; if (el) { el.classList.add('done'); el.querySelector('.tk').textContent = '\u2611 ' + d.p; alcCount(); } });
   }
 }
 restore();
